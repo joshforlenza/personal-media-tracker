@@ -14,14 +14,13 @@ const set=(p,...k)=>p.replaceChildren(...k.filter(x=>x!=null));
 function renderPanel(){
   coverRest();const P=$('#panel'),id=sel.id,top=P.scrollTop,bar=h('div',{class:'bar'},h('span',{}),h('button',{onclick:()=>select(null)},'Close'));
   if(sel.t==='backup'){backupPanel(P,bar);return}if(sel.t==='bulk'){bulkPanel(P,bar);return}if(sel.t==='clip'){clipPanel(P,bar);P.scrollTop=top;return}if(sel.t==='path'){pathPanel(P,bar);P.scrollTop=top;return}if(sel.t==='drill'){drillPanel(P,bar);return}if(sel.t==='undated'){undatedPanel(P,bar);P.scrollTop=top;return}
-  if(sel.t==='day'){dayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='tags'){tagsPanel(P,bar);P.scrollTop=top;return}
+  if(sel.t==='day'){dayPanel(P,bar);P.scrollTop=top;return}if(WORDS[sel.t]){wordsPanel(P,bar,sel.t);P.scrollTop=top;return}
   if(sel.t==='filter'){filterPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='tray'){trayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='import'){importPanel(P,bar);return}
   if(sel.t==='tie'){tiePanel(P,bar);P.scrollTop=top;return}if(sel.t==='person'){personPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='scene'){const s=S.scenes.get(id);if(!s)return;const m=[...S.entries].filter(([,e])=>allScenes(e).includes(id)).sort((a,b)=>(a[1].year||9999)-(b[1].year||9999)),who=[...allPeople()].filter(([,p])=>allScenes(p).includes(id)).sort((a,b)=>byText(a[1].name,b[1].name));
     if(view!=='scenes'||curBoard!==id)bar.firstChild.replaceWith(h('button',{onclick:()=>openBoard(id)},'Open board'));
     set(P,bar,h('h2',{class:'vh'},'Scene details'),field('scenes',id,'name','textarea',{class:'title',rows:1,'aria-label':'Name'}),
-      lab('Kind',options('scenes',id,'kind',[['scene','Scene'],['genre','Genre'],['movement','Movement'],['theme','Theme']])),
       (()=>{const no=new Set(within(id)),l=lab('Part of',options('scenes',id,'parent',[['','Nothing larger'],...[...S.scenes.keys()].filter(i=>!no.has(i)).map(i=>[i,sceneLabel(i)]).sort((a,b)=>a[1].localeCompare(b[1]))]));l.style.cssText='display:block;margin-top:10px';return l})(),
       h('div',{class:'swatches',role:'group','aria-label':'Colour'},...d3.range(COLORS).map(i=>h('button',{disabled:!ready,style:'--c:'+col(i),'aria-label':'Colour '+(i+1),'aria-pressed':String((s.color|0)===i),onclick:()=>{put('scenes',id,{...S.scenes.get(id),color:i});refresh();renderPanel()}}))),
       h('section',{},h('h3',{},'Notes'),field('scenes',id,'notes','textarea',{class:'notes','aria-label':'Notes'})),
@@ -31,7 +30,7 @@ function renderPanel(){
         finder('Add an entry',()=>[...S.entries].filter(([,e])=>!(e.scenes||[]).includes(id)).map(([i,e])=>[i,e.title||'Untitled']),i=>{const e=S.entries.get(i);put('entries',i,{...e,scenes:[...(e.scenes||[]),id]});refresh();renderPanel()},v=>{newEntry({title:v})})),
       h('section',{},h('h3',{},'Persons in this scene'),...who.map(([k,p])=>h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('person',k)},p.name),p.scenes.includes(id)?h('button',{class:'x',disabled:!ready,'aria-label':'Take '+p.name+' out',onclick:()=>{setPerson(k,{scenes:p.scenes.filter(x=>x!==id)});refresh();renderPanel()}},'×'):h('span',{class:'x'},p.scenes.map(s=>S.scenes.get(s).name)[0])))),
         finder('Add a person',()=>[...allPeople()].filter(([,p])=>!p.scenes.includes(id)).map(([k,p])=>[k,p.name]),k=>{setPerson(k,{scenes:[...allPeople().get(k).scenes,id]});refresh();renderPanel()},v=>{addPersons(v,[id]);refresh();renderPanel()})),
-      ready?h('button',{class:'del',onclick:()=>delScene(id)},'Delete this '+(s.kind||'scene')):null);P.scrollTop=top;return}
+      ready?h('button',{class:'del',onclick:()=>delScene(id)},'Delete this scene'):null);P.scrollTop=top;return}
   const e=S.entries.get(id);if(!e)return;const edit=x=>{put('entries',id,{...S.entries.get(id),...x});refresh();renderPanel()};
   const url=field('entries',id,'url','input',{type:'url',placeholder:'https://'}),safe=/^https:\/\//i.test(e.url||'');
   const pickFile=h('input',{type:'file',multiple:true,hidden:true,onchange:x=>attach(id,[...x.target.files])}),pick=kinds=>{if(!assets||demo)return attach(id,[]);pickFile.accept=kinds;pickFile.click()};
@@ -52,10 +51,10 @@ function renderPanel(){
         h('div',{class:'who chips',role:'group','aria-label':'By'},...whoChips(peopleOf(e),ns=>edit({creator:ns.join('; ')}),true))),
       h('div',{class:'est'},h('div',{class:'two2 three',role:'group','aria-label':'Status'},...Object.entries(STATUS).map(([v,t])=>h('button',{disabled:!ready,'aria-pressed':String((e.status||'want')===v),onclick:()=>status(v)},t))),
         h('div',{class:'rate'},starBox(id),h('span',{class:'grow'}),h('button',{class:'quiet',disabled:!ready,onclick:()=>finishToday(id)},'Finished today')),loveBox(id)),
-      h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes, genres and movements'),h('div',{class:'chips'},...scenesOf(e).map(s=>{const o=S.scenes.get(s);return h('span',{class:'chip',style:'--c:'+col(o.color)},h('button',{onclick:()=>select('scene',s)},o.name),h('button',{class:'x',disabled:!ready,'aria-label':'Remove from '+o.name,onclick:()=>edit({scenes:e.scenes.filter(x=>x!==s)})},'×'))}),
+      h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes'),h('div',{class:'chips'},...scenesOf(e).map(s=>{const o=S.scenes.get(s);return h('span',{class:'chip',style:'--c:'+col(o.color)},h('button',{onclick:()=>select('scene',s)},o.name),h('button',{class:'x',disabled:!ready,'aria-label':'Remove from '+o.name,onclick:()=>edit({scenes:e.scenes.filter(x=>x!==s)})},'×'))}),
         slim(finder('Add to a scene, or name a new one',()=>[...S.scenes].filter(([s])=>!(e.scenes||[]).includes(s)).map(([s])=>[s,sceneLabel(s)]),s=>edit({scenes:[...(S.entries.get(id).scenes||[]),s]}),
           v=>{const s=sceneNamed(v);edit({scenes:[...new Set([...(S.entries.get(id).scenes||[]),s])]})}),'+ Scene'))),
-      tagBox(id),
+      wordBox(id,'genres'),wordBox(id,'tags'),
       h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),field('entries',id,'notes','textarea',{class:'notes','aria-label':'Notes',placeholder:'Write a note'}))),
     h('div',{class:'c3'},
       connBox(id,()=>{if(sel?.id===id)renderPanel()}),

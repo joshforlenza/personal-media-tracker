@@ -16,7 +16,7 @@ const open = async (options = {}) => {
 };
 const seed = p => p.evaluate(() => {
   const add = (id, status, x) => put('entries', id, {title: id, creator: 'By ' + id, medium: 'film', status, scenes: [], files: [], createdAt: 1, ...x});
-  put('scenes', 'noir', {name: 'Noir', kind: 'genre', color: 1, notes: ''}); put('scenes', 'later', {name: 'Later', kind: 'genre', color: 2, notes: ''}); put('scenes', 'bare', {name: 'Bare', kind: 'genre', color: 3, notes: ''});
+  put('scenes', 'noir', {name: 'Noir', color: 1, notes: ''}); put('scenes', 'later', {name: 'Later', color: 2, notes: ''}); put('scenes', 'bare', {name: 'Bare', color: 3, notes: ''});
   add('Seen', 'done', {scenes: ['noir'], rating: '5', year: '1950', log: [{date: '2020-05-01'}], finished: '2020-05-01'}); add('Book', 'progress', {medium: 'book'}); add('Record', 'done', {medium: 'music'});
   add('Wanted', 'want', {scenes: ['later']}); add('Bridge', 'want'); add('Other-noir', 'done', {scenes: ['noir']});
   for (const [a, b] of [['Seen', 'Bridge'], ['Bridge', 'Record']]) put('links', pair(a, b), {a, b, note: ''});

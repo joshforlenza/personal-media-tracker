@@ -20,7 +20,7 @@ const open = async (options = {}) => {
 const page = await open();
 const board = page.locator('#boards'), panel = page.locator('#panel');
 const seed = p => p.evaluate(() => {
-  put('scenes', 'noir', {name: 'Noir', kind: 'genre', color: 1, notes: 'Rain and blinds'}); put('scenes', 'neo', {name: 'Neo-noir', kind: 'genre', color: 2, notes: '', parent: 'noir'});
+  put('scenes', 'noir', {name: 'Noir', color: 1, notes: 'Rain and blinds'}); put('scenes', 'neo', {name: 'Neo-noir', color: 2, notes: '', parent: 'noir'});
   const add = (id, status, scenes, t) => put('entries', id, {title: id, medium: 'film', status, scenes, files: [], createdAt: t});
   add('Old', 'done', ['noir'], 1); add('New', 'want', ['noir'], 2); add('Inner', 'done', ['neo'], 3); add('Outside', 'done', [], 4);
   refresh();

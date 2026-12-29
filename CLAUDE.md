@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -13,8 +13,8 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 
 ## Data
 `S` holds eight Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
-- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, liked, fav, createdAt
-- `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
+- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], genres[words], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, liked, fav, createdAt
+- `scenes`: name, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
 - `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
 - `lists`: name, notes, ranked, look, items[{id,note}]
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
@@ -31,7 +31,8 @@ Rules that are easy to break:
 - Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
-- Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
+- Genres and tags are plain words with no record of their own, and share their code (`WORDS`, `23-genres-and-tags.js`), which takes the entry's field: `genres` or `tags`. Read them through `genresOf` and `tagsOf`, add and remove with `withWords`, and compare by `tagKey` (ignores capitals and spacing). Filters (`genre`, `tag`) and views hold keys, and `changeWord` updates views when one is renamed
+- Scenes saved before December 2026 may still have a `kind`. Nothing reads it
 - `sifts` is the filters without the search, and `passes` both. On the overviews of Scenes and Lists (`onIndex`) the search looks through names, so entries are matched with `sifts`. These pages set the bar's count themselves with `sayCount`, and `sayHidden` tells when something just added is filtered out
 - `liked` and `fav` (`34-likes.js`) are left off when not set. `fav`, on an entry or a person's record, is a number: their place among the favorites on Home. Change them with `setLove` and `setFavPerson`, read a person's through `favPerson`. The filter group `love` counts everything by a favorite person as a favorite (`loveKeys`), while the signs beside a title show only what the entry itself has
 - Activity (`35-activity.js`) is noted by `put` and `drop` themselves: `track` compares what was there with what's saved, so a new action needs nothing more. Everything until the end of the current task is one batch. A message's Undo takes the batch back, if the message is made in the same task as the change. Undoing a change on the same day takes its line away rather than adding one. Use `hush()` before changes that aren't something the user did, such as a rename touching many entries, and `did()` for what `track` can't see. Where typing changes an entry's dates in `S` directly, call `typing1(id)` first. Never save lines that come from `allLines`: those before the first noted one are worked out from `createdAt`
@@ -83,13 +84,13 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Local-first, one person, no account. Hosting with sync is wanted later
 - No AI features: they were built and removed on purpose so the app stands alone
 - My map leaves out things not yet started. Anything added that the open view leaves out must say so (`sayLeftOut`, `leftOutText`)
-- A scene says where something belongs (colour, board, place on the map); a tag says anything else and has none of those
-- A view that filters by a deleted tag turns empty, like one whose scene is gone
+- A scene says where something belongs (colour, board, place on the map); a genre says what sort of thing an entry is, and a tag says anything else. Neither has any of those. Genres were scenes until December 2026; they are a flat list on the entry, never on a person
+- A view that filters by a deleted genre or tag turns empty, like one whose scene is gone
 - What's ahead and what's behind are kept apart: Up next has what isn't started, the Diary what's finished, and Home only the coming week. Unstarted things look different everywhere: `art` draws them hollow, boards outline them, and an image gets a label (`wantTag`). Pass `art(e, true)` where a line stands for a finished time
 - The Diary covers every medium. Separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Calendar
 - An entry's rating follows the latest time that was rated (`rateAfter`), but one given by hand stays when a later time has none
 - A like says you enjoyed an entry, whatever its rating; a favorite is one of a few, and can be an entry or a person. Persons aren't liked, and being a favorite doesn't put someone on a map by itself
-- The Diary is when you watched or read something; Activity is what you did in the app. Typing in notes, renaming, tags, files and clippings aren't noted. Activity ignores the open view, and filters hide lines that aren't about an entry
+- The Diary is when you watched or read something; Activity is what you did in the app. Typing in notes, renaming, genres, tags, files and clippings aren't noted. Activity ignores the open view, and filters hide lines that aren't about an entry
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view. Filters do apply to boards and lists: clippings, which have nothing to filter by, are hidden and counted, and nothing can be reordered while part of it is hidden

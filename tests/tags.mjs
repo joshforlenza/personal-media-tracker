@@ -16,7 +16,7 @@ const open = async (options = {}) => {
   return page;
 };
 const seed = p => p.evaluate(() => {
-  put('scenes', 'noir', {name: 'Noir', kind: 'genre', color: 1, notes: ''});
+  put('scenes', 'noir', {name: 'Noir', color: 1, notes: ''});
   const add = (id, status, t, x = {}) => put('entries', id, {title: id, medium: 'film', status, scenes: ['noir'], files: [], createdAt: t, ...x});
   add('One', 'done', 1, {finished: '2026-01-02'}); add('Two', 'done', 2, {finished: '2026-02-02'}); add('Three', 'progress', 3); add('Four', 'want', 4);
   refresh();
@@ -145,7 +145,7 @@ await step('4,000 tagged entries', async () => {
     for (let i = 0; i < 4000; i++) S.entries.set('e' + i, {title: 'Entry ' + i, medium: 'film', status: 'done', scenes: [], files: [], tags: ['tag ' + i % 300, 'Tag ' + i % 7]});
     S.views.set('v', {name: 'v', mediums: [], filters: {tag: ['tag 200']}, q: ''}); setLens('v'); setView('list');
     const T = f => { const t = performance.now(); f(); return Math.round(performance.now() - t); };
-    return {filters: T(() => select('filter', 'all')), manage: T(() => select('tags', 'all')), refresh: T(() => refresh()), rename: T(() => changeTag('tag 200', 'renamed'))};
+    return {filters: T(() => select('filter', 'all')), manage: T(() => select('tags', 'all')), refresh: T(() => refresh()), rename: T(() => changeWord('tags', 'tag 200', 'renamed'))};
   });
   console.log('    ' + Object.entries(ms).map(([k, v]) => `${k} ${v} ms`).join(', '));
   assert.ok(ms.filters < 1000 && ms.manage < 500 && ms.refresh < 500);

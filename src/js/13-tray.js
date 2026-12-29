@@ -5,7 +5,7 @@ function addTray(items){let cur=[],size=0;const out=()=>{if(cur.length)put('tray
   for(const x of items){const n=JSON.stringify(x).length*2;if(cur.length&&(size+n>120000||cur.length>=250))out();cur.push(x);size+=n}out()}
 function takeTray(ids){const s=new Set(ids),got=[];for(const[c,v]of[...S.tray]){const keep=v.items.filter(x=>!s.has(x.id));if(keep.length===v.items.length)continue;got.push(...v.items.filter(x=>s.has(x.id)));keep.length?put('tray',c,{items:keep}):drop('tray',c)}return got}
 function sceneNamed(name){const f=[...S.scenes].find(([,o])=>norm(o.name)===norm(name));if(f)return f[0];
-  const s=uid(),used=[...S.scenes.values()].map(o=>o.color|0),c=d3.least(d3.range(COLORS),i=>used.filter(u=>u===i).length*10+i);put('scenes',s,{name,kind:'scene',color:c,notes:''});return s}
+  const s=uid(),used=[...S.scenes.values()].map(o=>o.color|0),c=d3.least(d3.range(COLORS),i=>used.filter(u=>u===i).length*10+i);put('scenes',s,{name,color:c,notes:''});return s}
 function place(list){ /* [{id,scenes:[names],creator?,year?}] */
   const by=new Map(list.map(x=>[x.id,x])),got=takeTray(by.keys()),ids=[];
   for(const it of got){const x=by.get(it.id),{id,n,...e}=it;put('entries',id,{...e,creator:e.creator||x.creator||'',year:e.year||x.year||'',scenes:[...new Set((x.scenes||[]).map(sceneNamed))],files:[],createdAt:Date.now()});ids.push(id);tsel.delete(id)}
