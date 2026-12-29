@@ -1,6 +1,6 @@
 :root{
   --ground:#e3e9ec;--surface:#f6f9fa;--ink:#14232d;--soft:#516570;--line:#bccad1;--focus:#1f4fd8;--loose:#8297a2;
-  --s0:#2b50c8;--s1:#cf3f2b;--s2:#15795a;--s3:#b57705;--s4:#a8327a;--s5:#0d7f95;--s6:#6a45b8;--s7:#7a5a3a;
+  --s0:#2b50c8;--s1:#cf3f2b;--s2:#15795a;--s3:#b57705;--s4:#a8327a;--s5:#0d7f95;--s6:#6a45b8;--s7:#7a5a3a;--s8:#5f7d0e;--s9:#5d6472;--s10:#d14d86;--s11:#7c1f3c;
   --well:var(--surface);--hair:color-mix(in srgb,var(--line) 60%,transparent);--press:color-mix(in srgb,var(--ink) 9%,transparent);
   --tab:var(--surface);--tabink:var(--ink);--zone:13%;--disc:30%; /* the open page's tab, and how strongly the map's zones and circles are coloured */
   --r:10px;--r2:14px;--r3:20px;--pill:99px;--lift:0 1px 2px #14232d0d,0 8px 28px #14232d1a;--lift1:0 1px 3px #14232d14;
@@ -8,11 +8,11 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --ground:#0d0e10;--surface:#18191d;--ink:#f1efe9;--soft:#a3a2a8;--line:#34353b;--focus:#9db8ff;--loose:#85868e;
-  --s0:#7f9dff;--s1:#ff7a5c;--s2:#48cf9d;--s3:#f2b93b;--s4:#f47fc4;--s5:#45cbe2;--s6:#b797ff;--s7:#d3a878;
+  --s0:#7f9dff;--s1:#ff7a5c;--s2:#48cf9d;--s3:#f2b93b;--s4:#f47fc4;--s5:#45cbe2;--s6:#b797ff;--s7:#d3a878;--s8:#b4dc4a;--s9:#b3bac6;--s10:#ffb3c7;--s11:#d9657f;
   --lift:0 0 0 1px #2c2d33,0 20px 50px #000b;--lift1:none;--tab:var(--ink);--tabink:var(--ground);--zone:17%;--disc:100%;color-scheme:dark}}
 :root[data-theme="dark"]{
   --ground:#0d0e10;--surface:#18191d;--ink:#f1efe9;--soft:#a3a2a8;--line:#34353b;--focus:#9db8ff;--loose:#85868e;
-  --s0:#7f9dff;--s1:#ff7a5c;--s2:#48cf9d;--s3:#f2b93b;--s4:#f47fc4;--s5:#45cbe2;--s6:#b797ff;--s7:#d3a878;
+  --s0:#7f9dff;--s1:#ff7a5c;--s2:#48cf9d;--s3:#f2b93b;--s4:#f47fc4;--s5:#45cbe2;--s6:#b797ff;--s7:#d3a878;--s8:#b4dc4a;--s9:#b3bac6;--s10:#ffb3c7;--s11:#d9657f;
   --lift:0 0 0 1px #2c2d33,0 20px 50px #000b;--lift1:none;--tab:var(--ink);--tabink:var(--ground);--zone:17%;--disc:100%;color-scheme:dark}
 *{box-sizing:border-box}
 /* --well is the fill for fields and quiet buttons: the lighter tone on a page, the page tone on a card */
@@ -100,7 +100,7 @@ section h3{font-size:15px;margin:0 0 8px;font-weight:700}
 .file .doc{display:block;border-radius:var(--r2);padding:16px 12px;background:var(--ground);overflow-wrap:anywhere;color:inherit}
 .file button{font-size:13px;color:var(--soft);padding:4px 0}
 .link{color:inherit;font-weight:600;font-size:14px}
-.swatches{display:flex;gap:8px;margin:10px 0}
+.swatches{display:grid;grid-template-columns:repeat(6,28px);gap:8px;margin:10px 0}
 .swatches button{width:28px;height:28px;border-radius:50%;background:var(--c)}
 .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
 #list{overflow-anchor:none;position:absolute;inset:50px 0 0;overflow:auto;padding:0 var(--edge) 60px}.tcard{background:var(--surface);--well:var(--ground);border-radius:var(--r3);overflow-x:auto}

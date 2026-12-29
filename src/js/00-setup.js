@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), COLORS=8, col=i=>`var(--s${((i|0)%COLORS+COLORS)%COLORS})`;
+const $=s=>document.querySelector(s), COLORS=12, col=i=>`var(--s${((i|0)%COLORS+COLORS)%COLORS})`;
 function h(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null));return e}
 /* one sorter and one formatter each: making a new one for every comparison or date is slow in a large index */
 const byText=new Intl.Collator().compare,byTitle=(a,b)=>byText(a[1].title||'',b[1].title||'');
