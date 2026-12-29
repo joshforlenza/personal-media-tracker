@@ -1,0 +1,24 @@
+# Media index
+
+A personal index of films, books, music and other media, drawn as a network map. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
+
+Views: Map, Table, Timeline, Stats, Lists. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+
+## Use it
+
+    npm install
+    npm run build
+
+Open `dist/media-index-local.html` in a browser. It works offline.
+
+Your entries are stored in that browser (IndexedDB), not in this folder or on GitHub. Keep using the same browser, and save a full backup from the app regularly.
+
+## Develop
+
+Edit files in `src/`, then run `npm run build`. Never edit `dist/`.
+
+`npm test` builds and runs an end-to-end check. The first time, run `npx playwright install chromium`.
+
+## Third-party parts
+
+d3 (ISC), JSZip (MIT or GPLv3), Familjen Grotesk (SIL Open Font License).

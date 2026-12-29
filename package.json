@@ -1,0 +1,17 @@
+{
+  "name": "media-index",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A personal media index drawn as a network map",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.0.0",
+    "d3": "7.9.0",
+    "jszip": "3.10.1",
+    "playwright": "^1.50.0"
+  }
+}

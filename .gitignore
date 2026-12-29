@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+
+# Personal data: never commit backups or service exports
+media-index-*.zip
+media-index-*.json
+media-index-*.txt
+media-index-*.csv
+/exports/

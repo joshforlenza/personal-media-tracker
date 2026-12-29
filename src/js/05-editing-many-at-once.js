@@ -1,0 +1,26 @@
+/* ---------- editing many at once ---------- */
+const bsel=new Set;
+function toggleSel(id,on=!bsel.has(id)){on?bsel.add(id):bsel.delete(id);bulkBar();mark()}
+function bulkBar(){for(const i of bsel)if(!S.entries.has(i))bsel.delete(i);const b=$('#bulk'),n=bsel.size;b.hidden=!n||sel?.t==='bulk'||(!!sel&&innerWidth<=720);if(!n)return;set(b,h('span',{},`${n.toLocaleString()} selected`),h('button',{disabled:!ready,onclick:()=>select('bulk','all')},'Edit'),h('button',{onclick:()=>{bsel.clear();bulkBar();mark();list()}},'Clear'))}
+function bulkPanel(P,bar){
+  const ids=[...bsel].filter(i=>S.entries.has(i)),es=ids.map(i=>S.entries.get(i)),add=new Map,rem=new Set;
+  if(!ids.length)return set(P,bar,h('p',{class:'help'},'Nothing is selected. Tick entries in the list, or hold Shift and click them on the map.'));
+  bar.firstChild.replaceWith(h('button',{onclick:()=>{bsel.clear();select(null);list()}},'Clear selection'));
+  const leave=[['','Leave as is']],pickr=o=>{const s=h('select',{},...leave.concat(o).map(([v,t])=>h('option',{value:v},t)));return s};
+  const st=pickr(Object.entries(STATUS)),me=pickr(Object.entries(MEDIA).map(([v,m])=>[v,m[0]])),ra=pickr([['none','None'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])]),cr=h('input',{placeholder:'Leave as is'}),ye=h('input',{placeholder:'Leave as is',inputMode:'numeric'}),fi=h('input',{placeholder:'Leave as is'});
+  const chips=h('div',{class:'chips'}),drawAdd=()=>set(chips,...[...add].map(([k,o])=>h('span',{class:'chip',style:'--c:'+col(o.color)},h('span',{style:'padding:4px 4px 4px 9px'},o.name),h('button',{class:'x','aria-label':'Don’t add to '+o.name,onclick:()=>{add.delete(k);drawAdd()}},'×'))));
+  const adder=(k,o)=>{add.set(k,o);drawAdd();const i=f.querySelector('input');i.value='';f.querySelector('.opts').hidden=true};
+  const f=finder('Add to a scene, or name a new one',()=>[...S.scenes.keys()].filter(i=>!add.has(i)).map(i=>[i,sceneLabel(i)]),i=>adder(i,S.scenes.get(i)),v=>adder('new:'+v,{name:v,color:0}));
+  const cnt=new Map;es.forEach(e=>scenesOf(e).forEach(s=>cnt.set(s,(cnt.get(s)||0)+1)));
+  const go=()=>{if(fi.value.trim()&&finAt({finished:fi.value})==null)return toast('Write the finished date as 2026, 2026-12 or 2026-12-28.');const before=ids.map(i=>[i,S.entries.get(i)]),was=demo,sc=[...add.keys()].map(k=>k.startsWith('new:')?sceneNamed(k.slice(4)):k);
+    for(const[i,e]of before){const x={...e};if(st.value)x.status=st.value;if(me.value)x.medium=me.value;if(ra.value)x.rating=ra.value==='none'?'':ra.value;if(cr.value.trim())x.creator=cr.value.trim();if(ye.value.trim())x.year=ye.value.trim();x.scenes=[...new Set([...(e.scenes||[]).filter(s=>!rem.has(s)),...sc])];const y=fi.value.trim()?addDate(x,fi.value.trim()):x;if(JSON.stringify(y)!==JSON.stringify(e))put('entries',i,y)}
+    refresh();renderPanel();toast(`Updated ${plural(ids.length,'entry')}.`,()=>{if(was!==demo)return;before.forEach(([i,e])=>S.entries.has(i)&&put('entries',i,e));refresh();if(sel?.t==='bulk')renderPanel()})};
+  const del=()=>{const before=ids.map(i=>[i,S.entries.get(i)]),ls=[...S.links].filter(([,l])=>bsel.has(l.a)||bsel.has(l.b)),was=demo;ids.forEach(i=>drop('entries',i));ls.forEach(([i])=>drop('links',i));bsel.clear();select(null);refresh();
+    toast(`Deleted ${plural(ids.length,'entry')}.`,()=>{if(was!==demo)return;before.forEach(([i,e])=>put('entries',i,e));ls.forEach(([i,l])=>put('links',i,l));refresh()},()=>{if(!was&&assets)before.forEach(([,e])=>(e.files||[]).forEach(f=>assets.delete(f.id).catch(()=>{})))})};
+  set(P,bar,h('h2',{class:'big'},`Edit ${plural(ids.length,'entry')}`),h('p',{class:'help'},es.slice(0,4).map(e=>e.title||'Untitled').join(', ')+(es.length>4?` and ${es.length-4} more`:'')),
+    h('div',{class:'two'},lab('Status',st),lab('Medium',me),lab('Rating',ra),lab('Year',ye),lab('By',cr),lab('Add to diary, finished on',fi)),
+    h('section',{},h('h3',{},'Add to scenes'),chips,f),
+    h('section',{},h('h3',{},'Add to a list'),listFinder(ids,()=>renderPanel())),
+    cnt.size?h('section',{},h('h3',{},'Take out of scenes'),h('div',{class:'opt'},...[...cnt].sort((a,b)=>b[1]-a[1]).map(([s,n])=>{const b=h('button',{'aria-pressed':'false',style:'--c:'+col(S.scenes.get(s).color),onclick:()=>{rem.has(s)?rem.delete(s):rem.add(s);b.setAttribute('aria-pressed',String(rem.has(s)))}},S.scenes.get(s).name,h('i',{},String(n)));return b}))):null,
+    h('div',{class:'acts',style:'margin-top:24px'},h('button',{class:'solid',disabled:!ready,onclick:go},'Apply changes')),h('button',{class:'del',disabled:!ready,onclick:del},`Delete ${plural(ids.length,'entry')}`))}
+

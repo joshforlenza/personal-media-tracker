@@ -1,0 +1,53 @@
+# Media index: notes for Claude Code
+
+Single-page app, plain JavaScript, no framework. Read README.md for what it does. It was designed and built in a Claude chat; this file carries over the decisions.
+
+## Commands
+- `npm run build` joins `src/` into `dist/`
+- `npm test` builds, then runs `tests/smoke.mjs` (needs `npx playwright install chromium` once)
+
+## Layout
+- `src/index.html`: markup with `<!-- build:x -->` slots
+- `src/styles.css`: colour tokens on `:root`, with dark values in two places (media query and `[data-theme="dark"]`); keep them in step
+- `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code
+
+## Data
+`S` holds five Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
+- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], files[{id,name,type}], log[{date,rating,note}], finished, source, createdAt
+- `scenes`: name, kind, color (0-7), notes, parent (scene id)
+- `links`: a, b, note. Key is `pair(a, b)`
+- `lists`: name, notes, ranked, look, items[{id,note}]
+- `tray`: chunks of imported items waiting to be placed, `{items: []}`
+
+Rules that are easy to break:
+- `finished` is derived: the latest valid date in `log`. Change dates through `withLog` or `addDate`, read them through `logOf` (older entries have only `finished`)
+- Dates may be `2026`, `2026-12` or `2026-12-28`
+- `scenesOf(e)` is direct scenes; `allScenes(e)` includes the larger scenes around them. Filters, stats and map regions use `allScenes`
+- Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
+- New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
+- Imported and user text is inserted with `h()` or textContent, never innerHTML
+- `node.ring`, `fill` and `out` are drawn only by `glyph()`
+
+## Storage
+`openLocal()` keeps documents and files in IndexedDB (`media-index`, version 1). It has the same shape as the store used by the Claude-hosted copy, chosen in `boot()` when `window.claude.use` exists. A future server version should be a third implementation of that same shape.
+
+## Product decisions
+- Local-first, one person, no account. Hosting with sync is wanted later
+- No AI features: they were built and removed on purpose so the app stands alone
+- Imports go to the tray, never straight to the map
+- Shapes show medium, fill level shows status, colour shows scene
+- Destructive actions offer undo; replacing everything from a backup asks twice
+- Interface text is plain and short, sentence case
+
+## Known gaps
+- Importers were tested with made-up files in each service's format, not real exports
+- Tested only in Chromium, not Safari or Firefox
+- Tried with about 600 entries
+
+## Next ideas
+1. Paths: pick two entries, highlight the chain of connections between them and read it out with their notes; fall back to shared scenes, marked as looser
+2. Saved filter views, connection types, public pages for a scene or list
+3. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+
+## Privacy
+Never commit backups, exports or anything from the user's index.

@@ -1,0 +1,37 @@
+/* ---------- lists ---------- */
+let curList=null;
+const inList=l=>(l.items||[]).filter(x=>S.entries.has(x.id));
+const listsOf=id=>[...S.lists].filter(([,l])=>l.items.some(x=>x.id===id));
+function newList(name,ids=[]){const id=uid();put('lists',id,{name,notes:'',ranked:false,look:'covers',items:ids.map(i=>({id:i,note:''})),createdAt:Date.now()});return id}
+function toList(lid,ids){const l=S.lists.get(lid),n=ids.filter(i=>!l.items.some(x=>x.id===i));if(n.length)put('lists',lid,{...l,items:[...l.items,...n.map(i=>({id:i,note:''}))]});return n.length}
+const listOpts=()=>[...S.lists].map(([i,l])=>[i,l.name||'Untitled list']);
+function listFinder(ids,done){return finder('Add to a list, or name a new one',listOpts,i=>{const n=toList(i,ids);toast(n?`Added to ${S.lists.get(i).name}.`:'Already in that list.');done()},v=>{newList(v,ids);toast(`Created ${v}.`);done()})}
+function openList(i){select(null);curList=i;setView('lists')}
+function art(e){const f=(e.files||[]).find(f=>(f.type||'').startsWith('image/'));if(f&&fileUrl(f.id))return h('img',{src:fileUrl(f.id),alt:'',loading:'lazy',draggable:false});
+  const s=d3.create('svg').attr('viewBox','-26 -26 52 52').attr('aria-hidden','true'),g=s.append('g').attr('class','node');g.append('path').attr('class','ring');g.append('g').attr('class','fill');g.append('path').attr('class','out');glyph(g,{...e,status:'done'},g.node());return s.node()}
+function listsView(force){
+  if(view!=='lists')return;const L=$('#lists');if(!force&&L.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(curList&&!S.lists.has(curList))curList=null;const top=L.scrollTop;
+  if(!curList){const nm=h('input',{placeholder:'Name a new list','aria-label':'Name a new list',disabled:!ready}),mk=()=>{if(nm.value.trim()){curList=newList(nm.value.trim());listsView(true)}};nm.onkeydown=e=>{if(e.key==='Enter')mk()};
+    const all=[...S.lists].sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+    return set(L,h('div',{class:'page'},h('div',{class:'newl'},nm,h('button',{class:'solid',disabled:!ready,onclick:mk},'Create list')),all.length?null:h('p',{class:'help',style:'max-width:460px'},'A list is a set you pick and order yourself, such as the best of a year or things to show a friend. You can also make one from Filters or Stats.'),
+      ...all.map(([i,l])=>{const it=inList(l);return h('button',{class:'lcard',onclick:()=>{curList=i;listsView(true);L.scrollTop=0}},h('span',{class:'strip'},...it.slice(0,innerWidth<=720?5:9).map(x=>art(S.entries.get(x.id)))),h('b',{},l.name||'Untitled list'),h('small',{},plural(it.length,'entry')+(l.ranked?', ranked':'')))})))}
+  const id=curList,l=S.lists.get(id),it=inList(l),upd=x=>{put('lists',id,{...S.lists.get(id),...x});listsView(true)};
+  const inp=(tag,key,x)=>{const f=h(tag,{...x,disabled:!ready});f.value=S.lists.get(id)[key]||'';f.oninput=()=>{S.lists.set(id,{...S.lists.get(id),[key]:f.value});later('lists',id)};return f};
+  const move=(a,b)=>{const y=inList(S.lists.get(id));if(b<0||b>=y.length||a===b)return;const[m]=y.splice(a,1);y.splice(b,0,m);upd({items:y})};let from=null;
+  const drag=(el,i)=>{el.draggable=ready;el.addEventListener('dragstart',e=>{from=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');el.classList.add('moving')});el.addEventListener('dragend',()=>{el.classList.remove('moving');from=null});el.addEventListener('dragover',e=>{if(from!==null){e.preventDefault();el.classList.toggle('over',from!==i)}});el.addEventListener('dragleave',()=>el.classList.remove('over'));el.addEventListener('drop',e=>{if(from!==null){e.preventDefault();e.stopPropagation();move(from,i)}});return el};
+  const rm=i=>{const was=demo,b=S.lists.get(id);upd({items:inList(b).filter((_,j)=>j!==i)});toast('Taken off the list.',()=>{if(was===demo&&S.lists.has(id)){put('lists',id,b);listsView(true)}})};
+  const covers=l.look!=='rows';
+  set(L,h('div',{class:'page'},h('button',{class:'back',onclick:()=>{flush();curList=null;listsView(true)}},'All lists'),inp('textarea','name',{class:'ltitle',rows:1,'aria-label':'List name',placeholder:'List name'}),inp('textarea','notes',{class:'lnotes',rows:1,'aria-label':'Description',placeholder:'Add a description'}),
+    h('div',{class:'tbar',style:'padding:6px 0 14px'},h('span',{class:'two2'},h('button',{'aria-pressed':String(covers),onclick:()=>upd({look:'covers'})},'Covers'),h('button',{'aria-pressed':String(!covers),onclick:()=>upd({look:'rows'})},'Rows and notes')),
+      (()=>{const c=h('input',{type:'checkbox',checked:!!l.ranked,disabled:!ready,onchange:()=>upd({ranked:c.checked})});return h('label',{class:'tick'},c,' Ranked')})(),
+      it.length?h('button',{class:'link2',onclick:()=>{clearFilters();flt.list.add(id);setView('map');applyFilters();fitTo(it.map(x=>x.id))}},'Show on map'):null,
+      h('button',{class:'link2',style:'color:var(--s1)',disabled:!ready,onclick:()=>{flush();const b=S.lists.get(id),was=demo;drop('lists',id);curList=null;listsView(true);toast(`Deleted ${b.name||'the list'}. Its entries are still here.`,()=>{if(was===demo){put('lists',id,b);listsView(true)}})}},'Delete list')),
+    covers?h('div',{class:'shelf'},...it.map((x,i)=>{const e=S.entries.get(x.id);return drag(h('button',{class:'cov',title:x.note||'',onclick:()=>select('entry',x.id)},h('span',{class:'artb'},art(e)),h('b',{},(l.ranked?i+1+'. ':'')+(e.title||'Untitled')),h('small',{},[e.creator,e.year].filter(Boolean).join(', '))),i)})):
+      h('div',{},...it.map((x,i)=>{const e=S.entries.get(x.id),n=h('input',{value:x.note||'',placeholder:'Add a note','aria-label':'Note for '+e.title,disabled:!ready});n.oninput=()=>{const c=S.lists.get(id);S.lists.set(id,{...c,items:c.items.map(y=>y.id===x.id?{...y,note:n.value}:y)});later('lists',id)};
+        return drag(h('div',{class:'lrow'},l.ranked?h('span',{class:'rank'},String(i+1)):null,h('span',{class:'artb'},art(e)),h('div',{},h('button',{class:'go',onclick:()=>select('entry',x.id)},e.title||'Untitled'),h('small',{},[e.creator,e.year].filter(Boolean).join(', ')),n),
+          h('span',{class:'mv'},h('button',{disabled:!i||!ready,'aria-label':'Move '+e.title+' up',onclick:()=>move(i,i-1)},'↑'),h('button',{disabled:i===it.length-1||!ready,'aria-label':'Move '+e.title+' down',onclick:()=>move(i,i+1)},'↓'),h('button',{disabled:!ready,'aria-label':'Take '+e.title+' off the list',onclick:()=>rm(i)},'×'))),i)})),
+    it.length?null:h('p',{class:'help'},'Nothing here yet. Find an entry below, or type a new one in the box at the bottom.'),
+    h('div',{style:'max-width:420px;margin-top:14px'},finder('Find an entry to add',()=>[...S.entries].filter(([i])=>!S.lists.get(id).items.some(x=>x.id===i)).map(([i,e])=>[i,e.title||'Untitled']),i=>{toList(id,[i]);listsView(true)}))));L.scrollTop=top}
+function fitTo(ids){const s=new Set(ids),n=nodes.filter(x=>s.has(x.id));if(!n.length)return;const all=nodes;nodes=n;fit();nodes=all}
+
