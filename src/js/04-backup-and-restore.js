@@ -5,7 +5,7 @@ async function saveFile(filename,data,type){
   try{if(local||!window.claude){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));const a=h('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
     else await saver.save({filename,data});return true}
   catch(e){toast(e.message?'Not saved. '+e.message:'The file wasn’t saved.');return false}}
-const sorted=()=>[...S.entries].sort((a,b)=>(a[1].title||'').localeCompare(b[1].title||''));
+const sorted=()=>[...S.entries].sort(byTitle);
 const linksOf=id=>[...S.links.values()].filter(l=>(l.a===id||l.b===id)&&S.entries.has(l.a)&&S.entries.has(l.b)).map(l=>({o:S.entries.get(l.a===id?l.b:l.a),note:l.note||''}));
 function asData(){savePos();const T=i=>S.entries.get(i)?.title||'';return{app:'media-index',version:1,exported:new Date().toISOString(),
   scenes:[...S.scenes].map(([id,s])=>({id,...s,...(parentOf(id)?{parentName:S.scenes.get(parentOf(id)).name}:{})})),
@@ -44,7 +44,7 @@ async function restore(replace){
     for(const f of Array.isArray(x.files)?x.files:[]){const got=await bring(f);if(got)files.push(got)}
     const{id,...e}=x;make.push([id,{...e,title:String(e.title||''),scenes:Array.isArray(e.scenes)?e.scenes:[],files}])}
   for(const s of sc){if(!Array.isArray(s.clips)||!replace&&S.scenes.has(s.id))continue;const clips=[];for(const c of s.clips.filter(ok)){if(c.kind!=='file'){clips.push(c);continue}const got=c.file&&await bring(c.file);if(got)clips.push({...c,file:got})}s.clips=clips}
-  if(replace){if(d.layout&&typeof d.layout==='object'){layouts={...Object.fromEntries(Object.entries(d.viewLayouts||{}).filter(x=>x[1]&&typeof x[1]==='object')),all:d.layout};loadPos()}const keep={entries:new Set(make.map(x=>x[0])),scenes:new Set(sc.map(x=>x.id)),links:new Set,tray:new Set,lists:new Set((d.lists||[]).filter(ok).map(x=>x.id)),views:new Set((d.views||[]).filter(ok).map(x=>x.id)),people:new Set((d.people||[]).filter(ok).map(x=>x.id))};for(const c of Object.keys(S))for(const id of[...S[c].keys()])if(!keep[c].has(id))drop(c,id)}
+  if(replace){if(d.layout&&typeof d.layout==='object'){layouts={...Object.fromEntries(Object.entries(d.viewLayouts||{}).filter(x=>x[1]&&typeof x[1]==='object')),all:d.layout};loadPos();shelf?shelf.all(layouts):['all','mine'].forEach(keepLayout)}const keep={entries:new Set(make.map(x=>x[0])),scenes:new Set(sc.map(x=>x.id)),links:new Set,tray:new Set,lists:new Set((d.lists||[]).filter(ok).map(x=>x.id)),views:new Set((d.views||[]).filter(ok).map(x=>x.id)),people:new Set((d.people||[]).filter(ok).map(x=>x.id))};for(const c of Object.keys(S))for(const id of[...S[c].keys()])if(!keep[c].has(id))drop(c,id)}
   for(const{id,parentName,...s}of sc)if(replace||!S.scenes.has(id))put('scenes',id,{...s,name:String(s.name||'Unnamed')});
   for(const[id,e]of make)put('entries',id,e);
   for(const l of d.connections||[])if(l&&S.entries.has(l.from)&&S.entries.has(l.to)&&l.from!==l.to&&!S.links.has(pair(l.from,l.to)))put('links',pair(l.from,l.to),{a:l.from,b:l.to,note:String(l.note||'')});

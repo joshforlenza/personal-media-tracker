@@ -1,10 +1,37 @@
 /* ---------- list, filters, messages ---------- */
 function list(){if(view==='home')return homeView();if(view==='scenes')return boardsView();if(view==='people')return peopleView();if(view==='time')return timeline();if(view==='stats')return statsView();if(view==='lists')return listsView();if(view!=='list')return;
-  const rows=[...S.entries].filter(([i,e])=>hit(i,e)).sort((a,b)=>(a[1].title||'').localeCompare(b[1].title||''));
-  $('#list').replaceChildren(rows.length?h('div',{class:'tcard'},h('table',{},h('thead',{},h('tr',{},h('th',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select all shown',checked:rows.length&&rows.every(([i])=>bsel.has(i)),onchange:()=>{rows.forEach(([i])=>c.checked?bsel.add(i):bsel.delete(i));bulkBar();mark();list()}});return c})()),...['Title','By','Year','Medium','Scenes','Status','Finished'].map(t=>h('th',{scope:'col'},t)))),h('tbody',{},...rows.map(([id,e])=>h('tr',{},
+  const rows=[...S.entries].filter(([i,e])=>hit(i,e)).sort(byTitle),L=$('#list');
+  if(!rows.length){bigT=null;return L.replaceChildren(h('p',{},S.entries.size?'No entries match.':''))}
+  const head=h('thead',{},h('tr',{},h('th',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select all shown',checked:rows.every(([i])=>bsel.has(i)),onchange:()=>{rows.forEach(([i])=>c.checked?bsel.add(i):bsel.delete(i));bulkBar();mark();list()}});return c})()),...['Title','By','Year','Medium','Scenes','Status','Finished'].map(t=>h('th',{scope:'col'},t))));
+  if(rows.length>400)return bigTable(rows,head);
+  bigT=null;L.replaceChildren(h('div',{class:'tcard'},h('table',{},head,h('tbody',{},...rows.map(tableRow)))))}
+const tableRow=([id,e])=>h('tr',{},
     h('td',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select '+(e.title||'Untitled'),checked:bsel.has(id),onchange:()=>toggleSel(id,c.checked)});return c})()),h('td',{},h('button',{onclick:()=>select('entry',id)},e.title||'Untitled')),h('td',{},h('div',{class:'byl'},...personLinks(e))),h('td',{},String(e.year||'')),h('td',{},MEDIA[med(e)][0]),
-    h('td',{},h('div',{class:'chips'},...scenesOf(e).map(s=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(s).color)},S.scenes.get(s).name)))),h('td',{},STATUS[e.status]||''),h('td',{},finText(e))))))):h('p',{},S.entries.size?'No entries match.':''));
-}
+    h('td',{},h('div',{class:'chips'},...scenesOf(e).map(s=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(s).color)},S.scenes.get(s).name)))),h('td',{},STATUS[e.status]||''),h('td',{},finText(e)));
+/* A long table is cut into groups of 50 rows. Only those near the screen, or holding focus, have their rows; the rest are
+   blanks of the same height. Column widths are fixed after the first draw, so they don't shift while scrolling */
+let bigT=null;const GROUP=50;
+function bigTable(rows,head){
+  const L=$('#list'),n=Math.ceil(rows.length/GROUP),old=bigT,same=old?.high.length===n&&old.wide===L.clientWidth;
+  const table=h('table',{'aria-rowcount':rows.length+1},head,...d3.range(n).map(()=>h('tbody',{})));
+  bigT={rows,table,bodies:[...table.tBodies],high:same?old.high:d3.range(n).map(i=>Math.min(GROUP,rows.length-i*GROUP)*(old?.row||42)),row:old?.row||42,on:new Set,cols:old?.cols,wide:L.clientWidth};
+  bigT.bodies.forEach((b,i)=>blank(b,bigT.high[i]));if(bigT.cols)fixCols();
+  L.replaceChildren(h('div',{class:'tcard'},table));paintTable();
+  if(!bigT.cols&&L.clientWidth){const w=table.offsetWidth;bigT.cols=[...head.querySelectorAll('th')].map(t=>t.offsetWidth/w*100);fixCols();bigT.on.forEach(i=>bigT.high[i]=bigT.bodies[i].offsetHeight)}}
+const blank=(b,px)=>b.replaceChildren(h('tr',{'aria-hidden':'true'},h('td',{colSpan:8,style:`height:${px}px;padding:0;border:0`})));
+function fixCols(){bigT.table.style.tableLayout='fixed';[...bigT.table.tHead.rows[0].cells].forEach((c,i)=>c.style.width=bigT.cols[i]+'%')}
+function paintTable(){
+  const T=bigT,L=$('#list');if(!T||view!=='list'||!L.clientHeight)return;
+  for(let turn=0;turn<4;turn++){ /* rows can turn out taller or shorter than expected, so look again until the screen is full */
+    const top=L.scrollTop,start=T.bodies[0].getBoundingClientRect().top-L.getBoundingClientRect().top+top,want=new Set;let y=start,shift=0;
+    T.high.forEach((px,i)=>{if(y+px>top-900&&y<top+L.clientHeight+900||T.on.has(i)&&T.bodies[i].contains(document.activeElement))want.add(i);y+=px});
+    const fresh=[...want].filter(i=>!T.on.has(i));for(const i of T.on)if(!want.has(i)){T.on.delete(i);blank(T.bodies[i],T.high[i])}
+    if(!fresh.length)break;
+    for(const i of fresh){T.on.add(i);T.bodies[i].replaceChildren(...T.rows.slice(i*GROUP,(i+1)*GROUP).map((r,j)=>{const tr=tableRow(r);tr.setAttribute('aria-rowindex',i*GROUP+j+2);return tr}))}
+    y=start;const was=[...T.high];for(const i of fresh)T.high[i]=T.bodies[i].offsetHeight;was.forEach((px,i)=>{if(y+px<=top)shift+=T.high[i]-px;y+=px});
+    if(shift)L.scrollTop=top+shift}}
+let paintDue=0;const paintSoon=()=>{paintDue||=requestAnimationFrame(()=>{paintDue=0;paintTable()})};
+$('#list').addEventListener('scroll',paintSoon,{passive:true});addEventListener('resize',paintSoon);
 $('#key').append(h('button',{id:'fBtn','aria-pressed':'false',onclick:()=>sel?.t==='filter'?select(null):(select('filter','all'),innerWidth<=720&&fit())},'Filters'),h('button',{id:'fClear',hidden:true,onclick:()=>{clearFilters();applyFilters();if(sel?.t==='filter')renderPanel()}},'Clear'),h('span',{id:'fCount',hidden:true}));
 /* a medium without a filter shows only while a view saved earlier uses it */
 for(const id of MORDER){const m=MEDIA[id],b=h('button',{'aria-pressed':'false',onclick:()=>{mediums.has(id)?mediums.delete(id):mediums.add(id);b.setAttribute('aria-pressed',mediums.has(id));applyFilters()},'data-m':id,class:MFILTERS.includes(id)?'':'extra'});
@@ -15,11 +42,11 @@ const keyShown=()=>{$('#key').hidden=view==='home'||!S.entries.size&&!S.scenes.s
 /* Library holds five pages and opens on the one used last */
 const LIB={list:'#vList',scenes:'#vScenes',people:'#vPeople',lists:'#vLists',time:'#vTime'};let libLast='list';try{const v=localStorage.getItem('library');if(LIB[v])libLast=v}catch{}
 function setView(v){
-  view=v;planning=null;document.body.dataset.view=v;if(LIB[v]&&libLast!==v){libLast=v;try{localStorage.setItem('library',v)}catch{}}
+  if(view==='map'&&v!=='map')leaveMap();view=v;planning=null;document.body.dataset.view=v;if(LIB[v]&&libLast!==v){libLast=v;try{localStorage.setItem('library',v)}catch{}}
   if(wide){wide=false;coverRest();if(sel)renderPanel()}
   $('#lib').hidden=!LIB[v];$('#vLib').setAttribute('aria-pressed',String(!!LIB[v]));$('#vMap').setAttribute('aria-pressed',String(v==='map'));
   for(const[k,b,w]of[['home','#vHome','#home'],['list','#vList','#list'],['scenes','#vScenes','#boards'],['people','#vPeople','#people'],['time','#vTime','#timeWrap'],['stats','#vStats','#stats'],['lists','#vLists','#lists']]){$(b).setAttribute('aria-pressed',String(v===k));$(w).hidden=v!==k}
-  $('#fitBtn').hidden=v!=='map';keyShown();$('#map').style.visibility=v==='map'?'':'hidden';if(route)bars();list()}
+  if(v==='map')openMap();$('#fitBtn').hidden=v!=='map';keyShown();$('#map').style.visibility=v==='map'?'':'hidden';if(route)bars();list()}
 $('#vLib').onclick=()=>$(LIB[libLast]).click();$('#vImp').onclick=()=>select('import','new');
 $('#vTray').onclick=()=>sel?.t==='tray'?select(null):select('tray','all');$('#vBack').onclick=()=>sel?.t==='backup'?select(null):select('backup','all');$('#impBtn').onclick=()=>S.tray.size?select('tray','all'):select('import','new');$('#resBtn').onclick=()=>select('backup','all');$('#vHome').onclick=()=>setView('home');$('#vScenes').onclick=()=>{flush();if(sel?.t==='clip')select(null);curBoard=null;setView('scenes')};$('#vPeople').onclick=()=>openPerson(null);$('#vMap').onclick=()=>setView('map');$('#vList').onclick=()=>setView('list');$('#vTime').onclick=()=>setView('time');$('#vStats').onclick=()=>setView('stats');$('#vLists').onclick=()=>{flush();curList=null;setView('lists')};$('#tRel').onclick=()=>setBy('release');$('#tFin').onclick=()=>setBy('finished');$('#tIn').onclick=()=>timeZoom(1.5);$('#tOut').onclick=()=>timeZoom(1/1.5);$('#tFit').onclick=()=>timeZoom(0);$('#tUn').onclick=()=>{und=[];select('undated','all')};
 $('#time').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();timeZoom(Math.exp(-e.deltaY*.004))}},{passive:false});

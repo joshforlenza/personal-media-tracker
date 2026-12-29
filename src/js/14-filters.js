@@ -12,7 +12,7 @@ const GROUPS={
  source:['Added from',(id,e)=>[e.source||'-'],v=>v==='-'?'Added by hand':v],
  has:['Details',(id,e)=>[linked.has(id)?'c':'nc',...(e.notes?['n']:[]),...((e.files||[]).length?['f']:[]),...(e.url?['u']:[])],v=>({c:'Connected',nc:'Not connected',n:'Has notes',f:'Has images or files',u:'Has a link'})[v],()=>['c','nc','n','f','u']]};
 let linked=new Set;const flt=Object.fromEntries(Object.keys(GROUPS).map(k=>[k,new Set]));
-const relink=()=>{tagCache=peopleCache=null;linked=new Set([...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).flatMap(l=>[l.a,l.b]))};
+const relink=()=>{tagCache=peopleCache=inScene=null;textMemo=new WeakMap;linked=new Set([...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).flatMap(l=>[l.a,l.b]))};
 const nFilters=()=>mediums.size+Object.values(flt).reduce((a,x)=>a+x.size,0);
 function clearFilters(){mediums.clear();Object.values(flt).forEach(x=>x.clear());for(const b of $('#key').querySelectorAll('[data-m]'))b.setAttribute('aria-pressed','false')}
 function applyFilters(){
