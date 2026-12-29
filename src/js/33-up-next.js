@@ -5,7 +5,7 @@ const isNext=e=>!started(e)||!!planOf(e),NEXT=60;
 let nxBy='added',nxPlan=null,nxShown=NEXT,nxAll=false,nxWatch=null,nxLast=null; /* the order; whose plan is being chosen; how many covers are made; whether every plan is shown; what waits for more; the last one picked */
 function nextView(force){
   if(view!=='next')return;const W=$('#next'),on=document.activeElement;if(!force&&W.contains(on)&&on.tagName==='INPUT')return;
-  const top=W.scrollTop,all=[...S.entries].filter(([i,e])=>shown(i,e)),start=x=>planSpan(x.d)[0],plans=all.filter(([,e])=>planOf(e)).map(([id,e])=>({id,e,d:planOf(e)})).sort((a,b)=>start(a).localeCompare(start(b))||byTitle([0,a.e],[0,b.e]));
+  const top=W.scrollTop,all=shownNow(),start=x=>planSpan(x.d)[0],plans=all.filter(([,e])=>planOf(e)).map(([id,e])=>({id,e,d:planOf(e)})).sort((a,b)=>start(a).localeCompare(start(b))||byTitle([0,a.e],[0,b.e]));
   const yr=e=>relAt(e)??1e5,rest=all.filter(([,e])=>!planOf(e)).sort((a,b)=>(nxBy==='added'?(b[1].createdAt||0)-(a[1].createdAt||0):nxBy==='year'?yr(a[1])-yr(b[1]):0)||byTitle(a,b));
   const name=e=>e.title||'Untitled',btn=(id,k,t,label,fn,x={})=>h('button',{class:'quiet','data-k':k+id,disabled:!ready,'aria-label':label,onclick:fn,...x},t);
   const choose=id=>{nxPlan=nxPlan===id?null:id;nextView(true);W.querySelector('.plan input')?.focus()},plan=(id,d)=>{nxPlan=null;planning={id};planNew(d);nextView(true)};
