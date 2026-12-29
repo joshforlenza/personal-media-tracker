@@ -32,8 +32,9 @@ const inViewNow = v => page.evaluate(v => [...S.entries].filter(([i, e]) => fits
 const go = k => page.evaluate(k => openPerson(k), k);
 const settled = p => p.waitForFunction(() => !queue.size && !running.size && !timers.size);
 
-await step('All people lists each person once, whatever the spelling, and keeps names with commas whole', async () => {
-  await page.locator('#home').getByText('All people').click();
+await step('Persons lists each person once, whatever the spelling, and keeps names with commas whole', async () => {
+  await page.locator('#home').getByText('All persons').click();
+  assert.equal(await page.getAttribute('#vPeople', 'aria-pressed'), 'true');
   assert.deepEqual(await who(), ['Agnès Varda4 entries', 'Earth, Wind & Fire1 entry', 'Ethan Coen1 entry', 'Jean-Luc Godard1 entry', 'Joel Coen1 entry', 'JR1 entry']);
   await page.fill('#search', 'agnes'); assert.deepEqual(await who(), ['Agnès Varda4 entries']); await page.fill('#search', '');
   await people.getByText('1 entry without a name').click();
@@ -52,6 +53,9 @@ await step('a page shows their work in order, a summary, scenes and related peop
 });
 await step('names link to pages from the panel, boards, Stats and Home', async () => {
   const at = () => page.evaluate(() => [view, curPerson]);
+  await page.evaluate(() => setLens('all')); await page.click('#vList'); await page.locator('#list').getByLabel('Open the page for Joel Coen').click();
+  assert.deepEqual(await at(), ['people', 'joel coen']);
+  await page.click('#vPeople'); assert.deepEqual(await at(), ['people', null]); await page.evaluate(() => setLens('mine'));
   await page.evaluate(() => { setView('map'); select('entry', 'Fargo'); }); await panel.getByLabel('Open the page for Ethan Coen').click();
   assert.deepEqual(await at(), ['people', 'ethan coen']);
   await page.evaluate(() => openBoard('nw')); await page.locator('#boards').getByLabel('Open the page for Agnès Varda').click();
@@ -119,7 +123,7 @@ await step('filters combine with a view, and a name is never markup', async () =
 });
 await step('notes survive a backup, are not doubled, and older backups still load', async () => {
   const data = JSON.parse(await page.evaluate(() => JSON.stringify(asData())));
-  assert.match(await page.evaluate(() => asText()), /PEOPLE[\s\S]*Agnès Varda\n  Start with Cleo/);
+  assert.match(await page.evaluate(() => asText()), /PERSONS[\s\S]*Agnès Varda\n  Start with Cleo/);
   const load = async (p, d, how) => { await p.evaluate(() => select('backup', 'all')); await p.setInputFiles('#panel input[type=file]', {name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(d))}); await p.click('text=' + how); };
   const other = await open();
   await load(other, data, 'Replace everything'); await other.waitForFunction(() => S.people.size === 2);

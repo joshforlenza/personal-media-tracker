@@ -205,6 +205,23 @@ await step('4,500 entries', async () => {
   console.log('    switching: My map ' + ms.mine + ' ms, a scene view ' + ms.custom + ' ms; refresh ' + ms.again + ' ms');
   assert.ok(ms.mine < 4000 && ms.custom < 1500 && ms.again < 400);
 });
+await step('medium filters are Art, Music, Film, Book and Other, and Other finds the rest', async () => {
+  const p = await open();
+  await p.evaluate(() => {
+    for (const m of ['film', 'series', 'game', 'article', 'other', 'art']) put('entries', m, {title: m, medium: m, status: 'done', scenes: [], files: [], createdAt: 1});
+    put('views', 'old', {name: 'Old', mediums: ['series'], filters: {}, q: ''}); refresh(); setView('list');
+  });
+  const shown = () => p.evaluate(() => [...document.querySelectorAll('#key [data-m]')].filter(b => b.getClientRects().length).map(b => b.textContent));
+  const found = () => p.evaluate(() => [...S.entries].filter(([i, e]) => hit(i, e)).map(x => x[0]).sort());
+  assert.deepEqual(await shown(), ['Art', 'Music', 'Film', 'Book', 'Other']);
+  await p.click('#key [data-m=other]'); assert.deepEqual(await found(), ['article', 'game', 'other', 'series']);
+  assert.equal(await p.evaluate(() => { setLens('old'); return combined().mediums.join(); }), 'series');
+  await p.evaluate(() => { clearFilters(); setLens('old'); }); assert.deepEqual(await found(), ['series']);
+  await p.evaluate(() => { setLens('all'); loadFilters(S.views.get('old')); applyFilters(); });
+  assert.deepEqual(await shown(), ['Art', 'Music', 'Film', 'Book', 'Series', 'Other']); // an older view's filter can be seen and turned off
+  await p.click('#key [data-m=series]'); assert.equal((await shown()).length, 5);
+  await p.evaluate(() => select('entry', 'game')); assert.equal(await p.locator('#panel').getByLabel('Medium').inputValue(), 'game');
+});
 await browser.close();
 assert.deepEqual(errors, []);
 console.log('All view checks passed.');

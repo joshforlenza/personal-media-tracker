@@ -7,7 +7,7 @@ function bulkPanel(P,bar){
   if(!ids.length)return set(P,bar,h('p',{class:'help'},'Nothing is selected. Tick entries in the list, or hold Shift and click them on the map.'));
   bar.firstChild.replaceWith(h('button',{onclick:()=>{bsel.clear();select(null);list()}},'Clear selection'));
   const leave=[['','Leave as is']],pickr=o=>{const s=h('select',{},...leave.concat(o).map(([v,t])=>h('option',{value:v},t)));return s};
-  const st=pickr(Object.entries(STATUS)),me=pickr(Object.entries(MEDIA).map(([v,m])=>[v,m[0]])),ra=pickr([['none','None'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])]),cr=h('input',{placeholder:'Leave as is'}),ye=h('input',{placeholder:'Leave as is',inputMode:'numeric'}),fi=h('input',{placeholder:'Leave as is'}),pl=h('input',{placeholder:'Leave as is'});
+  const st=pickr(Object.entries(STATUS)),me=pickr(MORDER.map(v=>[v,MEDIA[v][0]])),ra=pickr([['none','None'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])]),cr=h('input',{placeholder:'Leave as is'}),ye=h('input',{placeholder:'Leave as is',inputMode:'numeric'}),fi=h('input',{placeholder:'Leave as is'}),pl=h('input',{placeholder:'Leave as is'});
   const chips=h('div',{class:'chips'}),drawAdd=()=>set(chips,...[...add].map(([k,o])=>h('span',{class:'chip',style:'--c:'+col(o.color)},h('span',{style:'padding:4px 4px 4px 9px'},o.name),h('button',{class:'x','aria-label':'Don’t add to '+o.name,onclick:()=>{add.delete(k);drawAdd()}},'×'))));
   const adder=(k,o)=>{add.set(k,o);drawAdd();const i=f.querySelector('input');i.value='';f.querySelector('.opts').hidden=true};
   const f=finder('Add to a scene, or name a new one',()=>[...S.scenes.keys()].filter(i=>!add.has(i)).map(i=>[i,sceneLabel(i)]),i=>adder(i,S.scenes.get(i)),v=>adder('new:'+v,{name:v,color:0}));
