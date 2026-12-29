@@ -1,21 +1,21 @@
 
 /* ---------- projects: a question you're working on, with what belongs to it ----------
    {name, aim, state: active, paused or done, sections: [{id, name, items: [{ref, note}]}], todo: [{id, text, done, note}],
-   thoughts: [{id, text, ref, at}], no: [refs], createdAt, touched}. A thing is in a project once. no: suggestions turned down.
+   no: [refs], createdAt, touched}. Its notes are thoughts about it, in S.jots. A thing is in a project once. no: suggestions turned down.
    Each is also a view, `j.` and its id, so the map and every page that follows a view can show just that */
-let curProj=null,projMore=new Set;
+let projDraft={},curProj=null,projMore=new Set;
 const PSTATE={active:'Active',paused:'Paused',done:'Done'},projItems=j=>(j.sections||[]).flatMap(s=>s.items||[]),projHas=(j,r)=>projItems(j).some(x=>x.ref===r);
 const openTodo=j=>(j.todo||[]).filter(t=>!t.done).length;
 const projSum=j=>[openTodo(j)?openTodo(j).toLocaleString()+' to do':'',j.touched?'last worked on '+dayWord(new Date(j.touched).toLocaleDateString('en-CA')).replace(/^(To|Yes)/,x=>x.toLowerCase()):''].filter(Boolean).join(', ');
 const setProj=(id,x)=>put('projects',id,{...S.projects.get(id),...x,touched:Date.now()});
-function newProject(name){const id=uid(),t=Date.now();put('projects',id,{name,aim:'',state:'active',sections:[{id:uid(),name:'',items:[]}],todo:[],thoughts:[],no:[],createdAt:t,touched:t});return id}
+function newProject(name){const id=uid(),t=Date.now();put('projects',id,{name,aim:'',state:'active',sections:[{id:uid(),name:'',items:[]}],todo:[],no:[],createdAt:t,touched:t});return id}
 function openProject(i){flush();select(null);curProj=i;projMore.clear();setView('projects');projectsView(true);$('#projects').scrollTop=0}
 /* Adds to a section, or the first one. Returns how many were new */
 function toProject(id,refs,sec){
   const j=S.projects.get(id),fresh=[...new Set(refs)].filter(r=>!projHas(j,r));if(!fresh.length)return 0;const ss=j.sections?.length?j.sections:[{id:uid(),name:'',items:[]}],at=sec||ss[0].id;
   setProj(id,{sections:ss.map(s=>s.id===at?{...s,items:[...s.items,...fresh.map(ref=>({ref,note:''}))]}:s),no:(j.no||[]).filter(r=>!fresh.includes(r))});return fresh.length}
-const cleanProj=j=>{const l=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'),s=x=>typeof x==='string'?x:'',sec=l(j.sections).map(x=>({id:s(x.id)||uid(),name:s(x.name),items:l(x.items).filter(y=>/^[epsc]:/.test(s(y.ref))).map(y=>({ref:y.ref,note:s(y.note)}))}));
-  return{name:s(j.name)||'Untitled project',aim:s(j.aim),state:PSTATE[j.state]?j.state:'active',sections:sec.length?sec:[{id:uid(),name:'',items:[]}],todo:l(j.todo).map(x=>({id:s(x.id)||uid(),text:s(x.text),done:!!x.done,note:s(x.note)})),thoughts:l(j.thoughts).map(x=>({id:s(x.id)||uid(),text:s(x.text),ref:s(x.ref),at:+x.at||Date.now()})),no:(Array.isArray(j.no)?j.no:[]).filter(x=>typeof x==='string'),createdAt:+j.createdAt||Date.now(),touched:+j.touched||0}};
+const cleanProj=j=>{const l=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'),s=x=>typeof x==='string'?x:'',sec=l(j.sections).map(x=>({id:s(x.id)||uid(),name:s(x.name),items:l(x.items).filter(y=>/^[epscn]:/.test(s(y.ref))).map(y=>({ref:y.ref,note:s(y.note)}))}));
+  return{name:s(j.name)||'Untitled project',aim:s(j.aim),state:PSTATE[j.state]?j.state:'active',sections:sec.length?sec:[{id:uid(),name:'',items:[]}],todo:l(j.todo).map(x=>({id:s(x.id)||uid(),text:s(x.text),done:!!x.done,note:s(x.note)})),...(l(j.thoughts).length?{thoughts:l(j.thoughts).map(x=>({id:s(x.id)||uid(),text:s(x.text),ref:s(x.ref),at:+x.at||Date.now()}))}:{}),no:(Array.isArray(j.no)?j.no:[]).filter(x=>typeof x==='string'),createdAt:+j.createdAt||Date.now(),touched:+j.touched||0}};
 /* ---------- as a view ---------- */
 let projMemo=null; /* {lens, own: the entries, who: the persons' ids}. Emptied by put(), drop() and relink() */
 const projLens=(i=lens)=>i.startsWith('j.')&&S.projects.has(i.slice(2))?i.slice(2):null;
@@ -30,7 +30,7 @@ function projIdeas(j){
   const add=(r,n,why)=>{if(has.has(r)||no.has(r))return;const x=out.get(r)||{r,n:0,why:[]};x.n+=n;if(!x.why.includes(why))x.why.push(why);out.set(r,x)};
   for(const r of has){const x=refThing(r);if(!x)continue;
     if(x.t==='e'||x.t==='p')for(const l of endLinks(x.t==='e'?x.id:'p:'+x.k)){const o=id(l.o);if(has.has(o))add('c:'+l.id,6,'Connects two things here');else add(o,4,'Connected to '+x.name)}
-    if(x.t==='e'){for(const k of personKeys(x.e)){const o=id('p:'+k);if(!has.has(o)){add(o,1.5,'Made '+x.name);for(const i of allPeople().get(k).ids.slice(0,200))add('e:'+i,2,'By '+personName(k))}}for(const s of scenesOf(x.e))if(!has.has('s:'+s)){const m=membersOf(s);if(m.length<=300)for(const i of m)add('e:'+i,1,'Also in '+sceneName(s))}}
+    if(x.t==='e'){for(const[i,n]of jotsOf(r))if(n.from)add('n:'+i,2.5,'From '+x.name);for(const k of personKeys(x.e)){const o=id('p:'+k);if(!has.has(o)){add(o,1.5,'Made '+x.name);for(const i of allPeople().get(k).ids.slice(0,200))add('e:'+i,2,'By '+personName(k))}}for(const s of scenesOf(x.e))if(!has.has('s:'+s)){const m=membersOf(s);if(m.length<=300)for(const i of m)add('e:'+i,1,'Also in '+sceneName(s))}}
     if(x.t==='p')for(const i of x.who.ids.slice(0,500))add('e:'+i,3,'By '+x.name);
     if(x.t==='s'){for(const i of membersOf(x.id).slice(0,500))add('e:'+i,2,'In '+x.name);for(const t of tiesFrom(x.id))if(has.has('s:'+t.o))add('c:'+t.id,6,'Connects two things here');else add('s:'+t.o,4,'Connected to '+x.name)}
     if(x.t==='c')for(const y of[x.l.a,x.l.b])add(S.scenes.has(y)?'s:'+y:id(endOf(y)),5,'In a connection here')}
@@ -38,8 +38,8 @@ function projIdeas(j){
   return[...out.values()].sort((a,b)=>b.n-a.n).slice(0,40).filter(x=>name(x.r)).map(x=>({...x,name:name(x.r)})).sort((a,b)=>b.n-a.n||byText(a.name,b.name))}
 /* ---------- the pages ---------- */
 /* a text field that saves as you type, and grows with what's in it */
-const growTo=t=>{if(CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=t.scrollHeight+'px'};
-function projText(value,save,x){const t=h('textarea',{rows:1,disabled:!ready,...x});t.value=value||'';t.classList.add('asis');t.oninput=()=>{growTo(t);save(t.value)};return t}
+const growTo=t=>{if(CSS.supports('field-sizing','content')||!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function projText(value,save,x){const t=h('textarea',{rows:1,disabled:!ready,...x});t.value=value||'';t.classList.add('asis');queueMicrotask(()=>growTo(t));t.oninput=()=>{growTo(t);save(t.value)};return t}
 function projectsView(force){
   if(view!=='projects')return;const W=$('#projects'),on=document.activeElement;if(!force&&W.contains(on)&&/INPUT|TEXTAREA/.test(on.tagName))return;
   if(curProj&&!S.projects.has(curProj))curProj=null;const top=W.scrollTop;curProj?projectPage(W,curProj):projectIndex(W);W.querySelectorAll('.asis').forEach(growTo);W.scrollTop=top}
@@ -84,11 +84,10 @@ function projectPage(W,id){
   const tdBox=h('section',{class:'sblock'},h('h3',{},'To-do'),...todo.map(t=>h('div',{class:'ptodo'+(t.done?' done':'')},tick(t),h('div',{},projText(t.text,v=>type(inList('todo',t.id,{text:v})),{'aria-label':'To-do'}),projText(t.note,v=>type(inList('todo',t.id,{note:v})),{class:'tn',placeholder:'Add an answer or a note','aria-label':'Answer or note for '+t.text})),
     h('button',{class:'x',disabled:!ready,'aria-label':'Delete '+(t.text||'to-do'),onclick:()=>{flush();const old=now();upd({todo:old.todo.filter(x=>x.id!==t.id)});undo('Deleted from the to-do list.',old)}},'×'))),q?null:h('div',{class:'tadd pset'},addT,h('button',{class:'quiet',disabled:!ready,onclick:mkT},'Add')));
   /* ---- notes ---- */
-  const things=projItems(j).map(x=>refThing(x.ref)).filter(Boolean),about=h('select',{'aria-label':'What the note is about',disabled:!ready},h('option',{value:''},'About the whole project'),...things.map(x=>h('option',{value:x.ref},'About '+cut(x.name,60))));
-  const addN=projText('',()=>{},{class:'nadd',placeholder:'Write a note','aria-label':'Write a note'}),mkN=()=>{const v=addN.value.trim();if(!v)return addN.focus();upd({thoughts:[{id:uid(),text:v,ref:about.value,at:Date.now()},...(now().thoughts||[])]});$('#projects .nadd').focus()};addN.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();mkN()}};
-  const notes=(j.thoughts||[]).map(n=>[n,n.ref&&refThing(n.ref)]).filter(([n,x])=>has(n.text,x?.name||'')).sort((a,b)=>b[0].at-a[0].at),few=projMore.has('notes')||q?notes:notes.slice(0,12);
-  const ntBox=h('section',{class:'sblock'},h('h3',{},'Notes'),q?null:h('div',{class:'ncomp'},addN,h('div',{},things.length?about:h('span'),h('button',{class:'quiet',disabled:!ready,onclick:mkN},'Add note'))),...few.map(([n,x])=>h('div',{class:'pnote'},projText(n.text,v=>type(inList('thoughts',n.id,{text:v})),{'aria-label':'Note'}),
-      h('div',{},h('small',{},dayWord(new Date(n.at).toLocaleDateString('en-CA')),...(x?[', about ',h('button',{class:'plink',onclick:x.go},x.name)]:[])),h('button',{class:'x',disabled:!ready,'aria-label':'Delete note',onclick:()=>{flush();const old=now();upd({thoughts:old.thoughts.filter(y=>y.id!==n.id)});undo('Note deleted.',old)}},'×')))),
+  const things=projItems(j).map(x=>refThing(x.ref)).filter(Boolean),subjects=things.filter(x=>x.t!=='n'),draft=projDraft.id===id?projDraft:{id,text:'',ref:''},about=h('select',{'aria-label':'What the note is about',disabled:!ready,onchange:()=>{projDraft={...draft,text:addN.value,ref:about.value}}},h('option',{value:''},'About the whole project'),...subjects.map(x=>h('option',{value:x.ref},'About '+cut(x.name,60))));
+  const addN=projText(draft.text,v=>{projDraft={id,text:v,ref:about.value}},{class:'nadd',placeholder:'Write a note','aria-label':'Write a note'}),mkN=()=>{const v=addN.value.trim();if(!v)return addN.focus();flush();projDraft={};saveJot(uid(),{text:v,about:['j:'+id,about.value].filter(Boolean)});refresh();projectsView(true);$('#projects .nadd').focus()};addN.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();mkN()}};if(subjects.some(x=>x.ref===draft.ref))about.value=draft.ref;
+  const notes=jotsOf('j:'+id).filter(([,n])=>jotHit(n)),few=projMore.has('notes')||q?notes:notes.slice(0,12);
+  const ntBox=h('section',{class:'sblock'},h('h3',{},'Notes'),q?null:h('div',{class:'ncomp'},addN,h('div',{},subjects.length?about:h('span'),h('button',{class:'quiet',disabled:!ready,onclick:mkN},'Add note'))),...few.map(([i])=>jotCard(i,'j:'+id)),
     notes.length>few.length?h('button',{class:'mini',onclick:()=>{projMore.add('notes');projectsView(true)}},`Show all ${notes.length.toLocaleString()}`):null);
   /* ---- suggestions ---- */
   const ideas=q?[]:projIdeas(j),some=ideas.slice(0,projMore.has('ideas')?20:5);

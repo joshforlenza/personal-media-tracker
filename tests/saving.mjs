@@ -30,6 +30,10 @@ await step('a change that fails to save is said, kept through a refresh, and sav
   assert.equal(await page.isHidden('#note'), true);
   await load(); assert.deepEqual([await title('a'), await title('b')], ['Changed', undefined]);
 });
+await step('a click isn’t lost when a save comes back while the mouse is down', async () => {
+  await page.evaluate(() => setView('home')); const b = await page.locator('#home').getByText('See the month').boundingBox(); await page.mouse.move(b.x + 5, b.y + 5); await page.mouse.down();
+  await page.evaluate(() => { const e = S.entries.get('a'); put('entries', 'a', {...e, year: '1999'}); }); await page.waitForTimeout(500); await page.mouse.up(); assert.equal(await page.evaluate(() => view), 'cal'); await page.evaluate(() => setView('home')); await settled();
+});
 await step('the next save that works brings the failed ones with it', async () => {
   await breakSaving(); await add('a', 'Again'); await page.waitForFunction(() => lost.has('entries/a'));
   await mend(); await add('c', 'Third'); await settled();

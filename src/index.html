@@ -18,7 +18,7 @@
   <button id="moreBtn" aria-label="More" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
 </claude-header>
   <div id="more" class="opts" hidden><button id="vImp">Import</button><button id="vBack">Backup</button></div>
-  <div class="lib" id="lib" role="navigation" aria-label="Library" hidden><b>Library</b><button id="vList" aria-pressed="false">Table</button><button id="vScenes" aria-pressed="false">Scenes</button><button id="vPeople" aria-pressed="false">Persons</button><button id="vLists" aria-pressed="false">Lists</button><button id="vCal" aria-pressed="false">Calendar</button><button id="vTray" aria-pressed="false">Tray</button></div>
+  <div class="lib" id="lib" role="navigation" aria-label="Library" hidden><b>Library</b><button id="vList" aria-pressed="false">Table</button><button id="vScenes" aria-pressed="false">Scenes</button><button id="vPeople" aria-pressed="false">Persons</button><button id="vLists" aria-pressed="false">Lists</button><button id="vJots" aria-pressed="false">Notes</button><button id="vCal" aria-pressed="false">Calendar</button><button id="vTray" aria-pressed="false">Tray</button></div>
   <div class="lib" id="slib" role="navigation" aria-label="Stats" hidden><b>Stats</b><button id="vOver" aria-pressed="false">Overview</button><button id="vTime" aria-pressed="false">Timeline</button><button id="vAct" aria-pressed="false">Activity</button></div>
 </div>
 <main id="main">
@@ -30,11 +30,12 @@
   <div class="note" id="note" hidden><span></span><button></button></div>
   <div class="note" id="focus" hidden></div>
   <div class="note" id="bulk" hidden></div>
-  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="act" hidden></div><div id="lists" hidden></div><div id="boards" hidden></div><div id="people" hidden></div><div id="projects" hidden></div><div id="next" hidden></div><div id="diary" hidden></div><div id="cal" tabindex="0" aria-label="Calendar" hidden></div>
+  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="act" hidden></div><div id="lists" hidden></div><div id="boards" hidden></div><div id="people" hidden></div><div id="projects" hidden></div><div id="jots" hidden></div><div id="next" hidden></div><div id="diary" hidden></div><div id="cal" tabindex="0" aria-label="Calendar" hidden></div>
   <aside id="panel" tabindex="-1" hidden aria-label="Details"></aside>
   <div class="note" id="toast" role="status" hidden><span></span><button id="toastAlso" hidden></button><button></button></div>
 </main>
 <dialog id="logBox" aria-labelledby="logH"></dialog>
+<dialog id="jotBox" aria-labelledby="jotH"></dialog>
 <dialog id="addBox" aria-labelledby="addH"><form id="add">
   <div class="ah"><h2 id="addH">Add something</h2><button type="button" id="addX" class="x" aria-label="Close">×</button></div>
   <input id="addIn" placeholder="Title, or paste a link" aria-label="Title, or paste a link" autocomplete="off">

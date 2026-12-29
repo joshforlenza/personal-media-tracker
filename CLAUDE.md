@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/scenelinks.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/projects.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/scenelinks.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/projects.mjs`, `tests/notes.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -12,7 +12,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 - `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code. `99-start.js` calls `boot()` and stays last
 
 ## Data
-`S` holds ten Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
+`S` holds eleven Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], genres[words], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, liked, fav, createdAt
 - `scenes`: name, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
 - `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`, or both are ids of scenes
@@ -21,8 +21,9 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 - `people`: name, notes, scenes[], fav, added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
 - `tray`: chunks of imported items waiting to be placed, `{items: []}`
 - `activity`: the history, one document a day, `{items: [lines]}`. A line about over 200 things has its own, `<day>.<id>`. `start` exists once the history was cleared
-- `projects`: name, aim, state (active, paused, done), sections[{id,name,items[{ref,note}]}], todo[{id,text,done,note}], thoughts[{id,text,ref,at}] (called Notes in the app), no[refs] (suggestions turned down), createdAt, touched
+- `projects`: name, aim, state (active, paused, done), sections[{id,name,items[{ref,note}]}], todo[{id,text,done,note}], no[refs] (suggestions turned down), createdAt, touched
 - `pins`: ref, note, at. Key is `pinId(ref)`
+- `jots`: thoughts and quotes, called Notes in the app. A thought: text, about[refs], at. A quote: text, from (entry id), where, say, at. Only a quote has `from`
 
 Rules that are easy to break:
 - `finished` is derived: the latest valid date in `log`. Change dates through `withLog` or `addDate`, read them through `logOf` (older entries have only `finished`)
@@ -42,7 +43,8 @@ Rules that are easy to break:
 - The Diary (`32-diary-page.js`) draws `diaryItems`, one line per dated time, a year at a time (`diAt`). Rows are made in blocks as they come near the screen. `openLog()` logs something, `openLog(id)` another time, `openLog(id, i)` edits the one at `i` in its log. `editTime` looks that time up again before saving, since another tab may have moved it
 - `tby` is Timeline's choice: `release` or `finished`. Calendar (the view `cal`, in `24-month.js`) is a page of its own: `monthView` draws it from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
-- Projects and pins point at things with a ref (`37-pins-and-refs.js`): `e:`, `p:`, `s:`, `c:` or `j:` and the id of an entry, a person's record, a scene, a connection or a project. Here `p:` takes the id of the RECORD, not the key. Read one through `refThing`, which gives null when it's gone; those are skipped, never cleaned up, so undoing a deletion brings them back. `whoRef(k)` makes a person's record, `whoHas(k)` doesn't. Merging persons moves refs with `swapRefs`, restoring with `refNow`
+- Projects and pins point at things with a ref (`37-pins-and-refs.js`): `e:`, `p:`, `s:`, `c:`, `j:` or `n:` and the id of an entry, a person's record, a scene, a connection, a project or a thought or quote. Here `p:` takes the id of the RECORD, not the key. Read one through `refThing`, which gives null when it's gone; those are skipped, never cleaned up, so undoing a deletion brings them back. `whoRef(k)` makes a person's record, `whoHas(k)` doesn't. Merging persons moves refs with `swapRefs`, restoring with `refNow`
+- Thoughts and quotes are in `39-thoughts-and-quotes.js`. Read what's about something through `jotsOf(ref)` and what one is about through `jotAbout`, save with `saveJot`, and redraw with `pinsMoved`. Deleting an entry must call `dropQuotes`. A project's Notes are thoughts about it; `moveThoughts`, run by `refresh`, moves the ones first kept inside projects (also from old backups)
 - Change a project (`38-projects.js`) through `setProj`, which also sets `touched`. A thing is in a project once (`toProject`). A project is also a view, with the lens `j.` and its id (`projLens`, `projSet`), so code that checks `S.views.has(lens)` has to think of it too
 - On the map, in paths and in Focus a person's id is `p:` and their key (`personKey`), while `links` hold the id of their record. Read connections through `ends()` or `endLinks(id)`, never `S.links` directly, and anything that may be a person through `thing`, `exists` and `openThing`. `recFor` makes the record when one is needed. A new name means a new id: `rekey` changes what refers to it
 - Connections between scenes (`36-scene-connections.js`) are in `links` too, but `ends()` leaves them out. Read them through `sceneTies()` and `tiesFrom(scene)`, which skip one between a scene and a scene around it. On the map they're `#sties`, drawn from zone to zone, so both scenes need a person standing in them
@@ -72,6 +74,7 @@ Rules that are easy to break:
 - Points with `hx`, `hy` are held near that place, so a change doesn't move the rest. Only `tidy()` rearranges a view, and it can be undone
 - A save that fails goes to `lost`, which is tried again and must be treated like `queue`: never overwrite those keys from storage
 - Files are stored as Blobs, or as `{bytes, type}` where the browser refuses (Safari's private windows). Read them only through `getBlob` and `withFile`
+- Every save comes back as a redraw a moment later (`echo` in `boot`). It waits while the mouse is down (`pressing`), or a click would be lost with the button it was on. Windows close on a click behind them through `closesOutside`, for the same reason
 - Focus is kept by `26-focus.js`, which watches for the focused element going away. New pages need adding to `BOXES`, and to `pageOf` if they show different things
 - `setView` also shows the Library row and remembers its last page (`LIB`, `libLast`, saved in localStorage as `library`)
 - The full entry page is the panel with the class `full` and `wide` set, not a page of its own. `coverRest` puts what's behind it out of reach
@@ -95,8 +98,9 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - The Diary covers every medium. Separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Calendar
 - An entry's rating follows the latest time that was rated (`rateAfter`), but one given by hand stays when a later time has none
 - A like says you enjoyed an entry, whatever its rating; a favorite is one of a few, and can be an entry or a person. Persons aren't liked, and being a favorite doesn't put someone on a map by itself
-- A project is built around a question: a list keeps things in order, a scene says where things belong, a project holds the thinking about them. Its notes on things stay in it. “To-do” holds questions and tasks alike. Suggestions always say why and are never added by themselves
-- A pin is something on your mind now, on top of Home until unpinned. Pins aren't noted in Activity, and of projects only making and deleting them is
+- A project is built around a question: a list keeps things in order, a scene says where things belong, a project holds the thinking about them. Its line on why something matters stays in it, while its Notes are thoughts and show on every page they're about. “To-do” holds questions and tasks alike. Suggestions always say why and are never added by themselves
+- Four kinds of note on purpose: an entry's Notes (your overall view), a Diary note (one time), a thought (dated, about anything) and a quote (someone else's words). Deleting an entry deletes its quotes and keeps thoughts about it
+- A pin is something on your mind now, on top of Home until unpinned. Pins, thoughts and quotes aren't noted in Activity, and of projects only making and deleting them is
 - The Diary is when you watched or read something; Activity is what you did in the app. Typing in notes, renaming, genres, tags, files and clippings aren't noted. Activity ignores the open view, and filters hide lines that aren't about an entry
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
@@ -112,7 +116,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Deleting a person takes their name off their entries, which stay
 - Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. Zones never overlap to share someone; dots say where else they belong. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
-- Seven main pages: Home, Up next, Diary, Projects, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview, Timeline and Activity (`STAT`). Import and Backup are under “…”, and Backup also on Home and the welcome screen
+- Seven main pages: Home, Up next, Diary, Projects, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Notes, Calendar and the tray. Stats holds an overview, Timeline and Activity (`STAT`). Import and Backup are under “…”, and Backup also on Home and the welcome screen
 - An entry reads as a page and is edited in place, beside the map or filling the window
 - Adding happens in a window opened from Add, and goes to the open board, scene, list or person
 - The design is for the web. Phones are set aside for now: keep them working, but don't hold the web design back for them
@@ -130,7 +134,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Tried with 30,000 made-up entries, 13,000 persons and 300 scenes: every page stays quick (`tests/speed.mjs`). The map opens in under half a second and takes under 0.2 seconds per change
 
 ## Next ideas
-1. Research, later: quick thoughts and quotes on entries, mentions, exporting a project
+1. Research, later: mentions (linking to things by name inside a note), exporting a project, text from photos of pages
 2. Paths, later: saved paths, alternative routes, editing notes from the path panel
 3. Connection types, public pages for a scene or list
 4. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone

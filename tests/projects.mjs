@@ -49,7 +49,7 @@ await step('to-dos are ticked off, with room for an answer', async () => {
 });
 await step('notes are dated and can be about something', async () => {
   await P.getByLabel('Write a note').fill('The city is the suspect'); await P.getByLabel('What the note is about').selectOption('e:Alphaville'); await P.getByText('Add note').click();
-  assert.match(await P.locator('.pnote').textContent(), /Today, about Alphaville/); await P.locator('.pnote .plink').click(); assert.deepEqual(await run(() => [sel.t, sel.id]), ['entry', 'Alphaville']); await run(() => select(null));
+  assert.match(await P.locator('.jot').textContent(), /Today, about Alphaville/); await P.locator('.jot .plink').click(); assert.deepEqual(await run(() => [sel.t, sel.id]), ['entry', 'Alphaville']); await run(() => select(null));
 });
 await step('suggestions give their reason and can be turned down', async () => {
   const box = P.locator('.sblock', {hasText: 'Might belong here'}); await box.getByText('Show more').click().catch(() => {});
@@ -88,7 +88,7 @@ await step('deleting a project leaves its things, and undo brings it back', asyn
   await run(() => setView('act')); assert.match(await page.locator('#act').textContent(), /Added.*After dark/); await page.locator('#act').getByRole('button', {name: 'After dark'}).first().click(); assert.equal(await run(() => view), 'projects');
 });
 await step('backups carry projects and pins', async () => {
-  const want = await run(() => JSON.stringify([[...S.projects.values()].map(j => [j.name, j.aim, projItems(j).map(x => [x.ref, x.note]), j.todo, j.thoughts]), pins().map(x => x.x.ref).sort()]));
+  const want = await run(() => JSON.stringify([[...S.projects.values()].map(j => [j.name, j.aim, projItems(j).map(x => [x.ref, x.note]), j.todo, jotsOf('j:' + [...S.projects.keys()][0])]), pins().map(x => x.x.ref).sort()]));
   assert.match(await run(() => asText()), /PROJECTS[\s\S]*After dark \(active\)[\s\S]*Dropped into the future[\s\S]*\[x\] Did he read[\s\S]*PINNED/);
   const [file] = await Promise.all([page.waitForEvent('download'), run(() => fullBackup())]), buffer = readFileSync(await file.path());
   for (const replace of [true, false]) {
@@ -96,7 +96,7 @@ await step('backups carry projects and pins', async () => {
     await other.evaluate(() => select('backup', 'all')); await other.locator('#panel input[type=file]').first().setInputFiles({name: 'b.zip', mimeType: 'application/zip', buffer});
     await other.getByRole('button', {name: replace ? /Replace/ : /Add what/}).first().click(); if (replace) await other.locator('#panel button', {hasText: /replace/i}).first().click().catch(() => {});
     await other.waitForFunction(() => S.projects.size === 1 && !$('#panel').inert);
-    if (replace) assert.equal(await other.evaluate(() => JSON.stringify([[...S.projects.values()].map(j => [j.name, j.aim, projItems(j).map(x => [x.ref, x.note]), j.todo, j.thoughts]), pins().map(x => x.x.ref).sort()])), want);
+    if (replace) assert.equal(await other.evaluate(() => JSON.stringify([[...S.projects.values()].map(j => [j.name, j.aim, projItems(j).map(x => [x.ref, x.note]), j.todo, jotsOf('j:' + [...S.projects.keys()][0])]), pins().map(x => x.x.ref).sort()])), want);
     else assert.ok(await other.evaluate(() => projHas([...S.projects.values()][0], 'p:mine')));
     await other.evaluate(() => flush()); await other.waitForTimeout(400); await other.reload(); await other.waitForFunction(() => ready && S.projects.size === 1); await other.context().close();
   }

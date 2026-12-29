@@ -12,6 +12,8 @@ const MEDIA={film:['Film',R(48,26),13],series:['Series',R(38,29),14.5],book:['Bo
  game:['Game',soft([[-10,-17],[10,-17],[20,0],[10,17],[-10,17],[-20,0]],5),17],article:['Article',soft([[-14,-18],[5,-18],[14,-9],[14,18],[-14,18]],5),18],art:['Art',R(33,33),16.5],other:['Other',soft([[0,-19],[19,0],[0,19],[-19,0]],5),18]};
 const med=e=>MEDIA[e.medium]?e.medium:'other';
 /* The medium filters, in order. Other also finds the mediums that have no filter of their own (series, games, articles) */
+/* Closes a window when what's behind it is clicked: pressed and let go there, so neither a layout shift under the pointer nor a drag out of a field closes it */
+function closesOutside(box){let down=false;const out=e=>{const r=box.getBoundingClientRect();return e.target===box&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};box.addEventListener('pointerdown',e=>{down=out(e)});box.addEventListener('click',e=>{if(down&&out(e))box.close()})}
 const MFILTERS=['art','music','film','book','other'],MORDER=[...MFILTERS.slice(0,-1),'series','game','article','other'];
 const inMedia=(has,m)=>has(m)||!MFILTERS.includes(m)&&has('other');
 const STATUS={want:'Want to get to',progress:'In progress',done:'Finished'};

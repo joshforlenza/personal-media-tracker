@@ -76,7 +76,7 @@ function personPanel(P,bar){
   set(bar,h('button',{onclick:()=>select(null)},'Close'),h('span',{class:'grow'}),(p.ids.length||endLinks(id).length)&&focus?.id!==id?h('button',{onclick:()=>setFocus(id)},'Focus on this'):null,h('button',{onclick:()=>openPerson(k)},'Open page'));
   set(P,bar,h('h2',{class:'vh'},'Person details'),personTitle(k,p.name,'title'),h('p',{class:'help'},(isGroup(id)?'Group. ':'Person. ')+personSum(p.ids.map(i=>S.entries.get(i)))),h('div',{class:'loves'},favBtn(k,again),pinBtn('',k)),
     h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes'),personScenes(k,again)),projBox('',k,again),
-    h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),personNotes(k,p.name)),...memberBox(id,again),connBox(id,again),tiedBox(id),
+    h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),personNotes(k,p.name)),jotList('',k),...memberBox(id,again),connBox(id,again),tiedBox(id),
     es.length?h('section',{},h('h3',{},plural(es.length,'entry')),...shown.map(i=>{const e=S.entries.get(i);return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[MEDIA[med(e)][0],e.year].filter(Boolean).join(', '))))}),es.length>shown.length?h('button',{class:'mini',onclick:()=>{bits.add('all');renderPanel()}},`Show all ${es.length.toLocaleString()}`):null):null,
     ...bandWork(k).map(([g,x])=>h('section',{},h('h3',{},'With '+titleOf(g)),...x.sort((a,b)=>yr(a)-yr(b)).slice(0,10).map(i=>{const e=S.entries.get(i);return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[MEDIA[med(e)][0],e.year].filter(Boolean).join(', '))))}),x.length>10?h('button',{class:'mini',onclick:()=>openThing(g)},`All ${x.length.toLocaleString()} by ${titleOf(g)}`):null)),
     bits.has('path')?h('section',{'data-bit':'path'},h('h3',{},'Path from here'),h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),finder('Find a path to…',()=>persons(new Set([k])),i=>startRoute(id,i))):
@@ -151,6 +151,7 @@ function personPage(W,k){
     ...bandWork(k).map(([g,x])=>[g,x.filter(i=>!q||textHit(S.entries.get(i)))]).filter(x=>x[1].length).map(([g,x])=>h('section',{class:'sblock'},h('h3',{},'With ',h('button',{class:'plink',onclick:()=>openPerson(keyOf(g))},titleOf(g))),h('div',{class:'shelf'},...x.sort((a,b)=>yr1(a)-yr1(b)).slice(0,40).map(cov)))),
     h('section',{class:'sblock'},h('h3',{},'Notes'),personNotes(k,name)),
     h('section',{class:'sblock'},h('h3',{},'In scenes themselves'),personScenes(k,()=>peopleView(true))),
+    h('div',{class:'sblock'},h('h3',{class:'vh'},'Thoughts and quotes'),jotList('',k)),
     h('section',{class:'sblock'},h('h3',{},'In projects'),projBox('',k,()=>peopleView(true))),
     h('div',{class:'sblock'},connBox('p:'+k,()=>peopleView(true))),
     sc.length?h('section',{class:'sblock'},h('h3',{},'Scenes of their entries'),h('div',{class:'chips'},...sc.map(([i,n])=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(i).color)},h('button',{style:'padding-right:12px',onclick:()=>openBoard(i)},`${S.scenes.get(i).name} ${n}`))))):null,

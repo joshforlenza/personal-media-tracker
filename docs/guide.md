@@ -9,6 +9,7 @@ How the app works and how to do the common things. For installing it, see the [R
 - [The pages](#the-pages)
 - [Persons, groups and connections](#persons-groups-and-connections)
 - [Scenes and boards](#scenes-and-boards)
+- [Thoughts and quotes](#thoughts-and-quotes)
 - [Projects and pins](#projects-and-pins)
 - [Finding things: search, filters and views](#finding-things-search-filters-and-views)
 - [Changing many at once](#changing-many-at-once)
@@ -28,6 +29,8 @@ How the app works and how to do the common things. For installing it, see the [R
 | **Connection** | A link between two entries, two persons, or one of each, with a note saying how they relate. Two scenes can be connected too. |
 | **List** | A set you pick and put in order yourself. |
 | **Project** | A page for a question you're working on, with what belongs to it, your notes and a to-do list. |
+| **Thought** | Something you want to get down, with its date. It can be about any entries, persons, scenes and projects, or nothing yet. |
+| **Quote** | A passage, line or lyric from one entry. |
 | **Pin** | Something on your mind now, kept at the top of Home. |
 | **View** | A saved set of filters, with its own map. |
 | **Tray** | Where imported entries wait until you add them. |
@@ -75,9 +78,13 @@ Press **Start** in Up next. It moves to In progress on Home, and its plan is rem
 - **Like** says you enjoyed it, whatever its rating. Like as many as you want.
 - **Favorite** is for the few that matter most. Favorites have a row on Home, where you can drag them into order. Persons can be favorites too.
 
+### I had a thought
+
+Type it under **What's on your mind?** on Home and press Enter. See [Thoughts and quotes](#thoughts-and-quotes).
+
 ### It's on my mind
 
-Press **Pin** on an entry, person, scene, connection or project. It stays at the top of Home until you unpin it, with a line for why it's there. If there's a question behind it, start a [project](#projects-and-pins).
+Press **Pin** on an entry, person, scene, connection, project, thought or quote. It stays at the top of Home until you unpin it, with a line for why it's there. If there's a question behind it, start a [project](#projects-and-pins).
 
 ### I want to know how two people connect
 
@@ -112,7 +119,7 @@ You can import a newer export later. Only what's new comes in.
 
 ## The pages
 
-**Home** shows what you've pinned, what's in progress, what's planned for the next week, what you finished lately, your favorites and your latest activity. Searching here looks through everything, including the tray.
+**Home** has a place to write a thought, and shows what you've pinned, what's in progress, what's planned for the next week, what you finished lately, your favorites and your latest activity. Searching here looks through everything, including the tray.
 
 **Up next** holds everything you haven't started, with plans first. Plan, start or finish things from here.
 
@@ -130,6 +137,7 @@ You can import a newer export later. Only what's new comes in.
 - **Scenes**: all your scenes, each with a board.
 - **Persons**: everyone, by name or by most entries.
 - **Lists**: sets you put together yourself, shown as covers or as rows with notes.
+- **Notes**: all your thoughts and quotes, newest first.
 - **Calendar**: a month of what you finished and planned. Drag a plan to move it, or click a day to plan something for it.
 - **Tray**: imported entries that aren't in your index yet.
 
@@ -145,7 +153,7 @@ You can import a newer export later. Only what's new comes in.
 
 An entry opens beside the page you're on. **Open as page** gives it the whole window. Everything is edited in place and saved as you type.
 
-Empty parts wait as “+” buttons: **+ Connection**, **+ Date finished**, **+ Plan**, **+ Link**, **+ List** and **+ Image or file**. You can also drop or paste an image. The first image is the cover, and **Use as cover** picks another.
+Empty parts wait as “+” buttons: **+ Connection**, **+ Thought**, **+ Quote**, **+ Date finished**, **+ Plan**, **+ Link**, **+ List** and **+ Image or file**. You can also drop or paste an image. The first image is the cover, and **Use as cover** picks another.
 
 The shape next to an entry shows its medium. It's hollow when you haven't started, half full in progress, and full when finished.
 
@@ -191,21 +199,39 @@ Loose images, notes and links stay on the board and don't count as entries. Clic
 
 Deleting a scene keeps its entries, but its loose images, notes, links and connections go with it.
 
+## Thoughts and quotes
+
+![The Notes page](images/notes.png)
+
+**Writing one.** Type a thought on Home and press Enter. From any other page, press **Add** and choose **Thought** or **Quote**: it starts out about whatever is open. Entries, persons and scenes also have **+ Thought**, and entries **+ Quote**.
+
+**A thought** can be about any number of entries, persons, scenes and projects. Leave it loose if you like, and use **Edit** to say later what it's about.
+
+**A quote** comes from one entry. Say where in it, such as a page, a time or a track, and add a comment if you want.
+
+**Finding them.** Each shows on the page of everything it's about, and a person's page also shows quotes from their work. **Notes** in Library has them all. **Not about anything** there shows the loose ones. Search on Home finds them too.
+
+Click a text to change it. The pin keeps one on Home. If you close the window before saving, **Keep writing** brings back what you typed.
+
+Deleting an entry deletes its quotes, but keeps thoughts about it.
+
+**Which kind of note?** An entry's own **Notes** are your overall view of it. A note in the Diary belongs to one time you finished it. Thoughts are for everything that comes up along the way.
+
 ## Projects and pins
 
 ![A project](images/project.png)
 
 **Starting one.** Open **Projects**, type a name and press **Create project**. Under the name, write what you want to find out. A project is **Active**, **Paused** or **Done**.
 
-**What belongs to it.** Use **Add something from your library** to put in entries, persons, scenes and connections. If something isn't in your library yet, type its name to create it. Each has a line for why it matters here, which stays in the project and leaves the entry's own notes alone. You can also use **+ Project** on an entry or person, or add many entries at once from the Table.
+**What belongs to it.** Use **Add something from your library** to put in entries, persons, scenes, connections, thoughts and quotes. If something isn't in your library yet, type its name to create it. Each has a line for why it matters here, which stays in the project and leaves the entry's own notes alone. You can also use **+ Project** on an entry or person, or add many entries at once from the Table.
 
 **Sections** divide a project any way you like. Name them, add more with **+ Section**, and drag things between them or use the arrows. Something can be in a project only once.
 
 **To-do** is for questions and tasks. Tick one off when it's settled, and click it to add an answer or a note.
 
-**Notes** are for passing thoughts. Each keeps its date, and can be about something in the project.
+**Notes** are [thoughts](#thoughts-and-quotes) about the project. One can also be about something in it, and then shows on that page too.
 
-**Might belong here** suggests things connected to what's in the project, by the same person or in the same scene, and says why. **Add** puts one in the last section, and × stops suggesting it. Nothing is added by itself.
+**Might belong here** suggests things connected to what's in the project, by the same person or in the same scene, and quotes from its entries. It says why for each. **Add** puts one in the last section, and × stops suggesting it. Nothing is added by itself.
 
 **Show on map** shows only the project's persons and how they're tied. A project is also in the view menu, so the Table, Diary and Stats can show just that. A scene in a project brings in everything in it.
 
@@ -217,7 +243,7 @@ Deleting a project leaves everything in it in your library.
 
 **Search** looks through titles, names, notes and more. On Home it finds everything, and on other pages it narrows down what you see.
 
-**Filters** work on every page except Home, Projects and Persons. Searching on Projects looks through the project that's open, or through names and questions. Within one group, such as Decade, an entry needs to match any of your choices. Across groups it has to match them all.
+**Filters** work on every page except Home, Projects, Persons and Notes. Searching on Projects looks through the project that's open, or through names and questions. Within one group, such as Decade, an entry needs to match any of your choices. Across groups it has to match them all.
 
 **Views** decide what most pages show. Choose one at the left of the filters:
 
@@ -227,7 +253,7 @@ Deleting a project leaves everything in it in your library.
 
 To make your own, set some filters, then use **Save as a view** in the Filters panel. New entries join it when they match, and it keeps its own map.
 
-Home, Up next, Projects, Scenes, Persons, Lists and Activity show everything they hold, whatever the view.
+Home, Up next, Projects, Scenes, Persons, Lists, Notes and Activity show everything they hold, whatever the view.
 
 **Genres and tags** can be renamed, merged or deleted under **Manage genres** and **Manage tags** in the Filters panel.
 
