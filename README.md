@@ -8,6 +8,8 @@ Tags are short words for anything a scene doesn't say, such as a mood or a reaso
 
 The Diary lists everything you've finished, day by day, with your rating and note for each time. Log something from there, or change any line.
 
+Like an entry to say you enjoyed it, whatever its rating, and make a favorite of the few entries and persons that matter most. Favorites have a row on Home, in the order you choose. Both work as filters, so they can also be a view with its own map.
+
 Up next holds what you haven't started yet, with anything planned first. Plan, start or finish things from there, or let it pick one for you.
 
 Calendar shows a month of what you finished and what you've planned. Drag a plan to move it.

@@ -51,7 +51,7 @@ function renderPanel(){
         h('div',{class:'meta'},m,field('entries',id,'year','input',{inputMode:'numeric',placeholder:'Year','aria-label':'Year'})),
         h('div',{class:'who chips',role:'group','aria-label':'By'},...whoChips(peopleOf(e),ns=>edit({creator:ns.join('; ')}),true))),
       h('div',{class:'est'},h('div',{class:'two2 three',role:'group','aria-label':'Status'},...Object.entries(STATUS).map(([v,t])=>h('button',{disabled:!ready,'aria-pressed':String((e.status||'want')===v),onclick:()=>status(v)},t))),
-        h('div',{class:'rate'},starBox(id),h('span',{class:'grow'}),h('button',{class:'quiet',disabled:!ready,onclick:()=>finishToday(id)},'Finished today'))),
+        h('div',{class:'rate'},starBox(id),h('span',{class:'grow'}),h('button',{class:'quiet',disabled:!ready,onclick:()=>finishToday(id)},'Finished today')),loveBox(id)),
       h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes, genres and movements'),h('div',{class:'chips'},...scenesOf(e).map(s=>{const o=S.scenes.get(s);return h('span',{class:'chip',style:'--c:'+col(o.color)},h('button',{onclick:()=>select('scene',s)},o.name),h('button',{class:'x',disabled:!ready,'aria-label':'Remove from '+o.name,onclick:()=>edit({scenes:e.scenes.filter(x=>x!==s)})},'×'))}),
         slim(finder('Add to a scene, or name a new one',()=>[...S.scenes].filter(([s])=>!(e.scenes||[]).includes(s)).map(([s])=>[s,sceneLabel(s)]),s=>edit({scenes:[...(S.entries.get(id).scenes||[]),s]}),
           v=>{const s=sceneNamed(v);edit({scenes:[...new Set([...(S.entries.get(id).scenes||[]),s])]})}),'+ Scene'))),

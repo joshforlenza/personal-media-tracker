@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -13,12 +13,12 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Data
 `S` holds seven Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
-- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
+- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, liked, fav, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
 - `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
 - `lists`: name, notes, ranked, look, items[{id,note}]
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
-- `people`: name, notes, scenes[], added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
+- `people`: name, notes, scenes[], fav, added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
 - `tray`: chunks of imported items waiting to be placed, `{items: []}`
 
 Rules that are easy to break:
@@ -31,6 +31,7 @@ Rules that are easy to break:
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
 - Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
 - `sifts` is the filters without the search, and `passes` both. On the overviews of Scenes and Lists (`onIndex`) the search looks through names, so entries are matched with `sifts`. These pages set the bar's count themselves with `sayCount`, and `sayHidden` tells when something just added is filtered out
+- `liked` and `fav` (`34-likes.js`) are left off when not set. `fav`, on an entry or a person's record, is a number: their place among the favorites on Home. Change them with `setLove` and `setFavPerson`, read a person's through `favPerson`. The filter group `love` counts everything by a favorite person as a favorite (`loveKeys`), while the signs beside a title show only what the entry itself has
 - Up next (`33-up-next.js`) holds `isNext`: not started, or with a plan. It ignores the open view, as do Scenes and Lists (`ownSet`): there use `hereFn` and `shownNow` (`14-filters.js`) in place of `inView` and `hit`. Start clears the plan, as finishing does
 - The Diary (`32-diary-page.js`) draws `diaryItems`, one line per dated time, a year at a time (`diAt`). Rows are made in blocks as they come near the screen. `openLog()` logs something, `openLog(id)` another time, `openLog(id, i)` edits the one at `i` in its log. `editTime` looks that time up again before saving, since another tab may have moved it
 - `tby` is Timeline's choice: `release` or `finished`. Calendar (the view `cal`, in `24-month.js`) is a page of its own: `monthView` draws it from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
@@ -82,8 +83,9 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - A scene says where something belongs (colour, board, place on the map); a tag says anything else and has none of those
 - A view that filters by a deleted tag turns empty, like one whose scene is gone
 - What's ahead and what's behind are kept apart: Up next has what isn't started, the Diary what's finished, and Home only the coming week. Unstarted things look different everywhere: `art` draws them hollow, boards outline them, and an image gets a label (`wantTag`). Pass `art(e, true)` where a line stands for a finished time
-- The Diary covers every medium. Likes and separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Calendar
+- The Diary covers every medium. Separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Calendar
 - An entry's rating follows the latest time that was rated (`rateAfter`), but one given by hand stays when a later time has none
+- A like says you enjoyed an entry, whatever its rating; a favorite is one of a few, and can be an entry or a person. Persons aren't liked, and being a favorite doesn't put someone on a map by itself
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view. Filters do apply to boards and lists: clippings, which have nothing to filter by, are hidden and counted, and nothing can be reordered while part of it is hidden
@@ -108,7 +110,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 ## Known gaps
 - Letterboxd was checked against a real export of about 4,500 films (December 2026). The other importers were tested only with made-up files in each service's format
 - Letterboxd exports have no directors, so those films are on no one's page and not on the map until By is filled in
-- Letterboxd lists, likes and tags are skipped without saying so
+- Letterboxd lists and tags are skipped without saying so. Likes come along, also for films already here when an export is imported again; that was tested only with a made-up file
 - Tested in Chromium, Firefox and WebKit (Safari's engine), but not in Safari itself, on a real phone, or with a screen reader
 - Tried with 30,000 made-up entries, 13,000 persons and 300 scenes: every page stays quick (`tests/speed.mjs`). The map opens in under half a second and takes under 0.2 seconds per change
 
