@@ -218,9 +218,11 @@ To restore, use **Choose a backup** and pick one of these:
 - **Add what's missing** keeps what's here and adds only what you don't have.
 - **Replace everything** makes your index match the backup exactly. It asks twice, because it can't be undone.
 
+**To start over**, use **Delete everything** at the bottom of the same panel. It clears your whole library from this browser, asks twice and can't be undone, so save a full backup first.
+
 ## Questions
 
-**Can I undo something?** Most changes that remove or move things show an **Undo** button for a few seconds. Two can't be undone: removing an image or file from an entry, and replacing everything from a backup. Both ask first.
+**Can I undo something?** Most changes that remove or move things show an **Undo** button for a few seconds. Three can't be undone: removing an image or file from an entry, replacing everything from a backup, and deleting everything. All of them ask first.
 
 **I added something and it isn't there.** The view or a filter is probably hiding it, and the message when you added it says so. Try **Everything** in the view menu and **Clear** beside the filters.
 

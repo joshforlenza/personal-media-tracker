@@ -63,6 +63,24 @@ await step('Backup says so when the browser may clear the index', async () => {
   await page.evaluate(() => { kept = true; renderPanel(); });
   assert.doesNotMatch(await page.textContent('#panel'), /may also clear it/);
 });
+await step('Delete everything asks first, then leaves nothing behind', async () => {
+  const fresh = await (await browser.newContext({offline: true, reducedMotion: 'reduce', viewport: {width: 1440, height: 860}})).newPage(); fresh.setDefaultTimeout(8000); fresh.on('pageerror', e => errors.push(e.message));
+  const idle = () => fresh.waitForFunction(() => !queue.size && !running.size && !timers.size), open = async () => { await fresh.goto(url); await fresh.waitForFunction(() => ready); };
+  const left = () => fresh.evaluate(async () => { const d = await new Promise(y => { const r = indexedDB.open('media-index'); r.onsuccess = () => y(r.result); }), keys = s => new Promise(y => { const q = d.transaction(s).objectStore(s).getAllKeys(); q.onsuccess = () => y(q.result); }); const o = [(await keys('docs')).filter(k => !k.startsWith('layouts/')).length, (await keys('files')).length, Object.values(S).reduce((n, m) => n + m.size, 0)]; d.close(); return o; });
+  await open(); await fresh.evaluate(() => select('backup', 'all')); const button = fresh.locator('#panel .del');
+  assert.equal(await button.count(), 0); // nothing to delete yet
+  await fresh.evaluate(async () => {
+    put('scenes', 's', {name: 'S', color: 1}); put('entries', 'a', {title: 'A', creator: 'Ann', status: 'done', scenes: ['s'], files: [], log: [{date: '2024'}], finished: '2024'}); put('entries', 'b', {title: 'B', status: 'want', scenes: [], files: []});
+    put('links', 'a|b', {a: 'a', b: 'b', note: ''}); put('views', 'v', {name: 'V', mediums: ['film'], filters: {}}); newList('L', ['a']); addPersons('Cy'); addTray([{id: 't', title: 'T', medium: 'film', status: 'want'}]); refresh();
+    await attach('a', [new File(['x'], 'i.png', {type: 'image/png'})]); localStorage.setItem('backedUp', Date.now()); setLens('v'); openPerson('ann'); select('backup', 'all');
+  });
+  await idle(); const was = await left(); assert.equal(was[1], 1);
+  await button.dblclick(); assert.match(await button.textContent(), /Delete all 2 entries and everything else for good/); await fresh.waitForTimeout(1100); assert.deepEqual(await left(), was); // a double click only asks
+  await button.click(); await fresh.waitForFunction(() => !S.entries.size && /You can start fresh/.test($('#toast').textContent)); await idle();
+  assert.deepEqual(await left(), [0, 0, 0]); assert.equal(await fresh.locator('#firstBtn').isVisible(), true);
+  await open(); await idle(); assert.deepEqual(await left(), [0, 0, 0]); assert.deepEqual(await fresh.evaluate(() => [lens, lastBackup()]), ['mine', 0]);
+  await fresh.click('#firstBtn'); await fresh.fill('#addIn', 'New'); await fresh.click('#addGo'); await idle(); assert.equal(await fresh.evaluate(() => S.entries.size), 1);
+});
 await browser.close();
 assert.deepEqual(errors, []);
 console.log('All saving checks passed.');

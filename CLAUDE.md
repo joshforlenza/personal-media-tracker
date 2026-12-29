@@ -108,7 +108,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - An entry reads as a page and is edited in place, beside the map or filling the window
 - Adding happens in a window opened from Add, and goes to the open board, scene, list or person
 - The design is for the web. Phones are set aside for now: keep them working, but don't hold the web design back for them
-- Destructive actions offer undo; replacing everything from a backup asks twice
+- Destructive actions offer undo; replacing everything from a backup and Delete everything (`startOver`, which restores an empty backup) ask twice
 - The look is soft: pages on `--ground`, cards on `--surface`, few outlines. Round with `--r`, `--r2`, `--r3` or `--pill`, raise with `--lift`, and fill fields and quiet buttons with `--well`, which flips on cards. The colours were kept on purpose
 - The dark theme is near-black with brighter scene colours (December 2026), and light mode kept its look. What differs beyond colour is in tokens too: `--tab` and `--tabink` for the open page's tab, `--zone` and `--disc` for how strongly the map is coloured
 - Home has two columns where it's wide enough (`.hduo`, a container query, so an open panel counts): what to do on the left, what you've done on the right. With nothing done yet it stays one column. `evenHome` measures the columns and moves the last sections of the right one below both (`.hwide`) when that leaves less empty space; `homeLow` is how many. Call it after changing a section's height without redrawing Home
