@@ -6,7 +6,7 @@ function list(){if(view==='home')return homeView();if(view==='diary')return diar
   if(rows.length>400)return bigTable(rows,head);
   bigT=null;L.replaceChildren(h('div',{class:'tcard'},h('table',{},head,h('tbody',{},...rows.map(tableRow)))))}
 const tableRow=([id,e])=>h('tr',{},
-    h('td',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select '+(e.title||'Untitled'),checked:bsel.has(id),onchange:()=>toggleSel(id,c.checked)});return c})()),h('td',{},h('button',{onclick:()=>select('entry',id)},e.title||'Untitled')),h('td',{},h('div',{class:'byl'},...personLinks(e))),h('td',{},String(e.year||'')),h('td',{},MEDIA[med(e)][0]),
+    h('td',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select '+(e.title||'Untitled'),checked:bsel.has(id),onchange:()=>toggleSel(id,c.checked)});return c})()),h('td',{},h('button',{onclick:()=>select('entry',id)},e.title||'Untitled'),...signs(e)),h('td',{},h('div',{class:'byl'},...personLinks(e))),h('td',{},String(e.year||'')),h('td',{},MEDIA[med(e)][0]),
     h('td',{},h('div',{class:'chips'},...scenesOf(e).map(s=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(s).color)},S.scenes.get(s).name)))),h('td',{},STATUS[e.status]||''),h('td',{},finText(e)));
 /* A long table is cut into groups of 50 rows. Only those near the screen, or holding focus, have their rows; the rest are
    blanks of the same height. Column widths are fixed after the first draw, so they don't shift while scrolling */

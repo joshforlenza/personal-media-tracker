@@ -6,6 +6,7 @@ const GROUPS={
  tag:['Tags',(id,e)=>{const t=tagKeys(e);return t.length?t:['']},v=>v===''?'No tags':tagName(v)],
  decade:['Decade',(id,e)=>[DEC(e)],v=>v],
  rating:['Rating',(id,e)=>[+e.rating?String(Math.floor(+e.rating)):'-'],v=>v==='-'?'Not rated':v==='0'?'Under 1':v==='5'?'5':`${v} to ${v}.5`],
+ love:['Likes and favorites',(id,e)=>loveKeys(e),v=>({like:'Liked',fav:'Favorite',none:'Neither'})[v],()=>['like','fav','none']],
  creator:['Persons',(id,e)=>{const p=personKeys(e);return p.length?p:['']},v=>v===''?'No one named':personName(v)],
  finished:['Finished in',(id,e)=>[...new Set(dates(e).map(d=>d.slice(0,4)))],v=>v],
  list:['In a list',(id,e)=>listsOf(id).map(x=>x[0]),v=>S.lists.get(v)?.name||'Untitled list'],
@@ -41,7 +42,7 @@ function filterPanel(P,bar){
     const n=new Map;for(const[i,e]of S.entries)if(here(i,e))for(const v of get(i,e))n.set(v,(n.get(v)||0)+1);for(const v of flt[k])if(!n.has(v))n.set(v,0);
     let vals=order?order().filter(v=>n.has(v)):[...n.keys()];
     if(k==='decade'||k==='rating'||k==='finished')vals.sort((a,b)=>(a==='-'||a==='No year')-(b==='-'||b==='No year')||b.localeCompare(a));else if(!order)vals.sort((a,b)=>n.get(b)-n.get(a)||name(a).localeCompare(name(b)));
-    if(!vals.length||k==='tag'&&!allTags().size&&!flt.tag.size||k==='list'&&!S.lists.size||k==='source'&&vals.length<2&&!flt[k].size)return null;
+    if(!vals.length||k==='tag'&&!allTags().size&&!flt.tag.size||k==='list'&&!S.lists.size||k==='love'&&vals.join()==='none'&&!flt.love.size||k==='source'&&vals.length<2&&!flt[k].size)return null;
     const long=k==='creator'||vals.length>14,box=h('div',{class:'opt'});let find='',all=false;
     const draw=()=>{const v=vals.filter(x=>name(x).toLowerCase().includes(find)),cap=all||find?60:10,pick=v.filter((x,i)=>i<cap||flt[k].has(x));
       set(box,...pick.map(x=>h('button',{'aria-pressed':String(flt[k].has(x)),style:k==='scene'&&x!=='-'?'--c:'+col(S.scenes.get(x)?.color):'',onclick:ev=>{const on=!flt[k].has(x);on?flt[k].add(x):flt[k].delete(x);ev.currentTarget.setAttribute('aria-pressed',String(on));applyFilters()}},name(x),h('i',{},n.get(x).toLocaleString()))),
