@@ -37,7 +37,7 @@ function renderPanel(){
   const who=byField(id);
   set(P,bar,h('h2',{class:'vh'},'Entry details'),field('entries',id,'title','textarea',{class:'title',rows:1,placeholder:'Title','aria-label':'Title'}),
     h('div',{class:'two'},h('div',{},lab('By',who.el),who.links),lab('Year',field('entries',id,'year','input',{inputMode:'numeric'})),
-      lab('Medium',options('entries',id,'medium',Object.entries(MEDIA).map(([v,m])=>[v,m[0]]).reverse())),lab('Status',options('entries',id,'status',Object.entries(STATUS)))),
+      lab('Medium',(()=>{const s=options('entries',id,'medium',MORDER.map(v=>[v,MEDIA[v][0]]));s.value=med(e);return s})()),lab('Status',options('entries',id,'status',Object.entries(STATUS)))),
     h('div',{class:'two'},lab('Rating',options('entries',id,'rating',[['','None'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])])),lab('Link',url)),safe?h('a',{class:'link',href:e.url,target:'_blank',rel:'noopener noreferrer'},'Open link'):null,
     planBox(id),diaryBox(id),
     h('section',{},h('h3',{},'Scenes, genres and movements'),h('div',{class:'chips'},...scenesOf(e).map(s=>{const o=S.scenes.get(s);return h('span',{class:'chip',style:'--c:'+col(o.color)},h('button',{onclick:()=>select('scene',s)},o.name),h('button',{class:'x',disabled:!ready,'aria-label':'Remove from '+o.name,onclick:()=>edit({scenes:e.scenes.filter(x=>x!==s)})},'×'))})),

@@ -6,7 +6,7 @@ const lensName=(i=lens)=>BUILT[i]||S.views.get(i)?.name||'Untitled view';
 const started=e=>(e.status||'want')!=='want';
 function inView(id,e){return lens==='all'||(lens==='mine'?started(e):lens==='want'?!started(e):S.views.has(lens)&&fits(id,e,S.views.get(lens)))}
 function fits(id,e,v){
-  if(v.mediums?.length&&!v.mediums.includes(med(e)))return false;
+  if(v.mediums?.length&&!inMedia(m=>v.mediums.includes(m),med(e)))return false;
   for(const k in v.filters||{})if(GROUPS[k]&&v.filters[k].length&&!GROUPS[k][1](id,e).some(x=>(k==='creator'?peopleWanted(v.filters[k]):v.filters[k]).includes(x)))return false;
   return!v.q||textHit(e,v.q)}
 const cleanView=v=>{const list=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string');return{name:String(v.name||'Untitled view'),mediums:list(v.mediums).filter(m=>MEDIA[m]),filters:Object.fromEntries(Object.keys(GROUPS).map(k=>[k,list(v.filters?.[k])]).filter(x=>x[1].length)),q:typeof v.q==='string'?v.q:'',createdAt:+v.createdAt||Date.now()}};
@@ -22,7 +22,7 @@ function combined(){
   const now=currentFilters(),base=lens==='mine'?{filters:{status:['progress','done']}}:lens==='want'?{filters:{status:['want']}}:S.views.get(lens)||{},out={mediums:[],filters:{},q:now.q||base.q||''};
   if(now.q&&base.q&&now.q!==base.q)return'This view already has a search. Use “Edit its filters” to change it.';
   for(const k of['mediums',...Object.keys(GROUPS)]){const get=v=>{const l=(k==='mediums'?v.mediums:v.filters?.[k])||[];return k==='creator'?peopleWanted(l):l},a=get(base),b=get(now);let r=a.length?a:b;
-    if(a.length&&b.length){if(!ONE.includes(k)&&[...a].sort().join('\n')!==[...b].sort().join('\n')&&!b.every(x=>a.includes(x))&&!a.every(x=>b.includes(x)))return`This view already filters by ${GROUPS[k][0].toLowerCase()}. Use “Edit its filters” to change it.`;r=a.filter(x=>b.includes(x));if(!r.length)return`Nothing in “${lensName()}” matches those filters.`}
+    if(a.length&&b.length){if(!ONE.includes(k)&&[...a].sort().join('\n')!==[...b].sort().join('\n')&&!b.every(x=>a.includes(x))&&!a.every(x=>b.includes(x)))return`This view already filters by ${GROUPS[k][0].toLowerCase()}. Use “Edit its filters” to change it.`;r=a.filter(x=>k==='mediums'?inMedia(m=>b.includes(m),x):b.includes(x));if(!r.length)return`Nothing in “${lensName()}” matches those filters.`}
     if(r.length)k==='mediums'?out.mediums=r:out.filters[k]=k==='creator'?r.map(personName):r}
   return out}
 function saveView(name){

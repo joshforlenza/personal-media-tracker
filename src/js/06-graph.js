@@ -85,7 +85,7 @@ function sizeNames(){
   d3.select('#names').selectAll('text').attr('font-size',fs).attr('x',d=>d.lx||0).attr('y',d=>d.ny||0)}
 const hit=(id,e)=>inView(id,e)&&passes(id,e);
 function passes(id,e){
-  if(!e||mediums.size&&!mediums.has(med(e)))return false;
+  if(!e||mediums.size&&!inMedia(m=>mediums.has(m),med(e)))return false;
   for(const k in flt)if(flt[k].size&&!GROUPS[k][1](id,e).some(v=>flt[k].has(v)))return false;
   return!q||textHit(e)}
 function textHit(e,t=q){

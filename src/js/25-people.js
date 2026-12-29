@@ -51,7 +51,7 @@ function related(k,ids){
   return[...m].sort((a,b)=>b[1].n-a[1].n||personName(a[0]).localeCompare(personName(b[0])))}
 function personPage(W,k){
   const p=allPeople().get(k),ids=p?.ids||[],es=ids.map(i=>S.entries.get(i)),name=p?.name||curName;curName=name;
-  const back=h('button',{class:'back',onclick:()=>openPerson(null)},'All people');
+  const back=h('button',{class:'back',onclick:()=>openPerson(null)},'All persons');
   if(!p)return set(W,h('div',{class:'page'},back,h('h2',{class:'ltitle'},name),h('p',{class:'help'},'No entry names them now.')));
   const ti=h('textarea',{class:'ltitle',rows:1,value:name,'aria-label':'Name',disabled:!ready});let sent=false;const go=()=>{if(!sent){sent=true;changePerson(k,ti.value)}};
   ti.onchange=go;ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape'){e.stopPropagation();ti.value=name;ti.blur()}};
@@ -63,21 +63,21 @@ function personPage(W,k){
   const cov=i=>{const e=S.entries.get(i);return h('button',{class:'cov',onclick:()=>select('entry',i)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},[e.year,e.status!=='done'?STATUS[e.status||'want']:''].filter(Boolean).join(', ')))};
   set(W,h('div',{class:'page'},back,h('h2',{class:'vh'},'Person'),ti,h('p',{class:'help'},personSum(es)),
     h('div',{class:'tbar',style:'padding:0 0 6px'},ids.length?h('button',{class:'link2',onclick:()=>showPeople(k,'map')},'Show on map'):null),
-    ...Object.keys(MEDIA).filter(m=>by.has(m)).map(m=>h('section',{class:'sblock'},h('h3',{},MEDIA[m][0]),h('div',{class:'shelf'},...by.get(m).sort((a,b)=>yr1(a)-yr1(b)||(S.entries.get(a).title||'').localeCompare(S.entries.get(b).title||'')).map(cov)))),
+    ...MORDER.filter(m=>by.has(m)).map(m=>h('section',{class:'sblock'},h('h3',{},MEDIA[m][0]),h('div',{class:'shelf'},...by.get(m).sort((a,b)=>yr1(a)-yr1(b)||(S.entries.get(a).title||'').localeCompare(S.entries.get(b).title||'')).map(cov)))),
     q&&!show.length?h('p',{class:'help'},'Nothing by them matches.'):null,
     h('section',{class:'sblock'},h('h3',{},'Notes'),ta),
     sc.length?h('section',{class:'sblock'},h('h3',{},'Scenes, genres and movements'),h('div',{class:'chips'},...sc.map(([i,n])=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(i).color)},h('button',{style:'padding-right:12px',onclick:()=>openBoard(i)},`${S.scenes.get(i).name} ${n}`))))):null,
-    rel.length?h('section',{class:'sblock'},h('h3',{},'Related people'),...rel.slice(0,20).map(([r,x])=>h('button',{class:'prow',onclick:()=>openPerson(r)},h('b',{},personName(r)),h('small',{},[...x.why].join(', '))))):null,
+    rel.length?h('section',{class:'sblock'},h('h3',{},'Related persons'),...rel.slice(0,20).map(([r,x])=>h('button',{class:'prow',onclick:()=>openPerson(r)},h('b',{},personName(r)),h('small',{},[...x.why].join(', '))))):null,
     h('section',{class:'sblock pedit'},h('h3',{},'Add or tidy up'),
       finder('Add something by them',()=>[...S.entries].filter(([,e])=>!personKeys(e).includes(k)).map(([i,e])=>[i,named(e),e.creator?', '+e.creator:'']),i=>{const e=S.entries.get(i);put('entries',i,{...e,creator:[...peopleOf(e),name].join('; ')});refresh();peopleView(true);toast(`Added ${name} to “${e.title||'Untitled'}”.`,()=>{if(S.entries.has(i)){put('entries',i,{...S.entries.get(i),creator:e.creator});refresh();peopleView(true)}})},v=>newEntry({title:v})),
       finder('Merge in the same person under another name',()=>[...allPeople()].filter(([x])=>x!==k).map(([x,y])=>[x,y.name]),x=>changePerson(x,name)),
       h('p',{class:'help'},'Change the name at the top to rename them everywhere. If it holds two people, put a semicolon between them.'))))}
 function peoplePage(W){
   const all=[...allPeople()],list=(q?all.filter(([k])=>k.includes(personKey(q))):all).sort((a,b)=>(peopleBy==='count'?b[1].ids.length-a[1].ids.length:0)||a[1].name.localeCompare(b[1].name)),shown=peopleEvery?list:list.slice(0,300),none=[...S.entries.values()].filter(e=>!peopleOf(e).length).length;
-  set(W,h('div',{class:'page'},h('button',{class:'back',onclick:()=>setView('home')},'Back to Home'),h('h2',{class:'ltitle'},'All people'),
+  set(W,h('div',{class:'page'},h('h2',{class:'ltitle'},'All persons'),
     h('div',{class:'tbar',style:'padding:6px 0 14px'},h('span',{class:'two2',role:'group','aria-label':'Sort by'},...[['name','By name'],['count','Most entries']].map(([v,t])=>h('button',{'aria-pressed':String(peopleBy===v),onclick:()=>{peopleBy=v;peopleView(true)}},t))),
       none?h('button',{class:'link2',onclick:()=>showPeople('','list')},`${plural(none,'entry')} without a name`):null),
-    list.length?h('section',{class:'sblock plist'},...shown.map(([k,x])=>h('button',{class:'prow',onclick:()=>openPerson(k)},h('b',{},x.name),h('small',{},plural(x.ids.length,'entry'))))):h('p',{class:'help',style:'max-width:460px'},q?'No one matches.':'People appear here once an entry names them in By.'),
+    list.length?h('section',{class:'sblock plist'},...shown.map(([k,x])=>h('button',{class:'prow',onclick:()=>openPerson(k)},h('b',{},x.name),h('small',{},plural(x.ids.length,'entry'))))):h('p',{class:'help',style:'max-width:460px'},q?'No one matches.':'Persons appear here once an entry names them in By.'),
     list.length>shown.length?h('button',{class:'quiet',style:'margin-top:14px',onclick:()=>{peopleEvery=true;peopleView(true)}},`Show all ${list.length.toLocaleString()}`):null))}
 function peopleView(force){
   if(view!=='people')return;const W=$('#people'),on=document.activeElement;if(!force&&W.contains(on)&&/INPUT|TEXTAREA/.test(on.tagName))return;

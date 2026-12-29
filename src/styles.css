@@ -207,7 +207,7 @@ main:has(#panel:not([hidden])) :is(#stats,#lists,#home,#boards,#people){right:0;
 .nudge{display:flex;gap:2px}.nudge button{width:32px;height:30px;text-align:center;color:var(--soft)}
 @media (hover:hover){.nudge{position:absolute;top:4px;right:4px;opacity:0;background:var(--surface);border-radius:var(--pill);box-shadow:var(--lift1)}.blk:hover .nudge,.blk:focus-within .nudge{opacity:1}}
 @media (max-width:720px){#boards .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.words{padding:10px}.words b{font-size:16px}.badd textarea,.badd input{font-size:16px}}
-@media (max-width:860px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:1040px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 14px center,right 9px center;background-size:5px 5px;background-repeat:no-repeat}
 ::placeholder{color:var(--soft);opacity:1}
 :is(#home,#lists,#boards,#people) .page{margin-inline:auto}
@@ -232,3 +232,6 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 .pedit .find{margin-bottom:10px;max-width:460px}.pedit .find input{width:100%;border:0;border-radius:var(--pill);background:var(--well);padding:8px 16px}.pedit .help{margin:0;font-size:14px}@media (max-width:720px){.pedit .find input,.pnotes{font-size:16px}}
 #people .ltitle{margin-top:0}
 :is(#panel,#boards,#people,#stats,#lists,#list,#timeWrap,#map):focus{outline:none}.vh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.key .extra:not([aria-pressed=true]){display:none}td .plink{overflow-wrap:normal;font-weight:400;font-size:inherit;color:inherit;text-align:left}
+@media (max-width:720px){.seg{overflow-x:auto;scrollbar-width:none;padding-block:3px}.seg button{flex:none;font-size:13px;padding:0 4px}}
+@media (min-width:721px) and (max-width:860px){.seg button{padding:0 8px}}

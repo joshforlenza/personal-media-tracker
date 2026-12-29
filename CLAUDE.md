@@ -61,6 +61,8 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view
 - Imports go to the tray, never straight to the map
+- The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
+- The app says Persons, not People
 - Shapes show medium, fill level shows status, colour shows scene
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
 - On phones Tray, Import and Backup are reached from Home; Backup also from the welcome screen when the index is empty
