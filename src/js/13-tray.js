@@ -32,7 +32,7 @@ function trayPanel(P,bar){
     ...r.slice(0,tshow).map(x=>check(tsel.has(x.id),v=>{v?tsel.add(x.id):tsel.delete(x.id);upd()},h('b',{},x.title),h('small',{},[by(x),STATUS[x.status]].filter(Boolean).join('. ')))),
     r.length>tshow?h('button',{class:'quiet',onclick:()=>{tshow+=300;rows()}},'Show more'):null,r.length?null:h('p',{class:'help'},'Nothing in the tray matches.'));upd()};
   const s=h('input',{type:'search',placeholder:'Search the tray','aria-label':'Search the tray',value:tq,oninput:()=>{tq=s.value.trim().toLowerCase();rows()}});
-  const m=h('select',{'aria-label':'Medium',onchange:()=>{tm=m.value;rows()}},h('option',{value:''},'All media'),...Object.entries(MEDIA).map(([v,x])=>h('option',{value:v},x[0])));m.value=tm;
+  const m=h('select',{'aria-label':'Medium',onchange:()=>{tm=m.value;rows()}},h('option',{value:''},'All media'),...MORDER.map(v=>h('option',{value:v},MEDIA[v][0])));m.value=tm;
   set(P,bar,h('h2',{class:'big'},plural(all.length,'entry')+' to place'),acts,find,h('div',{class:'two',style:'margin-top:14px'},s,m),box);rows();
 }
 function unplace(ids){const back=[];for(const id of ids){const e=S.entries.get(id);if(!e)continue;const{scenes,files,createdAt,...x}=e;back.push({...x,id});drop('entries',id)}addTray(back);refresh();if(sel?.t==='tray')renderPanel()}

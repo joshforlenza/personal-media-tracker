@@ -57,6 +57,14 @@ await step('keyboard focus is still outlined', async () => {
   const o = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, parseFloat(s.outlineWidth)]; });
   assert.deepEqual(o, ['solid', 2]);
 });
+await step('the top bar fits, with room to search, at every window width', async () => {
+  const p = await open();
+  for (const width of [1300, 1041, 1040, 900, 861, 860, 760, 721]) {
+    await p.setViewportSize({width, height: 700});
+    const [page, search] = await p.evaluate(() => [document.documentElement.scrollWidth, $('#search').getBoundingClientRect().width]);
+    assert.ok(page <= width && search >= 100, `${width}: page ${page}, search ${search}`);
+  }
+});
 await step('nothing spills over on a phone', async () => {
   const phone = await open({viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true});
   for (const v of ['home', 'map', 'scenes', 'list', 'time', 'stats', 'lists']) {

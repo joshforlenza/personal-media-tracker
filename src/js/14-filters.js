@@ -6,7 +6,7 @@ const GROUPS={
  tag:['Tags',(id,e)=>{const t=tagKeys(e);return t.length?t:['']},v=>v===''?'No tags':tagName(v)],
  decade:['Decade',(id,e)=>[DEC(e)],v=>v],
  rating:['Rating',(id,e)=>[+e.rating?String(Math.floor(+e.rating)):'-'],v=>v==='-'?'Not rated':v==='0'?'Under 1':v==='5'?'5':`${v} to ${v}.5`],
- creator:['People',(id,e)=>{const p=personKeys(e);return p.length?p:['']},v=>v===''?'No one named':personName(v)],
+ creator:['Persons',(id,e)=>{const p=personKeys(e);return p.length?p:['']},v=>v===''?'No one named':personName(v)],
  finished:['Finished in',(id,e)=>[...new Set(dates(e).map(d=>d.slice(0,4)))],v=>v],
  list:['In a list',(id,e)=>listsOf(id).map(x=>x[0]),v=>S.lists.get(v)?.name||'Untitled list'],
  source:['Added from',(id,e)=>[e.source||'-'],v=>v==='-'?'Added by hand':v],

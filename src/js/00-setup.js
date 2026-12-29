@@ -8,6 +8,9 @@ const R=(w,h)=>soft([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],6);
 const MEDIA={film:['Film',R(48,26),13],series:['Series',R(38,29),14.5],book:['Book',R(26,38),19],music:['Music','M-18,0a18,18 0 1,0 36,0a18,18 0 1,0 -36,0z',18],
  game:['Game',soft([[-10,-17],[10,-17],[20,0],[10,17],[-10,17],[-20,0]],5),17],article:['Article',soft([[-14,-18],[5,-18],[14,-9],[14,18],[-14,18]],5),18],art:['Art',R(33,33),16.5],other:['Other',soft([[0,-19],[19,0],[0,19],[-19,0]],5),18]};
 const med=e=>MEDIA[e.medium]?e.medium:'other';
+/* The medium filters, in order. Other also finds the mediums that have no filter of their own (series, games, articles) */
+const MFILTERS=['art','music','film','book','other'],MORDER=[...MFILTERS.slice(0,-1),'series','game','article','other'];
+const inMedia=(has,m)=>has(m)||!MFILTERS.includes(m)&&has('other');
 const STATUS={want:'Want to get to',progress:'In progress',done:'Finished'};
 $('#map defs').innerHTML=Object.entries(MEDIA).map(([k,m])=>`<clipPath id="c-${k}"><path d="${m[1]}"/></clipPath>`).join('');
 
