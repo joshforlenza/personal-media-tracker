@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node tests/smoke.mjs && node tests/paths.mjs && node tests/letterboxd.mjs && node tests/home.mjs && node tests/views.mjs && node tests/boards.mjs && node tests/look.mjs && node tests/tags.mjs && node tests/month.mjs"
+    "test": "node build.mjs && node tests/smoke.mjs && node tests/paths.mjs && node tests/letterboxd.mjs && node tests/home.mjs && node tests/views.mjs && node tests/boards.mjs && node tests/look.mjs && node tests/tags.mjs && node tests/month.mjs && node tests/people.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.0.0",
