@@ -12,7 +12,7 @@ Everyone named in By has a page with their work, related people and your notes. 
 
 Every scene has a board: a grid of its entries with loose images, notes and links.
 
-Pages: Home, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two entries lead to each other, through their connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+Pages: Home, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. A large map shows scenes with their names and counts until you zoom in, and Tidy map arranges a view afresh. Paths show how any two entries lead to each other, through their connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
 
 ## Use it
 
