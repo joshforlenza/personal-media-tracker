@@ -1,7 +1,7 @@
 /* ---------- editing many at once ---------- */
 const bsel=new Set;
 function toggleSel(id,on=!bsel.has(id)){on?bsel.add(id):bsel.delete(id);bulkBar();mark()}
-function bulkBar(){for(const i of bsel)if(!S.entries.has(i))bsel.delete(i);const b=$('#bulk'),n=bsel.size;b.hidden=!n||sel?.t==='bulk'||(!!sel&&innerWidth<=720);if(!n)return;set(b,h('span',{},`${n.toLocaleString()} selected`),h('button',{disabled:!ready,onclick:()=>select('bulk','all')},'Edit'),h('button',{onclick:()=>{bsel.clear();bulkBar();mark();list()}},'Clear'))}
+function bulkBar(){for(const i of bsel)if(!S.entries.has(i))bsel.delete(i);const b=$('#bulk'),n=bsel.size;b.hidden=!n||sel?.t==='bulk'||(!!sel&&innerWidth<=720);if(!n)return;set(b,h('span',{},`${n.toLocaleString()} selected`),h('button',{disabled:!ready,onclick:()=>select('bulk','all')},'Edit'),n===2?h('button',{onclick:()=>{const[a,b]=bsel;bsel.clear();startRoute(a,b)}},'Path'):null,h('button',{onclick:()=>{bsel.clear();bulkBar();mark();list()}},'Clear'))}
 function bulkPanel(P,bar){
   const ids=[...bsel].filter(i=>S.entries.has(i)),es=ids.map(i=>S.entries.get(i)),add=new Map,rem=new Set;
   if(!ids.length)return set(P,bar,h('p',{class:'help'},'Nothing is selected. Tick entries in the list, or hold Shift and click them on the map.'));

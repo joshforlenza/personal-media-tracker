@@ -40,10 +40,12 @@ main{flex:1;position:relative;min-height:0}
 .node .out{fill:none;stroke-width:1.75}
 .node .ring{fill:none;stroke:none}
 .node.sel .ring{stroke:var(--ink);stroke-width:2.5}
+.node.via .ring{stroke:var(--ink);stroke-width:1.5}.node.via.sel .ring{stroke-width:3}
+.edge.loose{stroke-dasharray:3 6;stroke-linecap:round}
 .node:focus-visible .ring{stroke:var(--focus);stroke-width:3}
 .node text{font-size:12px;font-weight:500;text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:var(--ground);stroke-width:3px;stroke-linejoin:round}
 .dim{opacity:.13}
-.far .node text{display:none}.far .node.sel text{display:block}
+.far .node text{display:none}.far .node.sel text,.far .node.via text{display:block}
 .add{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));display:flex;background:var(--surface);border:1.5px solid var(--ink);border-radius:5px;z-index:2}
 .add input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0 14px;outline-offset:-3px}
 .add button,.solid{background:var(--ink);color:var(--ground);font-weight:600;padding:0 16px}
@@ -175,3 +177,5 @@ main:has(#panel:not([hidden])) :is(#stats,#lists){right:380px}
 .dia{padding:6px 0 10px;border-bottom:1px solid var(--line)}.dia>div{display:grid;grid-template-columns:1fr 104px 22px;gap:10px;align-items:center}#panel .dia input,#panel .dia select{border:0}#panel .dia>input{color:var(--soft);padding:2px 0}#panel .dia>div input{font-weight:600}
 @media (max-width:720px){claude-header{flex-wrap:wrap;height:auto!important}.seg{order:5;width:100%;justify-content:space-between;margin:0}#search{max-width:none;height:34px}.page{padding-inline:16px}.shelf{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:20px 14px}.artb{height:110px}.artb svg{height:96px;width:96px;margin:0 0 -11px -7px}.ltitle{font-size:28px}.cols{gap:2px}.cols button{height:140px}.srow{grid-template-columns:minmax(0,120px) 1fr auto}
 main:has(#panel:not([hidden])) :is(#stats,#lists){right:0;bottom:68%}}
+.chain{list-style:none;margin:0;padding:0}.chain .go{font-weight:600;font-size:17px;text-align:left;overflow-wrap:anywhere}ul.chain li{margin-bottom:12px}
+.chain .step{margin:8px 0 8px 5px;padding:6px 0 6px 14px;border-left:2px solid var(--ink);overflow-wrap:anywhere}.chain .step.loose{border-left-style:dashed}.chain .loose,.chain .bare{color:var(--soft)}

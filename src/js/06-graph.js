@@ -63,8 +63,10 @@ function draw(){
   d3.select('#edges').selectAll('line').attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
   d3.select('#nodes').selectAll('g.node').attr('transform',d=>`translate(${d.x},${d.y})`);
   d3.select('#enotes').selectAll('text').attr('x',d=>(d.source.x+d.target.x)/2).attr('y',d=>(d.source.y+d.target.y)/2-3);
+  placeLoose();
   sizeNames();
 }
+const placeLoose=()=>d3.select('#loose').selectAll('line').attr('x1',d=>d.source.x||0).attr('y1',d=>d.source.y||0).attr('x2',d=>d.target.x||0).attr('y2',d=>d.target.y||0);
 function sizeNames(){d3.select('#names').selectAll('text').attr('font-size',Math.min(64,Math.max(17,22/k))).attr('x',d=>d.lx||0).attr('y',d=>d.ly||0)}
 function hit(id,e){
   if(!e||mediums.size&&!mediums.has(med(e)))return false;
@@ -76,11 +78,14 @@ function mark(){
   timeMark();
   const id=sel?.t==='entry'?sel.id:null,near=new Set([id]);
   if(id)for(const e of edges){const a=e.l.a,b=e.l.b;if(a===id)near.add(b);if(b===id)near.add(a)}
-  const inS=sel?.t==='scene'?sel.id:null;
-  d3.select('#nodes').selectAll('g.node').classed('sel',d=>d.id===id||bsel.has(d.id)).classed('dim',d=>!hit(d.id,d.e)||(inS&&!allScenes(d.e).includes(inS)));
-  const ok=new Set(nodes.filter(d=>hit(d.id,d.e)).map(d=>d.id)),lit=new Set(nodes.filter(d=>ok.has(d.id)).flatMap(d=>allScenes(d.e).map(s=>'h:'+s))),inner=inS&&new Set(within(inS)),fade=d=>inS?!inner.has(d.id.slice(2)):(nFilters()||q)&&!lit.has(d.id);
-  const on=d=>id&&(d.l.a===id||d.l.b===id);
-  d3.select('#edges').selectAll('line').attr('class',d=>'edge'+(on(d)?' on':'')+(!ok.has(d.l.a)||!ok.has(d.l.b)?' dim':''));
+  const steps=!connecting&&route?.steps||null,via=steps&&new Set(routeIds()),used=steps&&new Set(steps.map(s=>s.link||'h:'+s.scene)); /* a path outshines filters and scenes */
+  const inS=!steps&&sel?.t==='scene'?sel.id:null;
+  d3.select('#nodes').selectAll('g.node').classed('sel',d=>d.id===id||bsel.has(d.id)).classed('via',d=>!!via?.has(d.id)).classed('dim',d=>via?!via.has(d.id)&&d.id!==id:!hit(d.id,d.e)||(inS&&!allScenes(d.e).includes(inS)));
+  const ok=new Set(nodes.filter(d=>hit(d.id,d.e)).map(d=>d.id)),lit=new Set(nodes.filter(d=>ok.has(d.id)).flatMap(d=>allScenes(d.e).map(s=>'h:'+s))),inner=inS&&new Set(within(inS)),fade=d=>used?!used.has(d.id):inS?!inner.has(d.id.slice(2)):(nFilters()||q)&&!lit.has(d.id);
+  const on=d=>used?used.has(d.id):id&&(d.l.a===id||d.l.b===id);
+  d3.select('#edges').selectAll('line').attr('class',d=>'edge'+(on(d)?' on':'')+((used?!on(d):!ok.has(d.l.a)||!ok.has(d.l.b))?' dim':''));
+  const at=new Map(nodes.map(n=>[n.id,n]));
+  d3.select('#loose').selectAll('line').data((steps||[]).filter(s=>s.scene&&at.has(s.from)&&at.has(s.to)).map(s=>({source:at.get(s.from),target:at.get(s.to)}))).join('line').attr('class','edge on loose');placeLoose();
   d3.select('#hulls').selectAll('path').classed('dim',fade);d3.select('#names').selectAll('text').classed('dim',fade);
   d3.select('#enotes').selectAll('text').data(edges.filter(d=>on(d)&&d.l.note),d=>d.id).join('text').attr('class','enote').text(d=>d.l.note.length>46?d.l.note.slice(0,45)+'…':d.l.note).attr('x',d=>((d.source.x+d.target.x)/2)||0).attr('y',d=>((d.source.y+d.target.y)/2-3)||0);
 }

@@ -2,7 +2,7 @@
 
 A personal index of films, books, music and other media, drawn as a network map. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
 
-Views: Map, Table, Timeline, Stats, Lists. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+Views: Map, Table, Timeline, Stats, Lists. Paths show how any two entries lead to each other, through their connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
 
 ## Use it
 

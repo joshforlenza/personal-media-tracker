@@ -1,9 +1,9 @@
 /* ---------- actions ---------- */
-function pick(id){if(connecting&&sel?.t==='entry'){if(id!==sel.id)connect(sel.id,id);stopConnect();return}select('entry',id)}
-function select(t,id){flush();if(connecting)stopConnect();sel=t?{t,id}:null;$('#panel').hidden=!t;$('#add').hidden=!!t&&innerWidth<=720;if(t){renderPanel();$('#panel').scrollTop=0}mark();bulkBar();if(view==='time')timeline();if(t==='entry')reveal(id)}
+function pick(id){if(connecting&&sel?.t==='entry'){const a=sel.id,path=connecting==='path';if(id!==a&&!path)connect(a,id);stopConnect();if(id!==a&&path)startRoute(a,id);return}select('entry',id)}
+function select(t,id){flush();if(connecting)stopConnect();sel=t?{t,id}:null;$('#panel').hidden=!t;$('#add').hidden=!!t&&innerWidth<=720;if(t){renderPanel();$('#panel').scrollTop=0}mark();bulkBar();if(view==='time')timeline();if(route){bars();if(!t&&innerWidth<=720)fitRoute()}if(t==='entry')reveal(id)}
 function connect(a,b){const id=pair(a,b);if(S.links.has(id))return toast('Those two are already connected.');put('links',id,{a,b,note:''});refresh();renderPanel()}
-function startConnect(){setView('map');connecting=true;if(innerWidth<=720){$('#panel').hidden=true;fit()}note('Choose the entry to connect to.','Cancel',stopConnect)}
-function stopConnect(){connecting=false;$('#panel').hidden=!sel;demo?demoNote():note()}
+function startConnect(kind='link'){setView('map');connecting=kind;mark();if(innerWidth<=720){$('#panel').hidden=true;fit()}note(kind==='path'?'Choose where the path ends.':'Choose the entry to connect to.','Cancel',stopConnect)}
+function stopConnect(){connecting=false;mark();$('#panel').hidden=!sel;demo?demoNote():note()}
 function newEntry(x){const id=uid(),e={title:'',medium:'other',status:'want',scenes:sel?.t==='scene'?[sel.id]:[],files:[],createdAt:Date.now(),...x};put('entries',id,e);if(view==='lists'&&curList&&S.lists.has(curList))toList(curList,[id]);refresh();select('entry',id);return id}
 $('#add').onsubmit=e=>{e.preventDefault();const v=$('#addIn').value.trim();if(!v)return;$('#addIn').value='';
   let u=null;try{u=/^https?:\/\//i.test(v)?new URL(v):null}catch{}
@@ -25,5 +25,5 @@ $('#main').addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(!f.l
   if(sel?.t==='import'||sel?.t==='tray'||f.some(x=>/\.(zip|csv)$/i.test(x.name))&&sel?.t!=='entry')return readFiles(f);
   if(sel?.t==='entry'&&$('#panel').contains(e.target))attach(sel.id,f);else if(assets&&!demo)attach(newEntry({title:f[0].name.replace(/\.\w+$/,'')}),f);else attach('',f)});
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&sel?.t==='entry'){e.preventDefault();attach(sel.id,f)}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){connecting?stopConnect():sel?select(null):focus&&endFocus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){connecting?stopConnect():sel?select(null):route?endRoute():focus&&endFocus()}});
 
