@@ -5,7 +5,7 @@ const relAt=e=>/^-?\d{1,4}$/.test(String(e.year||'').trim())?+e.year+.5:null;
 const finText=e=>{const m=FIN.exec(String(e.finished||'').trim());if(!m||finAt(e)==null)return e.finished||'';return m[3]?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}):m[2]?new Date(+m[1],m[2]-1,1).toLocaleDateString([],{month:'short',year:'numeric'}):m[1]};
 const yText=y=>y<0?-y+' BC':String(y);
 let tby='release',ppy={},folded=new Set,TL=null;
-try{const o=JSON.parse(localStorage.getItem('timeline')||'{}');if(o.by==='finished')tby='finished';folded=new Set(o.folded||[])}catch{}
+try{const o=JSON.parse(localStorage.getItem('timeline')||'{}');if(['finished','month'].includes(o.by))tby=o.by;folded=new Set(o.folded||[])}catch{}
 const keepTime=()=>{try{localStorage.setItem('timeline',JSON.stringify({by:tby,folded:[...folded]}))}catch{}};
 const dates=e=>logOf(e).filter(l=>okDate(l.date)).map(l=>l.date),at=e=>tby==='release'?relAt(e):dates(e).length?1:null;
 const undated=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&at(e)==null&&(tby==='release'||e.status==='done'));
@@ -17,7 +17,7 @@ function scale(vals,p){ /* long empty stretches fold into a short gap */
 function timeline(){
   if(view!=='time')return;
   const box=$('#time'),old=TL,mid=old&&old.by===tby?old.sc.inv(box.scrollLeft+old.vw/2):null,top=box.scrollTop;
-  $('#tRel').setAttribute('aria-pressed',String(tby==='release'));$('#tFin').setAttribute('aria-pressed',String(tby==='finished'));
+  $('#tRel').setAttribute('aria-pressed',String(tby==='release'));$('#tFin').setAttribute('aria-pressed',String(tby==='finished'));$('#tMon').setAttribute('aria-pressed',String(tby==='month'));$('#tZoom').hidden=tby==='month';if(tby==='month')return monthView();
   const un=undated().length;$('#tUn').hidden=!un;$('#tUn').textContent=tby==='release'?`${plural(un,'entry')} without a year`:`${plural(un,'finished entry')} without a date`;
   const items=[...S.entries].filter(([i,e])=>at(e)!=null&&hit(i,e)).flatMap(([id,e])=>tby==='release'?[{id,e,v:relAt(e)}]:dates(e).map(d=>({id,e,v:finAt({finished:d}),date:d})));
   $('#tOut').disabled=$('#tIn').disabled=$('#tFit').disabled=!items.length;
@@ -60,7 +60,7 @@ function timeMark(){if(view!=='time'||!TL)return;const id=sel?.t==='entry'?sel.i
   s.selectAll('g.node').classed('sel',d=>d.id===id||bsel.has(d.id)).classed('faint',d=>id&&near.size>1&&!near.has(d.id)||inS&&!allScenes(d.e).includes(inS));
   s.selectAll('path.arc').classed('on',d=>id&&(d.l.a===id||d.l.b===id)).classed('faint',d=>id&&d.l.a!==id&&d.l.b!==id)}
 function timeReveal(id){const s=TL?.spots.find(s=>s.id===id);if(!s)return;const b=$('#time'),x=s.x-b.scrollLeft,y=s.y-b.scrollTop;if(x<20||x>TL.vw-60||y<10||y>b.clientHeight-130)b.scrollTo({left:s.x-TL.vw/2,top:s.y-b.clientHeight/3,behavior:calm?'auto':'smooth'})}
-function timeZoom(f){ppy[tby]=f?ppy[tby]*f:0;if(!f)TL=null;timeline()}
+function timeZoom(f){if(tby==='month')return;ppy[tby]=f?ppy[tby]*f:0;if(!f)TL=null;timeline()}
 function setBy(v){tby=v;TL=null;keepTime();timeline();if(sel?.t==='undated')renderPanel()}
 let und=[];
 function undatedPanel(P,bar){const rel=tby==='release',key=rel?'year':'finished';

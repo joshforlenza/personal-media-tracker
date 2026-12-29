@@ -14,7 +14,7 @@ const set=(p,...k)=>p.replaceChildren(...k.filter(x=>x!=null));
 function renderPanel(){
   const P=$('#panel'),id=sel.id,top=P.scrollTop,bar=h('div',{class:'bar'},h('span',{}),h('button',{onclick:()=>select(null)},'Close'));
   if(sel.t==='backup'){backupPanel(P,bar);return}if(sel.t==='bulk'){bulkPanel(P,bar);return}if(sel.t==='clip'){clipPanel(P,bar);P.scrollTop=top;return}if(sel.t==='path'){pathPanel(P,bar);P.scrollTop=top;return}if(sel.t==='drill'){drillPanel(P,bar);return}if(sel.t==='undated'){undatedPanel(P,bar);P.scrollTop=top;return}
-  if(sel.t==='tags'){tagsPanel(P,bar);P.scrollTop=top;return}
+  if(sel.t==='day'){dayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='tags'){tagsPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='filter'){filterPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='tray'){trayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='import'){importPanel(P,bar);return}
   if(sel.t==='scene'){const s=S.scenes.get(id);if(!s)return;const m=[...S.entries].filter(([,e])=>allScenes(e).includes(id)).sort((a,b)=>(a[1].year||9999)-(b[1].year||9999));
