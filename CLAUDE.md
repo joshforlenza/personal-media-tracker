@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs` and `tests/paths.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs` and `tests/letterboxd.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -45,9 +45,10 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Interface text is plain and short, sentence case
 
 ## Known gaps
-- Importers were tested with made-up files in each service's format, not real exports
+- Letterboxd was checked against a real export of about 4,500 films (December 2026). The other importers were tested only with made-up files in each service's format
+- Letterboxd lists, likes and tags are skipped without saying so
 - Tested only in Chromium, not Safari or Firefox
-- Tried with about 600 entries
+- Tried with about 1,600 entries on the map and 2,900 in the tray; at 4,500 on the map, the first layout takes about 2 seconds
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
