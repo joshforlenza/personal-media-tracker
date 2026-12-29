@@ -151,7 +151,7 @@ clipPath path{visibility:visible}.many .arc:not(.on){stroke-opacity:0}
 .fillin{display:grid;grid-template-columns:1fr 116px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.fillin b{font-weight:600;overflow-wrap:anywhere}
 @media (max-width:720px){main:has(#panel:not([hidden])) #timeWrap{right:0;bottom:68%}main:has(#panel:not([hidden])) .tbar{display:none}.seg button{padding:0 5px;font-size:14px}claude-header{gap:6px}.nm{font-size:13px}}
 #stats,#lists{position:absolute;overflow:auto;background:var(--ground)}#stats{inset:48px 0 0}#lists{inset:0;z-index:1}
-main:has(#panel:not([hidden])) :is(#stats,#lists){right:380px}
+main:has(#panel:not([hidden])) :is(#stats,#lists,#home){right:380px}
 .page{max-width:1040px;padding:8px 24px 120px}#lists .page{padding-top:24px}
 #stats select{height:34px;border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:0 8px;font-weight:600}
 .lead{font-size:clamp(24px,3.4vw,38px);line-height:1.14;font-weight:700;letter-spacing:-.025em;margin:0 0 10px;max-width:22em;text-wrap:balance}.lead2{font-size:17px}
@@ -176,6 +176,16 @@ main:has(#panel:not([hidden])) :is(#stats,#lists){right:380px}
 .mv{display:flex}.mv button{width:32px;height:36px;text-align:center;color:var(--soft)}.mv button:disabled{opacity:.3}
 .dia{padding:6px 0 10px;border-bottom:1px solid var(--line)}.dia>div{display:grid;grid-template-columns:1fr 104px 22px;gap:10px;align-items:center}#panel .dia input,#panel .dia select{border:0}#panel .dia>input{color:var(--soft);padding:2px 0}#panel .dia>div input{font-weight:600}
 @media (max-width:720px){claude-header{flex-wrap:wrap;height:auto!important}.seg{order:5;width:100%;justify-content:space-between;margin:0}#search{max-width:none;height:34px}.page{padding-inline:16px}.shelf{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:20px 14px}.artb{height:110px}.artb svg{height:96px;width:96px;margin:0 0 -11px -7px}.ltitle{font-size:28px}.cols{gap:2px}.cols button{height:140px}.srow{grid-template-columns:minmax(0,120px) 1fr auto}
-main:has(#panel:not([hidden])) :is(#stats,#lists){right:0;bottom:68%}}
+main:has(#panel:not([hidden])) :is(#stats,#lists,#home){right:0;bottom:68%}#vBack{display:none}}
 .chain{list-style:none;margin:0;padding:0}.chain .go{font-weight:600;font-size:17px;text-align:left;overflow-wrap:anywhere}ul.chain li{margin-bottom:12px}
 .chain .step{margin:8px 0 8px 5px;padding:6px 0 6px 14px;border-left:2px solid var(--ink);overflow-wrap:anywhere}.chain .step.loose{border-left-style:dashed}.chain .loose,.chain .bare{color:var(--soft)}
+#home{position:absolute;inset:0;overflow:auto;background:var(--ground);z-index:1;outline:none}#home .page{max-width:760px;padding-top:4px;padding-bottom:150px}
+#home section{margin-top:28px}#home h2{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin:0 0 6px}#home section h3{font-size:14px;color:var(--soft);margin:18px 0 0}
+.hrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.hrow>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.hrow .go,.hrow b{font-weight:600}.hrow .go:hover{text-decoration:underline}.hrow .plan{flex-basis:100%}
+.hacts{display:flex;gap:8px;align-items:center}.hacts .x{width:32px;height:36px;text-align:center}
+.hask{padding:10px 0}.hask b{display:block;margin-bottom:10px;overflow-wrap:anywhere}
+.plan input,#home .find input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0}.plan .opt{margin-bottom:6px}#home .find{max-width:420px}#home .plan{max-width:420px}
+.hfoot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--soft)}.hfoot p{margin:0}.hfoot .late{color:var(--ink);font-weight:600}.hfoot .link2{color:var(--ink)}
+@media (max-width:720px){.plan input,#home .find input{font-size:16px}}
+.pset{display:flex;gap:10px}.pset input{flex:1;min-width:0}.pset button{white-space:nowrap}
+#home .shelf{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:20px 14px;align-items:start}#home .artb{height:96px}#home .artb svg{height:96px;width:96px;margin:0 0 -11px -7px}

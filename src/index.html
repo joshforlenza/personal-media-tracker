@@ -12,7 +12,7 @@
 <body>
 <div class="top"><claude-header>
   <h1>Personal media tracker</h1>
-  <div class="seg"><button id="vMap" aria-pressed="true">Map</button><button id="vList" aria-pressed="false">Table</button><button id="vTime" aria-pressed="false">Timeline</button><button id="vStats" aria-pressed="false">Stats</button><button id="vLists" aria-pressed="false">Lists</button><button id="vTray">Tray</button><button id="vBack">Backup</button></div>
+  <div class="seg"><button id="vHome" aria-pressed="true">Home</button><button id="vMap" aria-pressed="false">Map</button><button id="vList" aria-pressed="false">Table</button><button id="vTime" aria-pressed="false">Timeline</button><button id="vStats" aria-pressed="false">Stats</button><button id="vLists" aria-pressed="false">Lists</button><button id="vTray">Tray</button><button id="vBack">Backup</button></div>
   <input id="search" type="search" placeholder="Search" aria-label="Search entries">
 </claude-header></div>
 <main id="main">
@@ -20,11 +20,11 @@
   <div id="list" hidden></div>
   <div id="timeWrap" hidden><div class="tbar"><span class="two2" role="group" aria-label="Arrange by"><button id="tRel">Release year</button><button id="tFin">Date finished</button></span><span class="two2"><button id="tOut" aria-label="Zoom out">−</button><button id="tIn" aria-label="Zoom in">+</button><button id="tFit">Fit</button></span><button id="tUn" class="link2"></button></div><div id="time" tabindex="0" aria-label="Timeline"></div></div>
   <div class="key" id="key" role="group" aria-label="Filter by medium"></div>
-  <div class="empty" id="empty"><div><h2 id="eh">Opening your index…</h2><p id="ep"></p><button class="solid" id="demoBtn" hidden>Look at an example map</button> <button class="quiet" id="impBtn" hidden>Import entries</button></div></div>
+  <div class="empty" id="empty"><div><h2 id="eh">Opening your index…</h2><p id="ep"></p><button class="solid" id="demoBtn" hidden>Look at an example map</button> <button class="quiet" id="impBtn" hidden>Import entries</button> <button class="quiet" id="resBtn" hidden>Restore a backup</button></div></div>
   <div class="note" id="note" hidden><span></span><button></button></div>
   <div class="note" id="focus" hidden></div>
   <div class="note" id="bulk" hidden></div>
-  <div id="stats" hidden></div><div id="lists" hidden></div>
+  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="lists" hidden></div>
   <form class="add" id="add"><input id="addIn" placeholder="Add a title or paste a link" aria-label="Add a title or paste a link" autocomplete="off" disabled><button disabled>Add</button></form>
   <aside id="panel" hidden aria-label="Details"></aside>
   <div class="note" id="toast" role="status" hidden><span></span><button></button></div>

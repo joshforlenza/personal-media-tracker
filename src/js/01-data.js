@@ -1,6 +1,6 @@
 /* ---------- data ---------- */
 let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map};
-let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='map',q='',mediums=new Set;
+let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='home',q='',mediums=new Set;
 const queue=new Map,running=new Set,uid=()=>crypto.randomUUID().slice(0,18);
 const pair=(a,b)=>[a,b].sort().join('~');
 function put(c,id,data){S[c].set(id,data);if(!demo&&db){queue.set(c+'/'+id,data);pump(c+'/'+id)}}

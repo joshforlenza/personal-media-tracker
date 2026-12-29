@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs` and `tests/paths.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs` and `tests/home.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -13,7 +13,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Data
 `S` holds five Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
-- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], files[{id,name,type}], log[{date,rating,note}], finished, source, createdAt
+- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id)
 - `links`: a, b, note. Key is `pair(a, b)`
 - `lists`: name, notes, ranked, look, items[{id,note}]
@@ -23,6 +23,7 @@ Rules that are easy to break:
 - `finished` is derived: the latest valid date in `log`. Change dates through `withLog` or `addDate`, read them through `logOf` (older entries have only `finished`)
 - Dates may be `2026`, `2026-12` or `2026-12-28`
 - `scenesOf(e)` is direct scenes; `allScenes(e)` includes the larger scenes around them. Filters, stats and map regions use `allScenes`
+- `planned` is one date in the same formats. Finishing something (`finishToday`, or setting the status to Finished) clears it. Read it through `planOf`, which ignores dates that can't be read
 - Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
@@ -41,18 +42,24 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - No AI features: they were built and removed on purpose so the app stands alone
 - Imports go to the tray, never straight to the map
 - Shapes show medium, fill level shows status, colour shows scene
+- The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
+- On phones Backup is reached from Home, or from the welcome screen when the index is empty
 - Destructive actions offer undo; replacing everything from a backup asks twice
 - Interface text is plain and short, sentence case
 
 ## Known gaps
-- Importers were tested with made-up files in each service's format, not real exports
+- Letterboxd was checked against a real export of about 4,500 films (December 2026). The other importers were tested only with made-up files in each service's format
+- Letterboxd lists, likes and tags are skipped without saying so
 - Tested only in Chromium, not Safari or Firefox
-- Tried with about 600 entries
+- Tried with about 1,600 entries on the map and 2,900 in the tray; at 4,500 on the map, the first layout takes about 2 seconds
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
-2. Saved filter views, connection types, public pages for a scene or list
-3. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+2. Saved views that each draw their own map, with things not yet started off the main map by default
+3. Scene boards: a scene as a grid of images, titles and notes. Then a quieter look with muted colours
+4. Tags, a month view for finished and planned things, a page for each person
+5. Connection types, public pages for a scene or list
+6. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 
 ## Privacy
 Never commit backups, exports or anything from the user's index.

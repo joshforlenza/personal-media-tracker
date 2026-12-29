@@ -71,7 +71,8 @@ function sizeNames(){d3.select('#names').selectAll('text').attr('font-size',Math
 function hit(id,e){
   if(!e||mediums.size&&!mediums.has(med(e)))return false;
   for(const k in flt)if(flt[k].size&&!GROUPS[k][1](id,e).some(v=>flt[k].has(v)))return false;
-  if(!q)return true;
+  return!q||textHit(e)}
+function textHit(e){
   return[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name)].join(' ').toLowerCase().includes(q);
 }
 function mark(){

@@ -19,7 +19,7 @@ const entries = p => p.evaluate(() => [...S.entries.values()].map(e => ({title: 
 
 await step('example opens in every view', async () => {
   await page.click('#demoBtn');
-  for (const v of ['#vMap', '#vList', '#vTime', '#vStats', '#vLists']) await page.click(v);
+  for (const v of ['#vHome', '#vMap', '#vList', '#vTime', '#vStats', '#vLists']) await page.click(v);
   await page.click('text=Start my own');
   await page.click('#vMap');
 });
@@ -27,7 +27,7 @@ await step('add an entry with a scene and a diary date', async () => {
   await page.fill('#addIn', 'Akira'); await page.keyboard.press('Enter');
   const scene = page.getByLabel('Add to a scene, or name a new one');
   await scene.fill('Cyberpunk'); await scene.press('Enter');
-  await page.click('text=Finished today');
+  await page.click('#panel >> text=Finished today');
   assert.deepEqual(await entries(page), [{title: 'Akira', status: 'done', times: 1, scenes: 1}]);
   await page.click('#panel >> text="Close"');
 });
