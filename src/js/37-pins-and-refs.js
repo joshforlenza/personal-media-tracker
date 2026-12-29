@@ -30,7 +30,7 @@ function swapRefs(m){
   swapMents(m,save);
   return()=>{for(const[c,i,d]of back.reverse())d?put(c,i,d):drop(c,i)}}
 /* whether a project, a pin or a thought needs this person's record */
-const refUsed=r=>S.pins.has(pinId(r))||[...S.projects.values()].some(j=>projItems(j).some(x=>x.ref===r))||[...S.jots.values()].some(n=>n.about?.includes(r))||mentIndex().has(r);
+const usedRefs=()=>new Set([...[...S.pins.values()].map(p=>p.ref),...[...S.projects.values()].flatMap(j=>projItems(j).map(x=>x.ref)),...[...S.jots.values()].flatMap(n=>n.about||[]),...mentIndex().keys()]),refUsed=r=>usedRefs().has(r);
 
 /* ---------- pins: what's on your mind now, on top of Home ---------- */
 SIGN.pin='<path d="M9 3.500h6M10 3.500v6l-3.500 4.500h11L14 9.500v-6M12 14v6.500"/>';SIGN.proj='<path d="M3.500 7.500a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>';SIGN.knot='<circle cx="6" cy="17" r="2.800"/><circle cx="18" cy="7" r="2.800"/><path d="M8.300 15.200l7.400-6.400"/>';

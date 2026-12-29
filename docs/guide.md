@@ -213,7 +213,7 @@ Deleting a scene keeps its entries, but its loose images, notes, links and conne
 
 Click a text to change it. The pin keeps one on Home. If you close the window before saving, **Keep writing** brings back what you typed.
 
-Deleting an entry deletes its quotes, but keeps thoughts about it.
+Deleting an entry deletes its quotes, but keeps thoughts about it. Someone you pinned, mentioned, wrote a thought about or put in a project stays under Persons even when their last entry goes.
 
 **Mentions.** Type **@** and the start of a name to link to an entry, person, scene or project. Choose from the list with the arrow keys and Enter, or keep typing to ignore it. The name becomes a link when you click away, and clicking the text around it edits it again. This works in thoughts, comments on quotes, Diary notes, to-dos, and the notes of entries, persons and scenes.
 
@@ -239,7 +239,7 @@ Links keep working when you rename something or merge two persons, though your t
 
 **Might belong here** suggests things connected to what's in the project, by the same person or in the same scene, and quotes from its entries. It says why for each. **Add** puts one in the last section, and × stops suggesting it. Nothing is added by itself.
 
-**Show on map** shows only the project's persons and how they're tied. A project is also in the view menu, so the Table, Diary and Stats can show just that. A scene in a project brings in everything in it.
+**Show on map** shows only the project's persons and how they're tied. A project is also in the view menu, so the Table, Diary and Stats can show just that. A scene in a project brings in everything in it, a person brings their entries, and a quote the entry it's from.
 
 **Export** saves the project as a document to read, print or share: your question, the sections with your lines on why things matter, and a list of the works in it. Thoughts and quotes, the to-do list and images are included unless you untick them. Quotes from the project's entries are included even if you didn't add them to it, but the entries' own notes never are.
 
@@ -254,7 +254,7 @@ Deleting a project leaves everything in it in your library.
 
 ## Finding things: search, filters and views
 
-**Search** looks through titles, names, notes and more. On Home it finds everything, and on other pages it narrows down what you see.
+**Search** looks through titles, names, notes and more. On Home it finds everything: entries, persons, scenes, lists, projects, thoughts, quotes, what's on your boards and what's in the tray. On other pages it narrows down what you see. An entry is also found by the thoughts and quotes about it.
 
 **Filters** work on every page except Home, Projects, Persons and Notes. Searching on Projects looks through the project that's open, or through names and questions. Within one group, such as Decade, an entry needs to match any of your choices. Across groups it has to match them all.
 

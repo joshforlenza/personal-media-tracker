@@ -40,7 +40,11 @@ async function openBackup(f){
   catch{toast('That isn’t a Personal media tracker backup. Choose a .zip or .json file saved from here.')}}
 const anyHere=()=>Object.entries(S).some(([c,m])=>c!=='activity'&&m.size); /* something to lose, beyond the history */
 async function restore(replace){restoring=true;try{await restoreAll(replace)}finally{restoring=false}}
+/* what there is, in words. n: how many of each */
+const HELD=[['entries','entry'],['scenes','scene'],['people','person'],['links','connection'],['lists','list'],['views','view'],['projects','project'],['jots','note'],['pins','pin']];
+const heldText=n=>join2(HELD.filter(([c])=>n[c]>0).map(([c,w])=>plural(n[c],w)));
 async function restoreAll(replace){
+  const had=new Set(HELD.flatMap(([c])=>replace?[]:[...S[c].keys()].map(i=>c+'/'+i))),trayHad=replace?0:trayItems().length;
   const{d,zip}=res,ok=x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[\w.~:@+-]{1,150}$/.test(x.id);let miss=0;
   flush();$('#panel').inert=true;toast('Restoring…');
   const inUse=()=>new Set([...[...S.entries.values()].flatMap(e=>e.files||[]),...[...S.scenes.values()].flatMap(clipFiles)].map(f=>f.id)),known=inUse();
@@ -72,7 +76,8 @@ async function restoreAll(replace){
   restoreActs((Array.isArray(d.activity)?d.activity:[]).filter(ok),replace);restoring=false;if(make.length)did({k:'restore',t:'e',id:uid(),c:make.length});
   if(replace&&local){const used=inUse();for(const id of known)if(!used.has(id))assets.delete(id).catch(()=>{})}
   $('#panel').inert=false;res=null;focus=null;curList=null;bars();clearFilters();bsel.clear();if(replace)wipe();refresh();select(null);fit();
-  toast((replace?`Restored ${plural(make.length,'entry')}.`:make.length?`Added ${plural(make.length,'entry')}.`:'You already have every entry in that backup.')+(miss?` ${plural(miss,'file')} couldn’t be restored.`:''))}
+  const got=heldText(Object.fromEntries(HELD.map(([c])=>[c,[...S[c].keys()].filter(i=>!had.has(c+'/'+i)).length]))),tn=trayItems().length-trayHad,all=[got,tn>0?`${tn.toLocaleString()} in the tray`:''].filter(Boolean).join(', plus ');
+  toast((all?`${replace?'Restored':'Added'} ${all}.`:replace?'Restored. That backup is empty.':'You already have everything in that backup.')+(miss?` ${plural(miss,'file')} couldn’t be restored.`:''))}
 /* Starting over is restoring a backup with nothing in it */
 async function startOver(){
   res={d:{app:'media-index',entries:[],layout:{}},zip:null};await restore(true);imp=null;draft='';curPerson=null;curBoard=null;curProj=null;try{localStorage.removeItem('backedUp')}catch{}
@@ -80,7 +85,7 @@ async function startOver(){
 function backupPanel(P,bar){
   if(res){const d=res.d,b=h('button',{class:'quiet',disabled:!ready,onclick:()=>{if(b.dataset.sure||!anyHere())restore(true);else{b.dataset.sure=1;b.textContent='Delete what’s here and replace it?'}}},'Replace everything');
     bar.firstChild.replaceWith(h('button',{onclick:()=>{res=null;renderPanel()}},'Back'));
-    return set(P,bar,h('h2',{class:'big'},'Restore this backup'),h('p',{class:'help'},`Saved ${new Date(d.exported).toLocaleString([],{dateStyle:'long',timeStyle:'short'})}. It holds ${plural(d.entries.length,'entry')}, ${plural((d.scenes||[]).length,'scene')} and ${plural((d.connections||[]).length,'connection')}${d.lists?.length?`, with ${plural(d.lists.length,'list')}`:''}${d.tray?.length?`, plus ${d.tray.length.toLocaleString()} in the tray`:''}.${!res.zip&&(d.entries.some(e=>e.files?.length)||(d.scenes||[]).some(s=>clipFiles(s).length))?' This format doesn’t carry images and files.':''}`),
+    return set(P,bar,h('h2',{class:'big'},'Restore this backup'),h('p',{class:'help'},`Saved ${new Date(d.exported).toLocaleString([],{dateStyle:'long',timeStyle:'short'})}. It holds ${heldText({...Object.fromEntries(HELD.map(([c])=>[c,d[c]?.length])),links:d.connections?.length})||'nothing'}${d.tray?.length?`, plus ${d.tray.length.toLocaleString()} in the tray`:''}.${!res.zip&&(d.entries.some(e=>e.files?.length)||(d.scenes||[]).some(s=>clipFiles(s).length))?' This format doesn’t carry images and files.':''}`),
       h('div',{class:'choice'},h('button',{class:'solid',disabled:!ready,onclick:()=>restore(false)},'Add what’s missing'),h('p',{class:'help'},'Keeps everything here as it is, and adds only what you don’t have.')),
       h('div',{class:'choice'},b,h('p',{class:'help'},'Makes your index match the backup exactly. This can’t be undone.')))}
   if(demo)return set(P,bar,h('h2',{class:'big'},'Backup'),h('p',{class:'help'},'Leave the example first to back up or restore your own index.'));
@@ -95,5 +100,5 @@ function backupPanel(P,bar){
       opt('Save as text','An easy-to-read document.',()=>saveFile(`personal-media-tracker-${today()}.txt`,asText(),'text/plain')),
       opt('Save as a spreadsheet','A CSV with one row per entry.',()=>saveFile(`personal-media-tracker-${today()}.csv`,asTable(),'text/csv'))),
     h('section',{},h('h3',{},'Restore'),h('button',{class:'quiet',disabled:!ready,onclick:()=>file.click()},'Choose a backup'),file),
-    Object.values(S).some(m=>m.size)?h('section',{},h('h3',{},'Start over'),h('p',{class:'help'},'Deletes every entry, scene, person, list, view and file, your tray and your history. This can’t be undone, so save a full backup first if you may want any of it.'),wipeBtn):null)}
+    Object.values(S).some(m=>m.size)?h('section',{},h('h3',{},'Start over'),h('p',{class:'help'},'Deletes every entry, scene, person, list, view, project, thought, quote, pin and file, your tray and your history. This can’t be undone, so save a full backup first if you may want any of it.'),wipeBtn):null)}
 

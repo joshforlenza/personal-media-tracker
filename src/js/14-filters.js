@@ -12,7 +12,7 @@ const GROUPS={
  finished:['Finished in',(id,e)=>[...new Set(dates(e).map(d=>d.slice(0,4)))],v=>v],
  list:['In a list',(id,e)=>listsOf(id).map(x=>x[0]),v=>S.lists.get(v)?.name||'Untitled list'],
  source:['Added from',(id,e)=>[e.source||'-'],v=>v==='-'?'Added by hand':v],
- has:['Details',(id,e)=>[linked.has(id)?'c':'nc',...(e.notes?['n']:[]),...((e.files||[]).length?['f']:[]),...(e.url?['u']:[])],v=>({c:'Connected',nc:'Not connected',n:'Has notes',f:'Has images or files',u:'Has a link'})[v],()=>['c','nc','n','f','u']]};
+ has:['Details',(id,e)=>[linked.has(id)?'c':'nc',...(e.notes||jotsOf('e:'+id).length?['n']:[]),...((e.files||[]).length?['f']:[]),...(e.url?['u']:[])],v=>({c:'Connected',nc:'Not connected',n:'Has notes',f:'Has images or files',u:'Has a link'})[v],()=>['c','nc','n','f','u']]};
 let linked=new Set;const flt=Object.fromEntries(Object.keys(GROUPS).map(k=>[k,new Set]));
 const relink=()=>{actCache=tagCache=peopleCache=inScene=linkMemo=projMemo=jotMemo=mentMemo=null;textMemo=new WeakMap;linked=new Set(ends().flatMap(l=>[l.a,l.b]))};
 const nFilters=()=>mediums.size+Object.values(flt).reduce((a,x)=>a+x.size,0);
