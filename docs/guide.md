@@ -21,14 +21,15 @@ How the app works and how to do the common things. For installing it, see the [R
 | **Entry** | One film, book, record, artwork or anything else. |
 | **Status** | Want to get to, In progress or Finished. |
 | **Person** | Anyone named as making an entry, or added by you. A band or group is a person with members. |
-| **Scene** | Where things belong: a genre, a movement, a place and time, a theme. It has a color and a board, and can sit inside a larger scene. |
-| **Tag** | A short word for anything a scene doesn't say, such as a mood or “rewatch”. |
+| **Scene** | Where things belong: a movement, a place and time, a theme. It has a color and a board, and can sit inside a larger scene. |
+| **Genre** | What sort of thing an entry is, such as drama or ambient. An entry can have several. |
+| **Tag** | A short word for anything else, such as a mood or “rewatch”. |
 | **Connection** | A link between two entries, two persons, or one of each, with a note saying how they relate. |
 | **List** | A set you pick and put in order yourself. |
 | **View** | A saved set of filters, with its own map. |
 | **Tray** | Where imported entries wait until you add them. |
 
-**Scene or tag?** If you'd want to see it as an area on the map or collect images for it, make it a scene. Otherwise use a tag.
+**Scene, genre or tag?** If you'd want to see it as an area on the map or collect images for it, make it a scene. If it's a genre, use **+ Genre** on the entry. For anything else, use a tag.
 
 **Dates** can be a day (`2026-12-28`), a month (`2026-12`) or just a year (`2026`).
 
@@ -37,7 +38,7 @@ How the app works and how to do the common things. For installing it, see the [R
 1. **Look at the example.** On the welcome screen, choose **Look at an example map**. Click anything, since nothing there is saved. **Start my own** takes you back. The welcome screen is there only while your index is empty.
 2. **Add something.** Press **Add**, type a title and choose what it is and its status. Under **+ By**, name who made it. That puts them on the map.
 3. **Or import.** If you keep track somewhere else, open **Import** from the “…” menu. See [Importing](#importing).
-4. **Give it a scene.** Open the entry and use **+ Scene**.
+4. **Say where it belongs.** Open the entry and use **+ Scene** and **+ Genre**.
 5. **Save a backup.** Your entries exist only in this browser. See [Backing up and restoring](#backing-up-and-restoring).
 
 ## Everyday use
@@ -192,11 +193,11 @@ To make your own, set some filters, then use **Save as a view** in the Filters p
 
 Home, Up next, Scenes, Persons, Lists and Activity show everything they hold, whatever the view.
 
-**Tags** can be renamed, merged or deleted under **Manage tags** in the Filters panel.
+**Genres and tags** can be renamed, merged or deleted under **Manage genres** and **Manage tags** in the Filters panel.
 
 ## Changing many at once
 
-Tick entries in the Table, or hold Shift and click persons on the map to select their entries, then choose **Edit**. You can set their status, medium, rating, year and dates, and add or remove persons, scenes and tags.
+Tick entries in the Table, or hold Shift and click persons on the map to select their entries, then choose **Edit**. You can set their status, medium, rating, year and dates, and add or remove persons, scenes, genres and tags.
 
 To change everything that matches a filter, set it and choose **Edit all of these** in the Filters panel.
 

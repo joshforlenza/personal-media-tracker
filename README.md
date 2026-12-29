@@ -13,7 +13,7 @@ It's one web page that runs in your browser. There's no account and no server, a
 - **Keep a diary.** Log what you finish with a date, a rating and a note, as many times as you finish it.
 - **Decide what's next.** Collect what you want to get to and plan it for a day, a month or a year.
 - **Follow who made what.** Everyone you name gets a page, and the map shows who worked together, who belongs to which group and how any two of them lead to each other.
-- **Explore a scene.** Gather a genre, movement or theme on a board with its entries, images, notes and links.
+- **Explore a scene.** Gather a movement, a place or a theme on a board with its entries, images, notes and links.
 - **Bring your history along.** Import from Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music or pasted notes.
 - **Look back.** See your year in Stats, or make ranked lists of favorites.
 
