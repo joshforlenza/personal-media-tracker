@@ -33,7 +33,7 @@ for (const colorScheme of ['light', 'dark']) await step(`text is readable in ${c
   assert.equal(await page.evaluate(() => { const e = document.querySelector('#search'); return getComputedStyle(e, '::placeholder').color === getComputedStyle(document.querySelector('#vStats')).color; }), true);
 });
 await step('both ways into the dark theme give the same colours', async () => {
-  const vars = () => { const c = getComputedStyle(document.documentElement); return ['ground', 'surface', 'ink', 'soft', 'line', 'focus', 'loose', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'lift', 'lift1', 'tab', 'tabink', 'zone', 'disc'].map(v => v + ' ' + c.getPropertyValue('--' + v).trim()); };
+  const vars = () => { const c = getComputedStyle(document.documentElement); return ['ground', 'surface', 'ink', 'soft', 'line', 'focus', 'loose', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 'lift', 'lift1', 'tab', 'tabink', 'zone', 'disc'].map(v => v + ' ' + c.getPropertyValue('--' + v).trim()); };
   const dark = await open({colorScheme: 'dark'}), light = await open({colorScheme: 'light'});
   const own = await light.evaluate(vars);
   await light.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
@@ -41,6 +41,19 @@ await step('both ways into the dark theme give the same colours', async () => {
   assert.deepEqual(set, await dark.evaluate(vars)); assert.notDeepEqual(set, own);
   await dark.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
   assert.deepEqual(await dark.evaluate(vars), own);
+});
+await step('twelve scene colours, each its own and easy to see, saved and restored', async () => {
+  for (const colorScheme of ['light', 'dark']) {
+    const p = await open({colorScheme}), [n, low, near] = await p.evaluate(() => {
+      const c = document.createElement('canvas').getContext('2d', {willReadFrequently: true}), rgb = v => { c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = v => { const [r, g, b] = rgb(v).map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, all = d3.range(COLORS).map(i => '--s' + i);
+      return [new Set(all.map(v => rgb(v).join())).size, all.filter(v => { const [a, b] = [lum(v), lum('--ground')].sort((x, y) => y - x); return (a + .05) / (b + .05) < 3; }), d3.cross(all, all).filter(([a, b]) => a < b && Math.hypot(...rgb(a).map((x, i) => x - rgb(b)[i])) < 35)];
+    });
+    assert.deepEqual([n, low, near], [12, [], []]);
+  }
+  const p = await open(); await p.evaluate(() => select('scene', 'flu')); const b = p.locator('#panel .swatches button'); assert.equal(await b.count(), 12); await b.nth(11).click(); assert.equal(await b.nth(11).getAttribute('aria-pressed'), 'true');
+  assert.equal(await p.evaluate(async () => { res = {d: JSON.parse(JSON.stringify(asData())), zip: null}; S.scenes.get('flu').color = 0; swap(false); await restore(true); return S.scenes.get('flu').color; }), 11);
+  assert.equal(await p.evaluate(() => { S.scenes.clear(); for (let i = 0; i < 12; i++) sceneNamed('New ' + i); return new Set([...S.scenes.values()].map(s => s.color)).size; }), 12);
 });
 const page = await open();
 await step('scene names on the map do not cover each other', async () => {

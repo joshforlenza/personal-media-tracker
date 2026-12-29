@@ -193,7 +193,7 @@ Every scene has a board with its entries, the scenes inside it, persons you put 
 
 Loose images, notes and links stay on the board and don't count as entries. Click one and choose **Turn into an entry** if it deserves more.
 
-**Details** on a board is where you change its name and color, or put it inside a larger scene with **Part of**. Filtering by a larger scene includes everything inside it.
+**Details** on a board is where you change its name, choose one of 12 colors, or put it inside a larger scene with **Part of**. Filtering by a larger scene includes everything inside it.
 
 **Connecting scenes.** Under **Connected to** in a scene's details, choose another scene and write how they relate. The connection shows on both boards and on the map, and **Tidy map** puts connected scenes closer together. A scene can't be connected to one it's inside, since that already says how they belong together.
 
