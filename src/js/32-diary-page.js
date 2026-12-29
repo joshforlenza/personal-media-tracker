@@ -16,7 +16,7 @@ function diaryRow(x,first){
   const t=x.e.title||'Untitled',edit=ev=>{ev.currentTarget.closest('.drow').querySelector('.dend').focus({preventScroll:true});openLog(x.id,x.i)},open=()=>select('entry',x.id);
   return h('div',{class:'drow'+(first?' first':'')},h('div',{class:'dday',onclick:edit},...(first&&x.day?[h('b',{},String(x.day)),h('small',{},mDate(x.m+'-'+two(x.day)).toLocaleDateString([],{weekday:'short'}))]:[])),
     h('div',{class:'dart',onclick:open},art(x.e,true)),
-    h('div',{class:'dmain'},h('button',{class:'go','data-k':'go'+x.id+x.i,onclick:open},t),...signs(x.e),h('small',{},[x.e.creator,x.e.year].filter(Boolean).join(', ')),x.l.note?h('p',{onclick:edit},x.l.note):null),
+    h('div',{class:'dmain'},h('button',{class:'go','data-k':'go'+x.id+x.i,onclick:open},t),...signs(x.e),h('small',{},[x.e.creator,x.e.year].filter(Boolean).join(', ')),x.l.note?h('p',{onclick:edit},...mentText(x.l.note,x.l.ment,'note')):null),
     h('button',{class:'dend','data-k':'ed'+x.id+x.i,disabled:!ready,'aria-label':`Edit ${t}, ${finText({finished:x.l.date})}`+(x.n>1?`, ${nth(x.n)} time`:'')+(+x.rate?`, ${x.rate} of 5`:''),onclick:edit},h('span',{class:'dedit'},'Edit'),x.n>1?h('span',{class:'dagain'},nth(x.n)+' time'):null,starRow(x.rate)))}
 function diaryView(){
   if(view!=='diary')return;const W=$('#diary'),top=W.scrollTop,all=diaryItems(),years=d3.rollups(all,v=>v.length,x=>x.y).sort((a,b)=>b[0].localeCompare(a[0])),y=years.some(x=>x[0]===diAt)?diAt:years[0]?.[0],mine=all.filter(x=>x.y===y),now=today().slice(0,4),un=undated(false).length;
@@ -39,7 +39,7 @@ const hasYear=y=>diaryItems().some(x=>x.y===y);
 const logBox=$('#logBox');
 function openLog(id,i){
   if(!ready||logBox.open)return;flush();const old=i==null?null:logOf(S.entries.get(id))[i];if(i!=null&&!old)return;
-  const x={id:id||null,tray:null,title:'',medium:'other',who:[],date:old?old.date:today(),rate:old?.rating||'',note:old?.note||''};
+  const x={id:id||null,tray:null,title:'',medium:'other',who:[],date:old?old.date:today(),rate:old?.rating||'',note:old?.note||'',ment:old?.ment||[]};
   const what=h('div',{}),hint=h('p',{class:'bad',role:'status'}),din=h('input',{value:x.date,placeholder:'2026-12-28, 2026-12 or 2026','aria-label':'Date finished',autocomplete:'off'});
   const days=h('div',{class:'opt'},...[['Today',today()],['Yesterday',dayAfter(-1)]].map(([t,d])=>h('button',{type:'button',value:d,onclick:()=>{din.value=d;dated()}},t)),din);
   const dated=()=>{x.date=din.value.trim();hint.textContent='';for(const b of days.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===x.date))};din.oninput=dated;dated();
@@ -59,7 +59,7 @@ function openLog(id,i){
     const typed=x.title&&lwho.querySelector('input')?.value||'';if(typed.trim())x.who=[...x.who,...isNew1(x.who,typed)];
     logBox.close();old?editTime(id,i,old,x):logTime(x)};
   logBox.replaceChildren(h('form',{onsubmit:submit},h('div',{class:'ah'},h('h2',{id:'logH'},old?'Edit this time':'Log something'),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>logBox.close()},'×')),what,
-    h('h3',{},'When'),days,h('h3',{},'Rating this time'),h('div',{class:'starbox'},...starInput(()=>+x.rate||0,v=>{x.rate=v?String(v):''},'Rating this time')),h('h3',{},'Notes'),note1,hint,
+    h('h3',{},'When'),days,h('h3',{},'Rating this time'),h('div',{class:'starbox'},...starInput(()=>+x.rate||0,v=>{x.rate=v?String(v):''},'Rating this time')),h('h3',{},'Notes'),mentions(note1,{f:'note',ment:x.ment,set:l=>{x.ment=l},plain:true}),hint,
     h('div',{class:'af'},h('button',{class:'solid'},old?'Save':'Log it'),old?h('button',{type:'button',class:'quiet',onclick:()=>{logBox.close();editTime(id,i,old,null)}},'Remove this time'):null)));
   drawWhat();logBox.showModal();(x.id?note1:what.querySelector('input')).focus()}
 logBox.addEventListener('close',()=>{if(!logBox.open)logBox.replaceChildren()}) /* it may be open again by the time this comes */;closesOutside(logBox);
@@ -71,13 +71,13 @@ function logTime(x){
   if(x.tray){[id]=place([{id:x.tray}]);if(!id)return toast('That’s no longer in your tray.')}
   else if(!id){id=uid();made=true;put('entries',id,{title:x.title,medium:x.medium,creator:x.who.join('; '),status:'done',scenes:[],files:[],createdAt:Date.now()})}
   const e=S.entries.get(id);if(!e)return toast('That entry is no longer here.');
-  const t={date:x.date,rating:x.rate,note:x.note.trim()},log=[...logOf(e).filter(l=>l.date),t];
+  const t={date:x.date,rating:x.rate,note:x.note.trim(),ment:x.ment},log=[...logOf(e).filter(l=>l.date),t];
   put('entries',id,{...withLog(e,log),rating:rateAfter(e,log,log.length-1),status:'done',planned:''});redrawn(id);diaryAt(x.date);
   toast(`Logged “${e.title||'Untitled'}”.`+leftOutText([id]),()=>{if(was!==demo||!S.entries.has(id))return;
     if(made){drop('entries',id);if(sel?.id===id)select(null);return refresh()}relog(id,e);if(x.tray){if(sel?.id===id)select(null);unplace([id])}else redrawn(id)})}
 /* x is null to remove it. Another tab may have changed the log since, so the time is looked up again */
 function editTime(id,i,old,x){
   const was=demo,e=S.entries.get(id),same=l=>l&&['date','rating','note'].every(k=>String(l[k]||'')===String(old[k]||'')),l=e?logOf(e):[],at=same(l[i])?i:l.findIndex(same);if(at<0)return toast('That time was changed somewhere else, so nothing was saved.');
-  const log=x?l.map((y,j)=>j===at?{date:x.date,rating:x.rate,note:x.note.trim()}:y):l.filter((_,j)=>j!==at);
+  const log=x?l.map((y,j)=>j===at?{date:x.date,rating:x.rate,note:x.note.trim(),ment:x.ment}:y):l.filter((_,j)=>j!==at);
   put('entries',id,{...withLog(e,log),...(x&&x.rate!==String(old.rating||'')?{rating:rateAfter(e,log,at)}:{})});redrawn(id);if(x)diaryAt(x.date);
   toast(x?'Saved.':'Date removed.',()=>{if(was===demo&&S.entries.has(id)){relog(id,e);redrawn(id)}})}
