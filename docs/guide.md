@@ -191,6 +191,8 @@ The shape next to an entry shows its medium. It's hollow when you haven't starte
 
 **Naming persons.** An entry can have several. Capitals and accents don't matter, so “Agnes Varda” and “Agnès Varda” are one person. Change the name on someone's page to rename them everywhere. If two spellings are the same person, use **Merge in the same person under another name** at the bottom of their page.
 
+**Their scenes and projects.** A person shows the scenes and projects of their entries by themselves, with how many entries each comes from. These follow the entries, so there's nothing to add or remove. Use **+ Scene** or **+ Project** to put the person in one as well, which places them on a scene's board or among a project's items.
+
 **Groups.** Open a person and use **+ Member** or **+ Member of**. A group's work also appears on its members' pages, but isn't counted as theirs.
 
 **Connections.** Use **+ Connection** on an entry or a person, then write how they relate. Those notes are what make paths worth reading.

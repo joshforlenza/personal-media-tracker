@@ -51,6 +51,21 @@ await step('a page shows their work in order, a summary, scenes and related peop
   await people.getByText('Jean-Luc Godard').click();
   assert.equal(await people.getByLabel('Name', {exact: true}).inputValue(), 'Jean-Luc Godard');
 });
+await step('someone shows the scenes and projects of their entries, without being put in them', async () => {
+  const chips = (box, sec) => page.evaluate(([box, sec]) => [...[...document.querySelectorAll(`${box} section`)].find(s => s.querySelector('h3')?.textContent === sec).querySelectorAll('.chip')].map(c => c.querySelector('button').textContent + (c.querySelector('.x') ? ' ×' : '')), [box, sec]);
+  const saved = () => page.evaluate(() => JSON.stringify([[...S.people], [...S.projects.values()].map(j => projItems(j).map(x => x.ref))])); const start = await page.evaluate(() => JSON.stringify([...S.people]));
+  await page.evaluate(() => { put('scenes', 'es', {name: 'Essay film', color: 3, notes: ''}); for (const i of ['Cleo', 'Vagabond']) put('entries', i, {...S.entries.get(i), scenes: ['nw', 'es']}); put('entries', 'Faces', {...S.entries.get('Faces'), scenes: ['es']}); window.pr = newProject('Walking'); toProject(pr, ['e:Cleo', 'e:Faces']); refresh(); });
+  const was = await saved(); await page.evaluate(() => { setView('home'); select('person', 'agnes varda'); });
+  assert.deepEqual([await chips('#panel', 'Scenes'), await chips('#panel', 'Projects')], [['Essay film 3 entries', 'New Wave 2 entries'], ['Walking 2 entries']]);
+  await go('agnes varda'); assert.deepEqual([await chips('#people', 'Scenes'), await chips('#people', 'Projects')], [['Essay film 3 entries', 'New Wave 2 entries'], ['Walking 2 entries']]); assert.equal(await saved(), was); // only shown, not saved
+  await page.evaluate(() => { setPerson('agnes varda', {scenes: ['nw']}); toProject(pr, [whoRef('agnes varda')]); refresh(); peopleView(true); }); // put in by hand, so it can be taken out
+  assert.deepEqual([await chips('#people', 'Scenes'), await chips('#people', 'Projects')], [['New Wave ×', 'Essay film 3 entries'], ['Walking ×']]);
+  await people.locator('[aria-label="Remove from New Wave"]').click(); assert.deepEqual(await chips('#people', 'Scenes'), ['Essay film 3 entries', 'New Wave 2 entries']);
+  await page.evaluate(() => { put('entries', 'Faces', {...S.entries.get('Faces'), scenes: []}); refresh(); peopleView(true); }); assert.deepEqual(await chips('#people', 'Scenes'), ['Essay film 2 entries', 'New Wave 2 entries']); // follows the entries
+  await people.locator('.via1 button', {hasText: 'Walking'}).or(people.locator('.chip button', {hasText: 'Walking'})).first().click(); assert.equal(await page.evaluate(() => view === 'projects' && curProj === pr), true);
+  await page.evaluate(() => { drop('projects', pr); drop('scenes', 'es'); put('entries', 'Cleo', {...S.entries.get('Cleo'), scenes: ['nw']}); for (const i of ['Vagabond', 'Faces']) put('entries', i, {...S.entries.get(i), scenes: []}); for (const [i, p] of [...S.people]) if (personKey(p.name) === 'agnes varda') drop('people', i); refresh(); });
+  assert.equal(await page.evaluate(() => JSON.stringify([...S.people])), start);
+});
 await step('names link to pages from the panel, boards, Stats and Home', async () => {
   const at = () => page.evaluate(() => [view, curPerson]);
   await page.evaluate(() => setLens('all')); await page.click('#vLib'); await page.click('#vList'); await page.locator('#list').getByLabel('Open the page for Joel Coen').click();
