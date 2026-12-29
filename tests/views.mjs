@@ -182,8 +182,8 @@ await step('the example has a view, and leaving it brings yours back', async () 
   await choose('My map');
   await page.evaluate(() => swap(true));
   assert.equal(await page.evaluate(() => lens), 'all');
-  await choose('Noir and cyberpunk');
-  assert.ok((await shown()).length < 18);
+  await choose('Less is more');
+  assert.ok((await shown()).length < 20);
   await page.evaluate(() => swap(false));
   assert.equal(await page.evaluate(() => lens), 'mine');
   assert.equal((await shown()).length, 4);

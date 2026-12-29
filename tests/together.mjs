@@ -37,6 +37,15 @@ await step('restoring says what it holds and what it added', async () => {
   await p.evaluate(async () => { res = {d, zip: null}; await restore(false); }); assert.match(await said(), /You already have everything/); await p.evaluate(async () => { res = {d, zip: null}; await restore(true); }); assert.match(await said(), /^Restored 2 entries, 1 scene, 1 project and 2 notes\./);
   await p.evaluate(() => select('backup', 'all')); assert.match(await p.textContent('#panel'), /every entry.*project, thought, quote, pin/); await p.context().close();
 });
+await step('everything the example refers to is in it, and no id is used twice', async () => {
+  const p = await open(); assert.deepEqual(await p.evaluate(() => { swap(true); const all = [...S.entries.keys(), ...S.people.keys(), ...S.scenes.keys()], bad = all.filter((x, i) => all.indexOf(x) !== i), ok = r => refThing(r) || bad.push(r);
+    for (const l of S.links.values()) for (const x of [l.a, l.b, l.group || l.a]) if (!all.includes(x)) bad.push(x);
+    for (const e of S.entries.values()) for (const s of e.scenes) if (!S.scenes.has(s)) bad.push(s); for (const s of S.scenes.values()) if (s.parent && !S.scenes.has(s.parent)) bad.push(s.parent);
+    for (const v of S.views.values()) for (const s of v.filters.scene) if (!S.scenes.has(s)) bad.push(s); for (const l of S.lists.values()) l.items.forEach(x => ok('e:' + x.id));
+    for (const x of S.pins.values()) ok(x.ref); for (const j of S.projects.values()) projItems(j).forEach(x => ok(x.ref)); for (const n of S.jots.values()) (n.from ? ['e:' + n.from] : n.about).forEach(ok);
+    for (const d of S.activity.values()) for (const l of d.items) for (const x of [l.a, l.b, ...(l.ids || []), ...(l.t === 'e' ? [l.id] : [])]) if (x && !all.includes(x)) bad.push(x);
+    return bad; }), []); await p.context().close();
+});
 await browser.close();
 assert.deepEqual(errors, []);
 console.log('All checks of features together passed.');

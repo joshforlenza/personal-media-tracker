@@ -93,7 +93,7 @@ await step('backups keep memberships, older ones still load, and the text says t
   const odd = JSON.parse(data); odd.connections.forEach(c => { if (c.group) c.group = 'nowhere'; }); await back(odd); assert.deepEqual(await bands(other), []);
 });
 await step('the example has a few bands', async () => {
-  const p = await start(); await p.click('#demoBtn'); assert.equal((await bands(p)).length, 7); assert.ok((await bands(p)).includes('Michael Rother in Harmonia: 1973 to 1976'));
+  const p = await start(); await p.click('#demoBtn'); assert.equal((await bands(p)).length, 7); assert.ok((await bands(p)).includes('John Cale in Theatre of Eternal Music: Viola, 1963 to 1965'));
 });
 await step('a large map puts members next to their group too, and keeps zones whole', async () => {
   const [far, bad] = await run(() => {

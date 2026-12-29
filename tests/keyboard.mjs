@@ -39,11 +39,11 @@ await step('moving between pages lands on the new page', async () => {
 });
 await step('sorting keeps the button, and renaming someone leaves the field so the page can refresh', async () => {
   await run(() => openPerson(null)); await press('#people >> text=Most entries'); assert.equal(await at(), 'Most entries');
-  await run(() => openPerson('brian eno')); await page.fill('#people textarea.ltitle', 'B. Eno'); await page.keyboard.press('Enter'); await page.waitForTimeout(40);
+  await run(() => openPerson('john cage')); await page.fill('#people textarea.ltitle', 'J. Cage'); await page.keyboard.press('Enter'); await page.waitForTimeout(40);
   assert.equal(await at(), '#people');
 });
 await step('several notes can be typed in a row, and adding an entry moves to it', async () => {
-  await run(() => openBoard('cy')); const box = page.getByLabel('Write a note or paste a link');
+  await run(() => openBoard('flu')); const box = page.getByLabel('Write a note or paste a link');
   await box.fill('One'); await box.press('Enter'); await page.waitForTimeout(40);
   assert.equal(await run(() => document.activeElement.getAttribute('aria-label')), 'Write a note or paste a link');
   await run(() => setView('map')); await page.click('#addBtn'); await page.fill('#addIn', 'Test'); await page.keyboard.press('Enter'); await page.waitForTimeout(40); assert.equal(await at(), '#panel');
@@ -59,7 +59,7 @@ await step('a message stays while focus is on it', async () => {
   await page.waitForTimeout(8600); assert.equal(await page.isVisible('#toast'), true);
 });
 await step('every control has a name on every page', async () => {
-  for (const f of [() => setView('home'), () => { setView('map'); select('entry', 'bla'); }, () => select('scene', 'cy'), () => select('filter', 'all'), () => select('backup', 'all'), () => select('tray', 'all'), () => { select(null); openBoard('cy'); }, () => setView('list'), () => setView('stats'), () => showMonth(), () => openPerson('jean-luc godard')]) {
+  for (const f of [() => setView('home'), () => { setView('map'); select('entry', 'jet'); }, () => select('scene', 'flu'), () => select('filter', 'all'), () => select('backup', 'all'), () => select('tray', 'all'), () => { select(null); openBoard('flu'); }, () => setView('list'), () => setView('stats'), () => showMonth(), () => openPerson('jean-luc godard')]) {
     await page.evaluate(f);
     assert.deepEqual(await run(() => [...document.querySelectorAll('button,input,select,textarea,[role=button]')].filter(e => e.getClientRects().length && !(e.getAttribute('aria-label') || e.labels?.length || e.textContent.trim())).map(e => e.outerHTML.slice(0, 120))), [], f.toString());
   }

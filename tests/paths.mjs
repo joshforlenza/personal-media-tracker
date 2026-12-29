@@ -23,64 +23,64 @@ const pathTo = async (from, title) => {
 const lit = () => page.evaluate(() => [...document.querySelectorAll('#folk .pers:not(.dim)')].map(n => n.__data__.name).sort());
 
 await step('ties alone, read out with what they are', async () => {
-  await pathTo('alp', 'Ion Storm');
-  assert.deepEqual(await chain(), ['Jean-Luc Godard', 'Ridley Scott', 'William Gibson', 'Ion Storm']);
-  assert.deepEqual(await notes(), ['Alphaville and Blade Runner: A detective in a future city', 'Blade Runner and Neuromancer: Gibson saw it while drafting the novel', 'Neuromancer and Deus Ex']);
-  assert.deepEqual(await lit(), ['Ion Storm', 'Jean-Luc Godard', 'Ridley Scott', 'William Gibson']);
+  await pathTo('spe', 'Immanuel Kant');
+  assert.deepEqual(await chain(), ['Guy Debord', 'Karl Marx', 'G. W. F. Hegel', 'Immanuel Kant']);
+  assert.deepEqual(await notes(), ['The Society of the Spectacle and Capital, Volume I: Its first line rewrites the first line of Capital', 'Phenomenology of Spirit and Capital, Volume I: Marx wanted Hegel’s dialectic back on its feet', 'Critique of Pure Reason and Phenomenology of Spirit']);
+  assert.deepEqual(await lit(), ['G. W. F. Hegel', 'Guy Debord', 'Immanuel Kant', 'Karl Marx']);
   assert.equal(await page.locator('#edges .edge.on').count(), 3); assert.equal(await page.locator('#loose line').count(), 0);
 });
 await step('filters do not hide a path', async () => {
   await page.click('#key [data-m=music]'); assert.equal((await lit()).length, 4); await page.click('#key [data-m=music]');
 });
 await step('opening someone on it keeps the path', async () => {
-  await page.click('#panel .chain .go >> text="William Gibson"');
-  assert.equal(await page.getByLabel('Name', {exact: true}).inputValue(), 'William Gibson');
+  await page.click('#panel .chain .go >> text="G. W. F. Hegel"');
+  assert.equal(await page.getByLabel('Name', {exact: true}).inputValue(), 'G. W. F. Hegel');
   assert.equal(await page.locator('#folk .via').count(), 4);
   await bar.getByText('Show steps').click(); assert.equal((await chain()).length, 4); assert.equal(await bar.isVisible(), false);
-  await panel.locator('.chain .step').first().click(); assert.match(await panel.textContent(), /Alphaville/); assert.equal(await page.locator('#folk .via').count(), 4);
+  await panel.locator('.chain .step').first().click(); assert.match(await panel.textContent(), /Spectacle/); assert.equal(await page.locator('#folk .via').count(), 4);
   await panel.getByText('Close').click();
   await page.click('#vLib'); await page.click('#vList'); assert.equal(await bar.isVisible(), false);
   await page.click('#vMap'); assert.equal(await bar.isVisible(), true);
 });
 await step('deleting an entry it runs through finds another way, and undo brings the first back', async () => {
-  await page.evaluate(() => delEntry('neu')); await bar.getByText('Show steps').click();
-  assert.deepEqual(await chain(), ['Jean-Luc Godard', 'Ridley Scott', 'Ion Storm']);
-  assert.deepEqual(await notes(), ['Alphaville and Blade Runner: A detective in a future city', 'Both in Cyberpunk']);
+  await page.evaluate(() => delEntry('phe')); await bar.getByText('Show steps').click();
+  assert.deepEqual(await chain(), ['Guy Debord', 'Immanuel Kant']);
+  assert.deepEqual(await notes(), ['Both in Theory']);
   await page.click('#toast >> text=Undo'); assert.equal((await chain()).length, 4);
 });
 await step('someone at the end going away closes the path', async () => {
-  await page.evaluate(() => delEntry('deu')); assert.equal(await bar.isVisible(), false); assert.equal(await page.locator('#folk .via').count(), 0);
+  await page.evaluate(() => delEntry('kan')); assert.equal(await bar.isVisible(), false); assert.equal(await page.locator('#folk .via').count(), 0);
   await page.click('#toast >> text=Undo');
 });
 await step('shared scenes only when ties run out, drawn dashed', async () => {
-  await pathTo('cleo', 'Ridley Scott');
+  await pathTo('cle', 'Jim Jarmusch');
   assert.equal(await page.evaluate(() => route.steps.filter(s => s.scene).length), 1); assert.equal(await page.locator('#loose line').count(), 1); assert.match(await panel.textContent(), /1 looser step/);
   await page.keyboard.press('Escape'); assert.equal(await bar.isVisible(), true);
   await page.keyboard.press('Escape'); assert.equal(await bar.isVisible(), false);
 });
 await step('no path, then one appears', async () => {
   await page.evaluate(() => { put('entries', 'solo', {title: 'Solo', creator: 'Nobody Else', medium: 'film', status: 'want', scenes: [], files: []}); refresh(); });
-  await pathTo('solo', 'Katsuhiro Otomo'); assert.match(await panel.textContent(), /No path yet/); assert.equal((await lit()).length, 24);
-  await page.evaluate(() => { put('links', pair('solo', 'aki'), {a: 'solo', b: 'aki', note: 'Same year'}); refresh(); });
-  assert.deepEqual(await notes(), ['Solo and Akira: Same year']); await panel.getByText('End path').click();
+  await pathTo('solo', 'Mikhail Bulgakov'); assert.match(await panel.textContent(), /No path yet/); assert.equal((await lit()).length, 61);
+  await page.evaluate(() => { put('links', pair('solo', 'mas'), {a: 'solo', b: 'mas', note: 'Same year'}); refresh(); });
+  assert.deepEqual(await notes(), ['Solo and The Master and Margarita: Same year']); await panel.getByText('End path').click();
 });
 await step('two selected entries, and choosing on the map', async () => {
-  await page.evaluate(() => { toggleSel('bla'); toggleSel('van'); }); await page.click('#bulk >> text="Path"');
-  assert.deepEqual(await chain(), ['Ridley Scott', 'Vangelis']); assert.equal(await page.locator('#bulk').isVisible(), false);
+  await page.evaluate(() => { toggleSel('zen'); toggleSel('fli'); }); await page.click('#bulk >> text="Path"');
+  assert.deepEqual(await chain(), ['Nam June Paik', 'Tony Conrad']); assert.equal(await page.locator('#bulk').isVisible(), false);
   await page.evaluate(() => select('entry', 'jet')); await panel.getByText('+ Path to someone').click(); await panel.getByText('Choose on the map').last().click();
   assert.equal(await page.locator('#folk .dim').count(), 0); const links = await page.evaluate(() => S.links.size);
-  await page.evaluate(() => pick('p:terry gilliam')); assert.deepEqual(await chain(), ['Chris Marker', 'Terry Gilliam']); assert.equal(await page.evaluate(() => S.links.size), links);
+  await page.evaluate(() => pick('p:alain resnais')); assert.deepEqual(await chain(), ['Chris Marker', 'Alain Resnais']); assert.equal(await page.evaluate(() => S.links.size), links);
 });
 await step('entries by the same person, or by no one, say why there is no path', async () => {
-  await page.evaluate(() => { endRoute(); startRoute('bre', 'alp'); }); assert.match(await page.textContent('#toast'), /Both are by Jean-Luc Godard/); assert.equal(await page.evaluate(() => route), null);
-  await page.evaluate(() => { put('entries', 'anon', {title: 'Unsigned', medium: 'film', status: 'done', scenes: [], files: []}); refresh(); startRoute('anon', 'alp'); }); assert.match(await page.textContent('#toast'), /who made “Unsigned” first/); await page.evaluate(() => { drop('entries', 'anon'); refresh(); });
+  await page.evaluate(() => { endRoute(); startRoute('bre', 'chi'); }); assert.match(await page.textContent('#toast'), /Both are by Jean-Luc Godard/); assert.equal(await page.evaluate(() => route), null);
+  await page.evaluate(() => { put('entries', 'anon', {title: 'Unsigned', medium: 'film', status: 'done', scenes: [], files: []}); refresh(); startRoute('anon', 'chi'); }); assert.match(await page.textContent('#toast'), /who made “Unsigned” first/); await page.evaluate(() => { drop('entries', 'anon'); refresh(); });
 });
 await step('a work by two persons starts from whichever is closer', async () => {
-  await page.evaluate(() => startRoute('dou', 'p:humphrey bogart')); assert.deepEqual(await chain(), ['Raymond Chandler', 'Humphrey Bogart']);
+  await page.evaluate(() => { const a = whoRef('alexander hammid').slice(2); put('links', pair(a, 'p18'), {a, b: 'p18', note: ''}); refresh(); startRoute('mes', 'p:andy warhol'); }); assert.deepEqual(await chain(), ['Alexander Hammid', 'Andy Warhol']);
 });
 await step('focus view and paths replace each other', async () => {
-  await page.evaluate(() => setFocus('p:ridley scott')); assert.equal(await page.evaluate(() => route), null);
-  await pathTo('bla', 'Kraftwerk'); assert.equal(await page.evaluate(() => focus), null); assert.equal(await page.locator('#folk .pers').count(), 24); await panel.getByText('End path').click();
+  await page.evaluate(() => setFocus('p:john cage')); assert.equal(await page.evaluate(() => route), null);
+  await pathTo('c43', 'Oval'); assert.equal(await page.evaluate(() => focus), null); assert.equal(await page.locator('#folk .pers').count(), 61); await panel.getByText('End path').click();
 });
 await step('choices match an exhaustive search on small random indexes', async () => {
   const bad = await page.evaluate(() => {
@@ -109,7 +109,7 @@ await step('on a phone the path fits beside the panel and after closing it', asy
   phone.on('pageerror', e => errors.push(e.message));
   await phone.goto(url); await phone.waitForFunction(() => ready);
   await phone.click('#demoBtn');
-  await phone.evaluate(() => startRoute('bre', 'deu'));
+  await phone.evaluate(() => startRoute('spe', 'kan'));
   const inside = () => phone.evaluate(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(), shown = s => !document.querySelector(s).hidden;
     const top = shown('#focus') ? box('#focus').bottom : box('#key').bottom, low = shown('#panel') ? box('#panel').top : box('#note').top;

@@ -56,7 +56,7 @@ await step('scene names on the map do not cover each other', async () => {
 await step('messages stay clear of an open panel', async () => {
   for (const width of [1280, 1024, 768]) {
     await page.setViewportSize({width, height: 800});
-    await page.evaluate(() => select('entry', 'bla'));
+    await page.evaluate(() => select('entry', 'jet'));
     await page.evaluate(() => toast('A message long enough to fill a good part of the window.'));
     const [bar, panel] = await Promise.all(['#toast', '#panel'].map(s => page.locator(s).boundingBox()));
     assert.ok(bar.x >= 0 && bar.x + bar.width <= panel.x, 'at ' + width);
@@ -82,7 +82,7 @@ await step('nothing spills over on a phone', async () => {
     await phone.evaluate(v => setView(v), v);
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.seg').scrollWidth <= document.querySelector('.seg').clientWidth), true, v);
   }
-  await phone.evaluate(() => { setView('map'); select('entry', 'bla'); });
+  await phone.evaluate(() => { setView('map'); select('entry', 'jet'); });
   assert.equal(await phone.evaluate(() => { const p = document.querySelector('#panel'); return p.scrollWidth <= p.clientWidth; }), true);
 });
 await browser.close();

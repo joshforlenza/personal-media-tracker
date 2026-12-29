@@ -43,7 +43,7 @@ How the app works and how to do the common things. For installing it, see the [R
 
 ## Your first ten minutes
 
-1. **Look at the example.** On the welcome screen, choose **Look at an example map**. Click anything, since nothing there is saved. **Start my own** takes you back. The welcome screen is there only while your index is empty.
+1. **Look at the example.** On the welcome screen, choose **Look at an example map**. It has art, music, film, literature and theory, with connections between them. Click anything, since nothing there is saved. **Start my own** takes you back. The welcome screen is there only while your index is empty.
 2. **Add something.** Press **Add**, type a title and choose what it is and its status. Under **+ By**, name who made it. That puts them on the map.
 3. **Or import.** If you keep track somewhere else, open **Import** from the “…” menu. See [Importing](#importing).
 4. **Say where it belongs.** Open the entry and use **+ Scene** and **+ Genre**.
