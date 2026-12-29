@@ -13,8 +13,8 @@ const cleanView=v=>{const list=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='
 function setLens(id,temporary){
   savePos();if(route)endRoute();focus=null;if(!temporary)viewEdit=null;
   lens=id;loadPos();if(!demo&&!temporary)try{localStorage.setItem('view',id)}catch{}
-  nodes=[];hubs=[];framed=false;sig='';TL=null;ppy={};stYear=null;refresh();bars();if(sel?.t==='filter')renderPanel()}
-function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)){lens='mine';viewEdit=null;loadPos();nodes=[];hubs=[];framed=false;sig=''}}
+  nodes=[];hubs=[];folk=[];framed=false;sig='';TL=null;ppy={};stYear=null;refresh();bars();if(sel?.t==='filter')renderPanel()}
+function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)){lens='mine';viewEdit=null;loadPos();nodes=[];hubs=[];folk=[];framed=false;sig=''}}
 const currentFilters=()=>({mediums:[...mediums],filters:Object.fromEntries(Object.entries(flt).filter(x=>x[1].size).map(([k,x])=>[k,k==='creator'?[...x].map(personName):[...x]])),q});
 function loadFilters(v){clearFilters();for(const m of v.mediums||[]){mediums.add(m);$(`#key [data-m=${m}]`)?.setAttribute('aria-pressed','true')}for(const k in v.filters||{})if(flt[k])(k==='creator'?peopleWanted(v.filters[k]):v.filters[k]).forEach(x=>flt[k].add(x));q=v.q||'';$('#search').value=q}
 /* The filters on top of the open view, as one set. Returns a message when they can't be written as one */
@@ -52,6 +52,6 @@ function viewBox(){
 $('#key').prepend(h('select',{id:'lens','aria-label':'View',onchange:()=>{const v=$('#lens').value;if(v!=='+'){if(viewEdit)loadFilters({});return setLens(v)}lensMenu();select('filter','all');if(innerWidth<=720)fit()}}),h('button',{id:'wantBtn',hidden:true,onclick:()=>setLens('want')}));
 $('#allBtn').onclick=()=>setLens(lens==='mine'?'want':'all');
 function emptyView(){
-  if(!ready||!S.entries.size&&!S.scenes.size)return;const blank=view==='map'&&!focus&&!nodes.length;$('#empty').hidden=!blank;if(!blank)return;
+  if(!ready||!S.entries.size&&!S.scenes.size&&!S.people.size)return;const blank=view==='map'&&!focus&&!nodes.length&&!folk.length;$('#empty').hidden=!blank;if(!blank)return;
   for(const b of['#firstBtn','#demoBtn','#impBtn','#resBtn'])$(b).hidden=true;$('#allBtn').hidden=false;$('#allBtn').textContent=lens==='mine'?'Show what I want to get to':'Show everything';
   $('#eh').textContent=lens==='mine'?'Nothing started yet':'Nothing in this view yet';$('#ep').textContent=lens==='mine'?'My map shows what you’ve finished or have in progress. Things you haven’t started have a view of their own.':'Entries appear here as soon as they match.'}

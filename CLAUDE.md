@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -14,11 +14,11 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 ## Data
 `S` holds seven Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
-- `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:` or `c:` and an id]
-- `links`: a, b, note. Key is `pair(a, b)`
+- `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
+- `links`: a, b, note. Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
 - `lists`: name, notes, ranked, look, items[{id,note}]
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
-- `people`: name, notes. Only for people you wrote notes on; everyone else comes from `creator`
+- `people`: name, notes, scenes[], added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
 - `tray`: chunks of imported items waiting to be placed, `{items: []}`
 
 Rules that are easy to break:
@@ -32,6 +32,9 @@ Rules that are easy to break:
 - Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
 - `tby` is Timeline's choice: `release`, `finished` or `month`. `monthView` draws the last from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
+- On the map, in paths and in Focus a person's id is `p:` and their key (`personKey`), while `links` hold the id of their record. Read connections through `ends()` or `endLinks(id)`, never `S.links` directly, and anything that may be a person through `thing`, `exists`, `openThing` and `selEnd`. `recFor` makes the record when one is needed. A new name means a new id: `rekey` changes what refers to it
+- `folk` are the persons on the map, next to `nodes` (entries) and `hubs` (scenes); `points()` is the first two. `folkShown` decides who is in it, by `folkMode`. `guests` are persons of the open entry who aren't in it: worked out each time and never saved
+- A person's entries are held together by `credits`. `ringOf` outlines them when they're close with nothing else in between; otherwise thin lines join them
 - `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
 - `nodes` holds only what the open view shows, plus whatever a path or Focus needs. Never treat it as every entry
 - The map works only while it's open. `graph()` on another page just sets `behind`, and `openMap` catches up, so `nodes` is out of date elsewhere: call `setView('map')` before reading it
@@ -42,7 +45,7 @@ Rules that are easy to break:
 - Work done once per refresh and remembered (`textMemo`, `inScene`, `tagCache`, `peopleCache`) is emptied by `relink()`. Avoid loops over all entries inside a loop over entries or scenes
 - Stored files belong to entries (`files`) or to scenes (`clips`). Anything that saves, restores or deletes files must handle both
 - An entry's cover is its first image (`coverOf`); choosing a cover moves it to the front
-- `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
+- `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Being by someone counts as a full step. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
 - A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
 - The map is drawn in `28-map-drawing.js`: `draw()` when points move, `mark()` when what stands out changes, `paint()` when the view of it moves. Setting `dirty` makes `paint` place the scene names again (`placeNames`); titles are placed on every paint (`placeTitles`)
 - Above 400 entries only those on screen are in the page. With more than 1,200 on screen the map is an overview (`overview`): scene names, counts and a dot per entry. Look things up in `nodes`, not in the page
@@ -74,6 +77,8 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Imports go to the tray, never straight to the map
 - The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
 - The app says Persons, not People
+- The map shows persons with two or more entries in the view or something of their own (Main persons); a menu switches to every person or none. In the zoomed-out overview they're hidden
+- Deleting a person takes their name off their entries, which stay
 - Shapes show medium, fill level shows status, colour shows scene. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
 - Four main pages: Home, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Import and Backup are under “…”, and Backup also on Home and the welcome screen

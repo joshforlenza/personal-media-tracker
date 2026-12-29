@@ -62,7 +62,7 @@ await step('deleting an end closes the path', async () => {
   await page.click('#toast >> text=Undo');
 });
 await step('shared scenes only when connections run out, drawn dashed', async () => {
-  await pathTo('bre', 'Blade Runner');
+  await pathTo('cleo', 'Blade Runner');
   const steps = await page.evaluate(() => route.steps);
   assert.equal(steps.filter(s => s.scene).length, 1);
   assert.equal(await page.locator('#loose line').count(), 1);

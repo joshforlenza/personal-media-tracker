@@ -38,7 +38,7 @@ function planNew(d){
   setPlan(id,d);homeView(true);toast(d?`Planned “${S.entries.get(id).title||'Untitled'}”.${view==='time'&&!planShown(id,S.entries.get(id))?' It doesn’t match this view or its filters.':''}`:'Plan removed.',()=>{if(was===demo&&S.entries.has(id)){undo();homeView(true)}})}
 function homeView(force){
   if(view!=='home')return;const H=$('#home'),on=document.activeElement,had=H.contains(on);
-  H.hidden=!S.entries.size&&!S.scenes.size&&!S.tray.size;if(H.hidden)return;
+  H.hidden=!S.entries.size&&!S.scenes.size&&!S.people.size&&!S.tray.size;if(H.hidden)return;
   if(!force&&had&&on.tagName==='INPUT')return;
   const top=H.scrollTop,key=had&&on.dataset.k;
   const all=[...S.entries],sub=e=>[e.creator,e.year].filter(Boolean).join(', '),btn=(k,t,fn,c='quiet',x={})=>h('button',{class:c,'data-k':k,disabled:!ready,onclick:fn,...x},t);
@@ -49,7 +49,7 @@ function homeView(force){
   if(q){
     const E=all.filter(([,e])=>textHit(e)).sort(byTitle),T=trayItems().filter(x=>matches(x.title,x.creator,x.year,x.source,STATUS[x.status]));
     const who=[...allPeople()].filter(([k])=>k.includes(personKey(q))).sort((a,b)=>b[1].ids.length-a[1].ids.length||a[1].name.localeCompare(b[1].name));
-    body=[who.length?h('section',{},h('h2',{},'Persons'),...some('qp',who,5,([k,x])=>h('div',{class:'hrow'},h('div',{},h('button',{class:'go','data-k':'who'+k,onclick:()=>openPerson(k)},x.name),h('small',{},plural(x.ids.length,'entry')))))):null,h('section',{},h('h2',{},'In your index'),...(E.length?some('qe',E,40,([id,e])=>row(id,e,[MEDIA[med(e)][0],STATUS[e.status]].join(', '),[])):[h('p',{class:'help'},'Nothing here matches.')])),
+    body=[who.length?h('section',{},h('h2',{},'Persons'),...some('qp',who,5,([k,x])=>h('div',{class:'hrow'},h('div',{},h('button',{class:'go','data-k':'who'+k,onclick:()=>openPerson(k)},x.name),h('small',{},x.ids.length?plural(x.ids.length,'entry'):'No entries yet'))))):null,h('section',{},h('h2',{},'In your index'),...(E.length?some('qe',E,40,([id,e])=>row(id,e,[MEDIA[med(e)][0],STATUS[e.status]].join(', '),[])):[h('p',{class:'help'},'Nothing here matches.')])),
       T.length?h('section',{},h('h2',{},'In your tray'),...some('qt',T,40,x=>h('div',{class:'hrow'},h('div',{},h('b',{},x.title),h('small',{},[by(x),STATUS[x.status]].filter(Boolean).join('. '))),h('div',{class:'hacts'},btn('add'+x.id,'Add to index',()=>{const ids=place([{id:x.id}]);refresh();homeView(true);select('entry',ids[0]);toast(`Added “${x.title}”.`,()=>{select(null);unplace(ids);homeView(true)})}))))):null];
   }else{
     const prog=all.filter(([,e])=>e.status==='progress').sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)),plans=all.filter(([,e])=>planOf(e)).map(([id,e])=>({id,e,d:planOf(e)})).sort((a,b)=>planSpan(a.d)[0].localeCompare(planSpan(b.d)[0])||(a.e.title||'').localeCompare(b.e.title||''));
