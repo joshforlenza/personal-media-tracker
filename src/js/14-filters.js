@@ -13,18 +13,18 @@ const GROUPS={
  source:['Added from',(id,e)=>[e.source||'-'],v=>v==='-'?'Added by hand':v],
  has:['Details',(id,e)=>[linked.has(id)?'c':'nc',...(e.notes?['n']:[]),...((e.files||[]).length?['f']:[]),...(e.url?['u']:[])],v=>({c:'Connected',nc:'Not connected',n:'Has notes',f:'Has images or files',u:'Has a link'})[v],()=>['c','nc','n','f','u']]};
 let linked=new Set;const flt=Object.fromEntries(Object.keys(GROUPS).map(k=>[k,new Set]));
-const relink=()=>{tagCache=peopleCache=inScene=linkMemo=null;textMemo=new WeakMap;linked=new Set(ends().flatMap(l=>[l.a,l.b]))};
+const relink=()=>{actCache=tagCache=peopleCache=inScene=linkMemo=null;textMemo=new WeakMap;linked=new Set(ends().flatMap(l=>[l.a,l.b]))};
 const nFilters=()=>mediums.size+Object.values(flt).reduce((a,x)=>a+x.size,0);
 function clearFilters(){mediums.clear();Object.values(flt).forEach(x=>x.clear());for(const b of $('#key').querySelectorAll('[data-m]'))b.setAttribute('aria-pressed','false')}
-/* What the open page draws on. Up next, Scenes and Lists have their own sets and ignore the open view; every other page follows it */
-const ownSet=()=>['next','scenes','lists'].includes(view),onIndex=()=>view==='scenes'&&!curBoard||view==='lists'&&!curList; /* on an overview the search looks through names, not entries */
+/* What the open page draws on. Up next, Scenes, Lists and Activity have their own sets and ignore the open view; every other page follows it */
+const ownSet=()=>['next','scenes','lists','act'].includes(view),onIndex=()=>view==='scenes'&&!curBoard||view==='lists'&&!curList; /* on an overview the search looks through names, not entries */
 function hereFn(){
-  if(view==='next')return(i,e)=>isNext(e);if(view==='scenes')return curBoard?(i,e)=>allScenes(e).includes(curBoard):(i,e)=>allScenes(e).length>0;
+  if(view==='act')return()=>true;if(view==='next')return(i,e)=>isNext(e);if(view==='scenes')return curBoard?(i,e)=>allScenes(e).includes(curBoard):(i,e)=>allScenes(e).length>0;
   if(view==='lists'){const s=new Set([...S.lists].filter(([i])=>!curList||i===curList).flatMap(([,l])=>l.items.map(x=>x.id)));return i=>s.has(i)}
   return inView}
 const shownNow=()=>{const f=hereFn(),t=onIndex()?sifts:passes;return[...S.entries].filter(([i,e])=>f(i,e)&&t(i,e))};
 const pageAt=()=>ownSet()?view+'/'+(view==='scenes'?curBoard:view==='lists'?curList:''):'';let countedAt='';
-/* The filter bar's count. Scenes and Lists count what they show themselves, and pass it on through sayCount */
+/* The filter bar's count. Scenes, Lists and Activity count what they show themselves, and pass it on through sayCount */
 const sayCount=(n,all,word)=>{const on=nFilters()||q;$('#fCount').hidden=!on;$('#fCount').textContent=`${n.toLocaleString()} of ${word?plural(all,word):all.toLocaleString()}`};
 function countShown(){
   if(countedAt!==pageAt()){countedAt=pageAt();if(sel?.t==='filter')return renderPanel()}

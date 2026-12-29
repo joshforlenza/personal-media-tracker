@@ -21,7 +21,7 @@ await add('a', 'First'); await add('b', 'Gone soon'); await settled();
 await step('a change that fails to save is said, kept through a refresh, and saved when tried again', async () => {
   await breakSaving();
   await add('a', 'Changed'); await page.evaluate(() => { drop('entries', 'b'); refresh(); });
-  await page.waitForFunction(() => lost.size === 2);
+  await page.waitForFunction(() => [...lost.keys()].filter(k => !k.startsWith('activity/')).length === 2);
   assert.match(await page.textContent('#note'), /2 changes aren’t saved yet/);
   await page.evaluate(() => { window.shots = 0; db.collection('entries').onSnapshot(() => shots++); new BroadcastChannel('media-index').postMessage(1); }); // as if another tab had saved
   await page.waitForTimeout(500);
@@ -31,7 +31,7 @@ await step('a change that fails to save is said, kept through a refresh, and sav
   await load(); assert.deepEqual([await title('a'), await title('b')], ['Changed', undefined]);
 });
 await step('the next save that works brings the failed ones with it', async () => {
-  await breakSaving(); await add('a', 'Again'); await page.waitForFunction(() => lost.size === 1);
+  await breakSaving(); await add('a', 'Again'); await page.waitForFunction(() => lost.has('entries/a'));
   await mend(); await add('c', 'Third'); await settled();
   assert.equal(await page.isHidden('#note'), true);
   await load(); assert.deepEqual([await title('a'), await title('c')], ['Again', 'Third']);
