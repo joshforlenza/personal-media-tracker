@@ -82,8 +82,9 @@ function coverBox(e,add){
   return h('div',{class:'ecov bare',style:'--wash:linear-gradient(150deg,'+(c.length>1?c.map(x=>wash(x,30)):[wash(c[0],36),wash(c[0],16)]).join(',')+')'},art(e),h('button',{class:'quiet',disabled:!ready,onclick:add},'Add an image'))}
 const STAR='<svg viewBox="0 0 120 24" aria-hidden="true">'+d3.range(5).map(i=>`<path transform="translate(${i*24})" d="M12 2.6l2.8 6 6.6.8-4.900 4.500 1.300 6.500L12 17.200l-5.800 3.200 1.300-6.500L2.600 9.400l6.600-.8z"/>`).join('')+'</svg>';
 /* Five stars in halves. The slider under them is what the keyboard and screen readers use */
-function starBox(id){
-  const now=()=>+S.entries.get(id).rating||0,r=h('input',{type:'range',min:0,max:5,step:.5,'aria-label':'Rating',disabled:!ready}),lit=h('span',{class:'lit'}),dull=h('span',{class:'dull'}),clear=h('button',{class:'x',disabled:!ready,'aria-label':'Clear the rating',onclick:()=>{save(0);r.focus()}},'×');lit.innerHTML=dull.innerHTML=STAR;
-  const show=()=>{const v=now();r.value=v;r.setAttribute('aria-valuetext',v?v+' of 5':'Not rated');lit.style.width=v*20+'%';clear.hidden=!v},save=v=>{put('entries',id,{...S.entries.get(id),rating:v?String(v):''});show();refresh()};
+function starInput(now,keep,label){
+  const r=h('input',{type:'range',min:0,max:5,step:.5,'aria-label':label,disabled:!ready}),lit=h('span',{class:'lit'}),dull=h('span',{class:'dull'}),clear=h('button',{type:'button',class:'x',disabled:!ready,'aria-label':'Clear the rating',onclick:()=>{save(0);r.focus()}},'×');lit.innerHTML=dull.innerHTML=STAR;
+  const show=()=>{const v=now();r.value=v;r.setAttribute('aria-valuetext',v?v+' of 5':'Not rated');lit.style.width=v*20+'%';clear.hidden=!v},save=v=>{keep(v);show()};
   const stars=h('div',{class:'stars',onpointerdown:e=>{if(!ready||e.button)return;e.preventDefault();const b=stars.getBoundingClientRect();save(Math.min(5,Math.max(.5,Math.ceil((e.clientX-b.left)/b.width*10)/2)));r.focus()}},dull,lit,r);
-  r.oninput=()=>save(+r.value);show();return h('div',{class:'starbox'},stars,clear)}
+  r.oninput=()=>save(+r.value);show();return[stars,clear]}
+const starBox=id=>h('div',{class:'starbox'},...starInput(()=>+S.entries.get(id).rating||0,v=>{put('entries',id,{...S.entries.get(id),rating:v?String(v):''});refresh()},'Rating'));

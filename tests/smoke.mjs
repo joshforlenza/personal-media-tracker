@@ -19,7 +19,7 @@ const entries = p => p.evaluate(() => [...S.entries.values()].map(e => ({title: 
 
 await step('example opens in every view', async () => {
   await page.click('#demoBtn');
-  for (const v of ['#vHome', '#vMap', '#vLib', '#vScenes', '#vPeople', '#vList', '#vTime', '#vLists', '#vStats']) await page.click(v);
+  for (const v of ['#vHome', '#vDiary', '#vMap', '#vLib', '#vScenes', '#vPeople', '#vList', '#vTime', '#vLists', '#vStats']) await page.click(v);
   await page.click('text=Start my own');
   await page.click('#vMap');
 });

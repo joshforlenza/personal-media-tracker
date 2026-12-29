@@ -8,7 +8,7 @@ let tby='release',ppy={},folded=new Set,TL=null;
 try{const o=JSON.parse(localStorage.getItem('timeline')||'{}');if(['finished','month'].includes(o.by))tby=o.by;folded=new Set(o.folded||[])}catch{}
 const keepTime=()=>{try{localStorage.setItem('timeline',JSON.stringify({by:tby,folded:[...folded]}))}catch{}};
 const dates=e=>logOf(e).filter(l=>okDate(l.date)).map(l=>l.date),at=e=>tby==='release'?relAt(e):dates(e).length?1:null;
-const undated=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&at(e)==null&&(tby==='release'||e.status==='done'));
+const undated=(rel=tby==='release')=>[...S.entries].filter(([i,e])=>inView(i,e)&&(rel?relAt(e)==null:e.status==='done'&&!dates(e).length));
 function scale(vals,p){ /* long empty stretches fold into a short gap */
   const ys=[...new Set(vals.map(Math.floor))].sort((a,b)=>a-b),max=tby==='release'?15:3,runs=[];
   for(const y of ys){const r=runs.at(-1);if(r&&y-r.b<=max)r.b=y+1;else runs.push({a:y,b:y+1})}
@@ -68,9 +68,10 @@ function timeReveal(id){const s=TL?.spots.find(s=>s.id===id);if(!s)return;const 
 function timeZoom(f){if(tby==='month')return;ppy[tby]=f?ppy[tby]*f:0;if(!f)TL=null;timeline()}
 function setBy(v){tby=v;TL=null;keepTime();timeline();if(sel?.t==='undated')renderPanel()}
 let und=[];
-function undatedPanel(P,bar){const rel=tby==='release',key=rel?'year':'finished';
-  for(const[i]of undated())if(!und.includes(i))und.push(i);const list=und.filter(i=>S.entries.has(i)).slice(0,200);
+function undatedPanel(P,bar){const rel=tby==='release'&&sel.id!=='finished', /* the Diary always asks for the date finished */
+   key=rel?'year':'finished';
+  for(const[i]of undated(rel))if(!und.includes(i))und.push(i);const rows=und.filter(i=>S.entries.has(i)).slice(0,200);
   set(P,bar,h('h2',{class:'big'},rel?'Entries without a year':'Finished, but no date'),h('p',{class:'help'},rel?'Type a release year and press Enter to move to the next one.':'Type a year, a month such as 2024-03, or a full date such as 2024-03-15. Press Enter for the next one.'),
-    ...list.map(i=>{const f=(rel?field:(_,i,k,t,x)=>{const n=h('input',{...x,disabled:!ready});n.oninput=()=>{S.entries.set(i,withLog(S.entries.get(i),[{...logOf(S.entries.get(i))[0],date:n.value.trim()}]));later('entries',i)};n.value=S.entries.get(i).finished||'';return n})('entries',i,key,'input',{placeholder:rel?'Year':'Date','aria-label':(rel?'Year for ':'Date for ')+(S.entries.get(i).title||'Untitled')});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const a=[...P.querySelectorAll('.fillin input')];a[a.indexOf(f)+1]?.focus()}});
-      const e=S.entries.get(i);return h('div',{class:'fillin'},h('div',{},h('b',{},e.title||'Untitled'),h('small',{},[e.creator,rel?'':e.year,MEDIA[med(e)][0]].filter(Boolean).join(', '))),f)}),list.length?null:h('p',{class:'help'},'Nothing is missing.'))}
+    ...rows.map(i=>{const f=(rel?field:(_,i,k,t,x)=>{const n=h('input',{...x,disabled:!ready});n.oninput=()=>{S.entries.set(i,withLog(S.entries.get(i),[{...logOf(S.entries.get(i))[0],date:n.value.trim()}]));later('entries',i);list()};n.value=S.entries.get(i).finished||'';return n})('entries',i,key,'input',{placeholder:rel?'Year':'Date','aria-label':(rel?'Year for ':'Date for ')+(S.entries.get(i).title||'Untitled')});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const a=[...P.querySelectorAll('.fillin input')];a[a.indexOf(f)+1]?.focus()}});
+      const e=S.entries.get(i);return h('div',{class:'fillin'},h('div',{},h('b',{},e.title||'Untitled'),h('small',{},[e.creator,rel?'':e.year,MEDIA[med(e)][0]].filter(Boolean).join(', '))),f)}),rows.length?null:h('p',{class:'help'},'Nothing is missing.'))}
 

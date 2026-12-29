@@ -37,7 +37,7 @@ await step('30,000 entries open quickly', async () => {
 });
 await step('search and saved changes are quick on every page but the map', async () => {
   const slow = [];
-  for (const v of ['home', 'list', 'scenes', 'people', 'time', 'stats']) {
+  for (const v of ['home', 'diary', 'list', 'scenes', 'people', 'time', 'stats']) {
     await quick(big, 3000, `() => setView('${v}')`);
     slow.push(await quick(big, 1500, `() => { const s = $('#search'); s.value = 'blue night 0'; s.dispatchEvent(new Event('input')); }`)); await quick(big, 1500, `() => { const s = $('#search'); s.value = ''; s.dispatchEvent(new Event('input')); }`);
     slow.push(await quick(big, 1500, `() => { put('entries', 'e5', {...S.entries.get('e5'), notes: '${v}'}); refresh(); }`));

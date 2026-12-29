@@ -43,7 +43,7 @@ function lensMenu(){
 /* entries in the open view that name no one, so the map can't show them */
 const nameless=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&!peopleOf(e).length).map(x=>x[0]);
 /* Says so when things just added are left out of the open view */
-const leftOut=ids=>['map','list','time','stats'].includes(view)?ids.filter(i=>S.entries.has(i)&&!inView(i,S.entries.get(i))):[];
+const leftOut=ids=>['map','list','time','stats','diary'].includes(view)?ids.filter(i=>S.entries.has(i)&&!inView(i,S.entries.get(i))):[];
 function sayLeftOut(ids){const n=leftOut(ids);if(n.length)toast(`Added, but not in “${lensName()}”.`,()=>{setLens(n.every(i=>!started(S.entries.get(i)))?'want':'all');if(sel?.t==='entry')reveal(sel.id)},null,'Show it');else if(ids.length&&unnamed(ids))toast('Added. The map shows it once you say who made it.')}
 const unnamed=ids=>view==='map'?ids.filter(i=>S.entries.has(i)&&!peopleOf(S.entries.get(i)).length).length:0;
 const leftOutText=ids=>{const n=leftOut(ids).length;return n?` ${n===ids.length?(n===1?'It isn’t':'They aren’t'):n===1?'One isn’t':n.toLocaleString()+' aren’t'} in “${lensName()}”.`:unnamed(ids)?` ${unnamed(ids)===1?'One names':unnamed(ids).toLocaleString()+' name'} no person, so the map leaves ${unnamed(ids)===1?'it':'them'} out.`:''};

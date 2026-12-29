@@ -10,7 +10,7 @@ function setPlan(id,d){put('entries',id,{...S.entries.get(id),planned:d});refres
 function finishToday(id){
   flush();const e=S.entries.get(id),was=demo;put('entries',id,{...withLog(e,[...logOf(e),{date:today()}]),status:'done',planned:''});
   const again=()=>{refresh();if(sel?.t==='entry'&&sel.id===id)renderPanel()};again();
-  toast(`Finished “${e.title||'Untitled'}”.`,()=>{if(was!==demo||!S.entries.has(id))return;put('entries',id,{...S.entries.get(id),log:e.log,finished:e.finished,status:e.status,planned:e.planned});again()})}
+  toast(`Finished “${e.title||'Untitled'}”.`,()=>{if(was!==demo||!S.entries.has(id))return;put('entries',id,{...S.entries.get(id),log:e.log,finished:e.finished,status:e.status,planned:e.planned});again()},null,'Undo',['Add a note',()=>{if(was===demo&&S.entries.has(id))openLog(id,logOf(S.entries.get(id)).length-1)}])}
 /* Quick choices and a box for any date. done(date) runs once a usable date is chosen; auto saves when the box loses focus */
 function planPicker(value,done,auto){
   let sent=false;const send=d=>{if(!sent){sent=true;done(d)}};
@@ -63,7 +63,7 @@ function homeView(force){
     const tn=trayItems().length,last=lastBackup(),days=Math.floor((Date.now()-last)/864e5),late=!last||days>30;
     body=[prog.length?h('section',{},h('h2',{},'In progress'),...some('prog',prog,8,([id,e])=>row(id,e,MEDIA[med(e)][0],[fin(id,e,'i')]))):null,
       h('section',{},h('h2',{},'Coming up'),adder,...['Earlier','Today','In the next week','Later'].flatMap((t,g)=>{const l=plans.filter(x=>planGroup(x.d)===g);return l.length?[h('h3',{},t),...some('g'+g,l,12,item)]:[]}),plans.length?null:h('p',{class:'help'},'Nothing is planned yet. Find something above and choose a day, a month or a year.'),btn('month','See the month',showMonth,'mini')),
-      recent.length?h('section',{},h('h2',{},'Recently finished'),h('div',{class:'shelf'},...recent.map(([id,e])=>h('button',{class:'cov','data-k':'rec'+id,onclick:()=>select('entry',id)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},finText(e)))))):null,
+      recent.length?h('section',{},h('h2',{},'Recently finished'),h('div',{class:'shelf'},...recent.map(([id,e])=>h('button',{class:'cov','data-k':'rec'+id,onclick:()=>select('entry',id)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},finText(e))))),btn('diary','Open the diary',()=>setView('diary'),'mini more')):null,
       h('div',{class:'hfoot'},allPeople().size?btn('people','All persons',()=>openPerson(null),'link2'):null,tn?btn('tray',`${plural(tn,'entry')} in your tray`,()=>select('tray','all'),'link2'):null,demo?null:btn('imp','Import',()=>select('import','new'),'link2 phone'),
         demo||!local?null:h('p',{class:late?'late':''},last?days<1?'Backed up today.':`Last full backup ${plural(days,'day')} ago.`:'You haven’t saved a full backup yet.',late?' Your index is stored only in this browser.':''),
         demo?null:btn('back','Back up',()=>select('backup','all')))]}

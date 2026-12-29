@@ -50,12 +50,12 @@ await step('several notes can be typed in a row, and adding an entry moves to it
 });
 await step('deleting and undoing never lose the place, and a click on empty space is left alone', async () => {
   await press('#panel .del'); assert.notEqual(await at(), 'nowhere');
-  await press('#toast button'); assert.notEqual(await at(), 'nowhere');
+  await press('#toast button:last-child'); assert.notEqual(await at(), 'nowhere');
   await run(() => { select(null); setView('home'); }); await page.locator('#home button').first().focus(); await run(() => document.activeElement.blur()); await page.waitForTimeout(20);
   await run(() => homeView(true)); await page.waitForTimeout(40); assert.equal(await at(), 'nowhere');
 });
 await step('a message stays while focus is on it', async () => {
-  await run(() => toast('Deleted.', () => {})); await page.focus('#toast button');
+  await run(() => toast('Deleted.', () => {})); await page.focus('#toast button:last-child');
   await page.waitForTimeout(8600); assert.equal(await page.isVisible('#toast'), true);
 });
 await step('every control has a name on every page', async () => {
