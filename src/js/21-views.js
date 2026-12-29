@@ -1,0 +1,57 @@
+
+/* ---------- views: a named set of filters with its own map ---------- */
+const BUILT={mine:'My map',want:STATUS.want,all:'Everything'},ONE=['mediums','status','decade','rating','creator','source']; /* groups where an entry has a single value */
+let viewEdit=null; /* the view whose filters are being changed */
+const lensName=(i=lens)=>BUILT[i]||S.views.get(i)?.name||'Untitled view';
+const started=e=>(e.status||'want')!=='want';
+function inView(id,e){return lens==='all'||(lens==='mine'?started(e):lens==='want'?!started(e):S.views.has(lens)&&fits(id,e,S.views.get(lens)))}
+function fits(id,e,v){
+  if(v.mediums?.length&&!v.mediums.includes(med(e)))return false;
+  for(const k in v.filters||{})if(GROUPS[k]&&v.filters[k].length&&!GROUPS[k][1](id,e).some(x=>v.filters[k].includes(x)))return false;
+  return!v.q||textHit(e,v.q)}
+const cleanView=v=>{const list=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string');return{name:String(v.name||'Untitled view'),mediums:list(v.mediums).filter(m=>MEDIA[m]),filters:Object.fromEntries(Object.keys(GROUPS).map(k=>[k,list(v.filters?.[k])]).filter(x=>x[1].length)),q:typeof v.q==='string'?v.q:'',createdAt:+v.createdAt||Date.now()}};
+function setLens(id,temporary){
+  savePos();if(route)endRoute();focus=null;if(!temporary)viewEdit=null;
+  lens=id;loadPos();if(!demo&&!temporary)try{localStorage.setItem('view',id)}catch{}
+  nodes=[];hubs=[];framed=false;sig='';TL=null;ppy={};stYear=null;refresh();bars();if(sel?.t==='filter')renderPanel()}
+function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)){lens='mine';viewEdit=null;loadPos();nodes=[];hubs=[];framed=false;sig=''}}
+const currentFilters=()=>({mediums:[...mediums],filters:Object.fromEntries(Object.entries(flt).filter(x=>x[1].size).map(([k,x])=>[k,[...x]])),q});
+function loadFilters(v){clearFilters();for(const m of v.mediums||[]){mediums.add(m);$(`#key [data-m=${m}]`)?.setAttribute('aria-pressed','true')}for(const k in v.filters||{})if(flt[k])v.filters[k].forEach(x=>flt[k].add(x));q=v.q||'';$('#search').value=q}
+/* The filters on top of the open view, as one set. Returns a message when they can't be written as one */
+function combined(){
+  const now=currentFilters(),base=lens==='mine'?{filters:{status:['progress','done']}}:lens==='want'?{filters:{status:['want']}}:S.views.get(lens)||{},out={mediums:[],filters:{},q:now.q||base.q||''};
+  if(now.q&&base.q&&now.q!==base.q)return'This view already has a search. Use “Edit its filters” to change it.';
+  for(const k of['mediums',...Object.keys(GROUPS)]){const get=v=>(k==='mediums'?v.mediums:v.filters?.[k])||[],a=get(base),b=get(now);let r=a.length?a:b;
+    if(a.length&&b.length){if(!ONE.includes(k)&&[...a].sort().join('\n')!==[...b].sort().join('\n'))return`This view already filters by ${GROUPS[k][0].toLowerCase()}. Use “Edit its filters” to change it.`;r=a.filter(x=>b.includes(x));if(!r.length)return`Nothing in “${lensName()}” matches those filters.`}
+    if(r.length)k==='mediums'?out.mediums=r:out.filters[k]=r}
+  return out}
+function saveView(name){
+  if(!name)return toast('Give the view a name first.');if(!nFilters()&&!q)return toast('Choose some filters first, or type a search.');
+  const v=combined();if(typeof v==='string')return toast(v);
+  const id=uid();put('views',id,{name,...v,createdAt:Date.now()});loadFilters({});setLens(id);toast(`Saved “${name}”.`)}
+function editView(id){viewEdit=id;loadFilters(S.views.get(id));setLens('all',true)}
+function stopEdit(save){const id=viewEdit;if(save&&S.views.has(id)){if(!nFilters()&&!q)return toast('Choose some filters first, or type a search.');put('views',id,{...S.views.get(id),...currentFilters()})}loadFilters({});setLens(id)}
+function delView(id){flush();const v=S.views.get(id),was=demo,at=layouts[id];setLens(demo?'all':'mine');drop('views',id);delete layouts[id];refresh();if(sel?.t==='filter')renderPanel();
+  toast(`Deleted “${v.name||'Untitled view'}”. Its entries are still here.`,()=>{if(was!==demo)return;put('views',id,v);if(at)layouts[id]=at;setLens(id)})}
+let menuSig='';
+function lensMenu(){
+  const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),now=JSON.stringify(own);
+  if(now!==menuSig||!s.options.length){menuSig=now;s.replaceChildren(...Object.entries(BUILT).map(([i,n])=>h('option',{value:i},n)),...own.map(([i,n])=>h('option',{value:i},n)),h('option',{value:'+'},'New view…'))}
+  s.value=lens;
+  const n=lens==='mine'&&view==='map'?[...S.entries.values()].filter(e=>!started(e)).length:0;$('#wantBtn').hidden=!n;$('#wantBtn').textContent=n.toLocaleString()+' not started'}
+/* Says so when things just added are left out of the open view */
+const leftOut=ids=>['map','list','time','stats'].includes(view)?ids.filter(i=>S.entries.has(i)&&!inView(i,S.entries.get(i))):[];
+function sayLeftOut(ids){const n=leftOut(ids);if(n.length)toast(`Added, but not in “${lensName()}”.`,()=>{setLens(n.every(i=>!started(S.entries.get(i)))?'want':'all');if(sel?.t==='entry')reveal(sel.id)},null,'Show it')}
+const leftOutText=ids=>{const n=leftOut(ids).length;return n?` ${n===ids.length?(n===1?'It isn’t':'They aren’t'):n===1?'One isn’t':n.toLocaleString()+' aren’t'} in “${lensName()}”.`:''};
+function viewBox(){
+  if(viewEdit)return h('section',{},h('h3',{},`Editing “${lensName(viewEdit)}”`),h('p',{class:'help'},'Choose what belongs in it below.'),h('div',{class:'acts'},h('button',{class:'solid',disabled:!ready,onclick:()=>stopEdit(true)},'Save changes'),h('button',{class:'quiet',onclick:()=>stopEdit(false)},'Cancel')));
+  const id=lens,own=S.views.has(id),nm=h('input',{placeholder:'Name a new view','aria-label':'Name a new view',disabled:!ready}),go=()=>saveView(nm.value.trim());nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  const re=own?h('input',{value:S.views.get(id).name,'aria-label':'View name',disabled:!ready,oninput:()=>{S.views.set(id,{...S.views.get(id),name:re.value});later('views',id);lensMenu()}}):null;
+  return h('div',{style:'margin-bottom:22px'},own?h('section',{},h('h3',{},'This view'),re,h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'quiet',disabled:!ready,onclick:()=>editView(id)},'Edit its filters'),h('button',{class:'quiet',disabled:!ready,onclick:()=>delView(id)},'Delete view'))):null,
+    h('section',{},h('h3',{},'Save as a view'),h('p',{class:'help'},'A view is its own map of whatever matches. New entries join it when they match too.'),h('div',{class:'pset'},nm,h('button',{class:'quiet',disabled:!ready,onclick:go},'Save view'))))}
+$('#key').prepend(h('select',{id:'lens','aria-label':'View',onchange:()=>{const v=$('#lens').value;if(v!=='+'){if(viewEdit)loadFilters({});return setLens(v)}lensMenu();select('filter','all');if(innerWidth<=720)fit()}}),h('button',{id:'wantBtn',hidden:true,onclick:()=>setLens('want')}));
+$('#allBtn').onclick=()=>setLens(lens==='mine'?'want':'all');
+function emptyView(){
+  if(!ready||!S.entries.size&&!S.scenes.size)return;const blank=view==='map'&&!focus&&!nodes.length;$('#empty').hidden=!blank;if(!blank)return;
+  for(const b of['#demoBtn','#impBtn','#resBtn'])$(b).hidden=true;$('#allBtn').hidden=false;$('#allBtn').textContent=lens==='mine'?'Show what I want to get to':'Show everything';
+  $('#eh').textContent=lens==='mine'?'Nothing started yet':'Nothing in this view yet';$('#ep').textContent=lens==='mine'?'My map shows what you’ve finished or have in progress. Things you haven’t started have a view of their own.':'Entries appear here as soon as they match.'}

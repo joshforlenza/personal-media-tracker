@@ -1,5 +1,5 @@
 /* ---------- data ---------- */
-let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map};
+let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map};
 let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='home',q='',mediums=new Set;
 const queue=new Map,running=new Set,uid=()=>crypto.randomUUID().slice(0,18);
 const pair=(a,b)=>[a,b].sort().join('~');
@@ -33,7 +33,7 @@ async function boot(){
     for(const d of s.docs){seen.add(d.id);const k=c+'/'+d.id;if(!queue.has(k)&&!running.has(k)&&!timers.has(k))T.set(d.id,structuredClone(d.data()))}
     for(const id of[...T.keys()]){const k=c+'/'+id;if(!seen.has(id)&&!queue.has(k)&&!running.has(k)&&!timers.has(k))T.delete(id)}
     if(!s.metadata.fromCache)got.add(c);
-    if(got.size===5&&!ready){ready=true;clearTimeout(slow);unlock()}
+    if(got.size===Object.keys(S).length&&!ready){ready=true;clearTimeout(slow);unlock()}
     if(!demo){clearTimeout(echo);echo=setTimeout(()=>{if(!demo)refresh(true)},120)}
   },e=>{clearTimeout(slow);toast('The index lost its connection. Reload the page to reconnect.')});
 }

@@ -8,7 +8,7 @@ let tby='release',ppy={},folded=new Set,TL=null;
 try{const o=JSON.parse(localStorage.getItem('timeline')||'{}');if(o.by==='finished')tby='finished';folded=new Set(o.folded||[])}catch{}
 const keepTime=()=>{try{localStorage.setItem('timeline',JSON.stringify({by:tby,folded:[...folded]}))}catch{}};
 const dates=e=>logOf(e).filter(l=>okDate(l.date)).map(l=>l.date),at=e=>tby==='release'?relAt(e):dates(e).length?1:null;
-const undated=()=>[...S.entries].filter(([,e])=>at(e)==null&&(tby==='release'||e.status==='done'));
+const undated=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&at(e)==null&&(tby==='release'||e.status==='done'));
 function scale(vals,p){ /* long empty stretches fold into a short gap */
   const ys=[...new Set(vals.map(Math.floor))].sort((a,b)=>a-b),max=tby==='release'?15:3,runs=[];
   for(const y of ys){const r=runs.at(-1);if(r&&y-r.b<=max)r.b=y+1;else runs.push({a:y,b:y+1})}
@@ -21,7 +21,7 @@ function timeline(){
   const un=undated().length;$('#tUn').hidden=!un;$('#tUn').textContent=tby==='release'?`${plural(un,'entry')} without a year`:`${plural(un,'finished entry')} without a date`;
   const items=[...S.entries].filter(([i,e])=>at(e)!=null&&hit(i,e)).flatMap(([id,e])=>tby==='release'?[{id,e,v:relAt(e)}]:dates(e).map(d=>({id,e,v:finAt({finished:d}),date:d})));
   $('#tOut').disabled=$('#tIn').disabled=$('#tFit').disabled=!items.length;
-  if(!items.length){TL=null;return set(box,h('p',{class:'help',style:'padding:28px 20px;max-width:440px'},nFilters()||q?'No dated entries match your search and filters.':tby==='release'?'Entries appear here once they have a year.':'Entries appear here once they have a finished date. You can add one to any entry, and imports from Letterboxd and Goodreads bring theirs along.'))}
+  if(!items.length){TL=null;return set(box,h('p',{class:'help',style:'padding:28px 20px;max-width:440px'},nFilters()||q?'No dated entries match your search and filters.':S.views.has(lens)?'Nothing in this view has a date here yet.':tby==='release'?'Entries appear here once they have a year.':'Entries appear here once they have a finished date. You can add one to any entry, and imports from Letterboxd and Goodreads bring theirs along.'))}
   const LW=innerWidth<=720?96:180,vw=Math.max(200,box.clientWidth-LW),lim=tby==='release'?[3,170]:[30,2400];
   if(!ppy[tby]){const s=scale(items.map(x=>x.v),1),n=s.runs.reduce((a,r)=>a+r.b-r.a,0);ppy[tby]=Math.min(tby==='release'?46:900,Math.max(lim[0],(vw-170-48*(s.runs.length-1))/n))}
   const p=ppy[tby]=Math.min(lim[1],Math.max(lim[0],ppy[tby])),sc=scale(items.map(x=>x.v),p),names=items.length<=70||p>=(tby==='release'?26:260),Z=.62;

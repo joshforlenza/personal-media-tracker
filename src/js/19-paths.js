@@ -21,14 +21,17 @@ function findPath(a,b){
 const routeIds=()=>route?.steps?[route.a,...route.steps.map(s=>s.to)]:[];
 const titleOf=i=>S.entries.get(i)?.title||'Untitled';
 const stepText=s=>s.scene?'Both in '+(S.scenes.get(s.scene)?.name||'the same scene'):S.links.get(s.link)?.note?.trim()||'No note yet';
-function startRoute(a,b){if(focus)endFocus();route={a,b,steps:findPath(a,b)};setView('map');select('path','now');fitRoute()}
+function startRoute(a,b){
+  if(focus)endFocus();route={a,b,steps:findPath(a,b)};
+  if([a,b,...routeIds()].some(i=>!nodes.some(n=>n.id===i))){graph();sim.alpha(.6);sim.tick(80);sim.alpha(.05);draw()} /* bring in what the open view leaves out, and settle before fitting */
+  setView('map');select('path','now');fitRoute()}
 /* Fits the path into the part of the map that the bars and the panel leave free */
 function fitRoute(){
   const ids=new Set(route.steps?routeIds():[route.a,route.b]),n=nodes.filter(x=>ids.has(x.id));if(!n.length||view!=='map')return;
   const{w,h}=room(),x=d3.extent(n,d=>d.x),y=d3.extent(n,d=>d.y),top=sel?.t==='path'?50:105,low=innerWidth<=720&&sel?8:135;
   const s=Math.min(1.3,w/(x[1]-x[0]+180),Math.max(60,h-top-low)/(y[1]-y[0]+90));
   glide(500).call(zoom.transform,d3.zoomIdentity.translate(w/2-s*(x[0]+x[1])/2,(top+h-low)/2-s*((y[0]+y[1])/2+8)).scale(s))}
-function endRoute(){route=null;if(sel?.t==='path')select(null);else mark();bars()}
+function endRoute(){route=null;if(sel?.t==='path')select(null);else mark();bars();if(!focus&&nodes.some(n=>S.entries.has(n.id)&&!inView(n.id,n.e)))graph()}
 function chooseRoute(){if(focus)endFocus();startConnect('path')}
 let routeSig='';
 function refreshRoute(){
