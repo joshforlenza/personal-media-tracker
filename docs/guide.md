@@ -37,7 +37,7 @@ How the app works and how to do the common things. For installing it, see the [R
 
 **List, scene or project?** A list puts things in order, a scene says where they belong, and a project holds your thinking about them.
 
-**Scene, genre or tag?** If you'd want to see it as an area on the map or collect images for it, make it a scene. If it's a genre, use **+ Genre** on the entry. For anything else, use a tag.
+**Scene, genre or tag?** If you'd want it to have a place on the map or collect images for it, make it a scene. If it's a genre, use **+ Genre** on the entry. For anything else, use a tag.
 
 **Dates** can be a day (`2026-12-28`), a month (`2026-12`) or just a year (`2026`).
 
@@ -46,7 +46,7 @@ How the app works and how to do the common things. For installing it, see the [R
 1. **Look at the example.** On the welcome screen, choose **Look at an example map**. It has art, music, film, literature and theory, with connections between them. Click anything, since nothing there is saved. **Start my own** takes you back. The welcome screen is there only while your index is empty.
 2. **Add something.** Press **Add**, type a title and choose what it is and its status. Under **+ By**, name who made it. That puts them on the map.
 3. **Or import.** If you keep track somewhere else, open **Import** from the “…” menu. See [Importing](#importing).
-4. **Say where it belongs.** Open the entry and use **+ Scene** and **+ Genre**.
+4. **Say where it belongs.** Open the entry and use **+ Scene** and **+ Genre**. Whoever made it gets a place in that scene on the map.
 5. **Save a backup.** Your entries exist only in this browser. See [Backing up and restoring](#backing-up-and-restoring).
 
 ## Everyday use
@@ -129,7 +129,7 @@ You can import a newer export later. Only what's new comes in.
 
 **Projects** holds the questions you're working on. See [Projects and pins](#projects-and-pins).
 
-**Map** shows the people behind your entries. See [the next section](#persons-groups-and-connections).
+**Map** shows the people behind your entries, laid out as areas or as islands. See [the next section](#persons-groups-and-connections).
 
 **Library** has:
 
@@ -315,6 +315,12 @@ To restore, use **Choose a backup** and pick one of these:
 **I added something and it isn't there.** The view or a filter is probably hiding it, and the message when you added it says so. Try **Everything** in the view menu and **Clear** beside the filters.
 
 **Why isn't this film on the map?** Either no person is named on it, or you haven't started it and you're on My map.
+
+**Why is someone in a scene I didn't put them in?** One of their entries is in it. The count beside the scene on their page says how many. See [Persons, groups and connections](#persons-groups-and-connections).
+
+**Why isn't someone under “Persons in this scene”?** That list has only the persons you put in the scene yourself. Their entries are on its board either way.
+
+**Part of the map is a tangle. What can I do?** Try the other layout, **Areas** or **Islands**, or press **Tidy map**. For a closer look at one person, use **Focus on this**.
 
 **Do my entries sync between devices?** No. Move them with a full backup.
 

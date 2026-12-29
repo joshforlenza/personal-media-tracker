@@ -12,8 +12,8 @@ It's one web page that runs in your browser. There's no account and no server, a
 
 - **Keep a diary.** Log what you finish with a date, a rating and a note, as many times as you finish it.
 - **Decide what's next.** Collect what you want to get to and plan it for a day, a month or a year.
-- **Follow who made what.** Everyone you name gets a page, and the map shows who worked together, who belongs to which group and how any two of them lead to each other.
-- **Explore a scene.** Gather a movement, a place or a theme on a board with its entries, images, notes and links.
+- **Follow who made what.** Everyone you name gets a page, and the map shows who worked together, who belongs to which group and how any two of them lead to each other. See scenes inside larger ones, or each as an island placed by what connects it.
+- **Explore a scene.** Gather a movement, a place or a theme on a board with its entries, images, notes and links, and connect it to other scenes.
 - **Hold on to thoughts and quotes.** Write down what's on your mind or a passage you liked, and say what it's about now or later. Type @ in a note to link to something.
 - **Work on a question.** Gather entries, persons and connections in a project with notes and a to-do list, export it as a document, and pin what's on your mind to Home.
 - **Bring your history along.** Import from Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music or pasted notes.
@@ -34,7 +34,7 @@ To update later, get the new version of this folder and run both commands again.
 
 Your entries are stored **only in the browser you use**, not in this folder or on GitHub. Clearing that browser's data erases them, and another browser or computer won't have them.
 
-- Save a full backup regularly: open **Backup** from the “…” menu, then **Save full backup**.
+- Save a full backup regularly: open **Backup** from the “…” menu, then **Save full backup**. Home reminds you when it's been more than 30 days.
 - Keep opening the same file in the same browser. Save a backup before you move or rename it, since a browser may treat it as a different page.
 - To move to another browser or computer, restore the backup there.
 
