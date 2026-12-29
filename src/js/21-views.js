@@ -13,8 +13,8 @@ const cleanView=v=>{const list=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='
 function setLens(id,temporary){
   savePos();if(route)endRoute();focus=null;if(!temporary)viewEdit=null;
   lens=id;loadPos();if(!demo&&!temporary)try{localStorage.setItem('view',id)}catch{}
-  nodes=[];hubs=[];folk=[];framed=false;sig='';TL=null;ppy={};stYear=null;refresh();bars();if(sel?.t==='filter')renderPanel()}
-function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)){lens='mine';viewEdit=null;loadPos();nodes=[];hubs=[];folk=[];framed=false;sig=''}}
+  wipe();TL=null;ppy={};stYear=null;refresh();bars();if(sel?.t==='filter')renderPanel()}
+function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)){lens='mine';viewEdit=null;loadPos();wipe()}}
 const currentFilters=()=>({mediums:[...mediums],filters:Object.fromEntries(Object.entries(flt).filter(x=>x[1].size).map(([k,x])=>[k,k==='creator'?[...x].map(personName):[...x]])),q});
 function loadFilters(v){clearFilters();for(const m of v.mediums||[]){mediums.add(m);$(`#key [data-m=${m}]`)?.setAttribute('aria-pressed','true')}for(const k in v.filters||{})if(flt[k])(k==='creator'?peopleWanted(v.filters[k]):v.filters[k]).forEach(x=>flt[k].add(x));q=v.q||'';$('#search').value=q}
 /* The filters on top of the open view, as one set. Returns a message when they can't be written as one */
@@ -38,20 +38,24 @@ function lensMenu(){
   const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),now=JSON.stringify(own);
   if(now!==menuSig||!s.options.length){menuSig=now;s.replaceChildren(...Object.entries(BUILT).map(([i,n])=>h('option',{value:i},n)),...own.map(([i,n])=>h('option',{value:i},n)),h('option',{value:'+'},'New view…'))}
   s.value=lens;
-  const n=lens==='mine'&&view==='map'?[...S.entries.values()].filter(e=>!started(e)).length:0;$('#wantBtn').hidden=!n;$('#wantBtn').textContent=n.toLocaleString()+' not started'}
+  const n=lens==='mine'&&view==='map'?[...S.entries.values()].filter(e=>!started(e)).length:0;$('#wantBtn').hidden=!n;$('#wantBtn').textContent=n.toLocaleString()+' not started';
+  const u=view==='map'&&!focus?nameless().length:0;$('#noneBtn').hidden=!u;$('#noneBtn').textContent=u.toLocaleString()+' without a person'}
+/* entries in the open view that name no one, so the map can't show them */
+const nameless=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&!peopleOf(e).length).map(x=>x[0]);
 /* Says so when things just added are left out of the open view */
 const leftOut=ids=>['map','list','time','stats'].includes(view)?ids.filter(i=>S.entries.has(i)&&!inView(i,S.entries.get(i))):[];
-function sayLeftOut(ids){const n=leftOut(ids);if(n.length)toast(`Added, but not in “${lensName()}”.`,()=>{setLens(n.every(i=>!started(S.entries.get(i)))?'want':'all');if(sel?.t==='entry')reveal(sel.id)},null,'Show it')}
-const leftOutText=ids=>{const n=leftOut(ids).length;return n?` ${n===ids.length?(n===1?'It isn’t':'They aren’t'):n===1?'One isn’t':n.toLocaleString()+' aren’t'} in “${lensName()}”.`:''};
+function sayLeftOut(ids){const n=leftOut(ids);if(n.length)toast(`Added, but not in “${lensName()}”.`,()=>{setLens(n.every(i=>!started(S.entries.get(i)))?'want':'all');if(sel?.t==='entry')reveal(sel.id)},null,'Show it');else if(ids.length&&unnamed(ids))toast('Added. The map shows it once you say who made it.')}
+const unnamed=ids=>view==='map'?ids.filter(i=>S.entries.has(i)&&!peopleOf(S.entries.get(i)).length).length:0;
+const leftOutText=ids=>{const n=leftOut(ids).length;return n?` ${n===ids.length?(n===1?'It isn’t':'They aren’t'):n===1?'One isn’t':n.toLocaleString()+' aren’t'} in “${lensName()}”.`:unnamed(ids)?` ${unnamed(ids)===1?'One names':unnamed(ids).toLocaleString()+' name'} no person, so the map leaves ${unnamed(ids)===1?'it':'them'} out.`:''};
 function viewBox(){
   if(viewEdit)return h('section',{},h('h3',{},`Editing “${lensName(viewEdit)}”`),h('p',{class:'help'},'Choose what belongs in it below.'),h('div',{class:'acts'},h('button',{class:'solid',disabled:!ready,onclick:()=>stopEdit(true)},'Save changes'),h('button',{class:'quiet',onclick:()=>stopEdit(false)},'Cancel')));
   const id=lens,own=S.views.has(id),nm=h('input',{placeholder:'Name a new view','aria-label':'Name a new view',disabled:!ready}),go=()=>saveView(nm.value.trim());nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
   const re=own?h('input',{value:S.views.get(id).name,'aria-label':'View name',disabled:!ready,oninput:()=>{S.views.set(id,{...S.views.get(id),name:re.value});later('views',id);lensMenu()}}):null;
   return h('div',{style:'margin-bottom:22px'},own?h('section',{},h('h3',{},'This view'),re,h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'quiet',disabled:!ready,onclick:()=>editView(id)},'Edit its filters'),h('button',{class:'quiet',disabled:!ready,onclick:()=>delView(id)},'Delete view'))):null,
     h('section',{},h('h3',{},'Save as a view'),h('p',{class:'help'},'A view is its own map of whatever matches. New entries join it when they match too.'),h('div',{class:'pset'},nm,h('button',{class:'quiet',disabled:!ready,onclick:go},'Save view'))))}
-$('#key').prepend(h('select',{id:'lens','aria-label':'View',onchange:()=>{const v=$('#lens').value;if(v!=='+'){if(viewEdit)loadFilters({});return setLens(v)}lensMenu();select('filter','all');if(innerWidth<=720)fit()}}),h('button',{id:'wantBtn',hidden:true,onclick:()=>setLens('want')}));
-$('#allBtn').onclick=()=>setLens(lens==='mine'?'want':'all');
+$('#key').prepend(h('select',{id:'lens','aria-label':'View',onchange:()=>{const v=$('#lens').value;if(v!=='+'){if(viewEdit)loadFilters({});return setLens(v)}lensMenu();select('filter','all');if(innerWidth<=720)fit()}}),h('button',{id:'wantBtn',hidden:true,onclick:()=>setLens('want')}),h('button',{id:'noneBtn',hidden:true,onclick:()=>showPeople('','list')}));
+$('#allBtn').onclick=()=>nameless().length?showPeople('','list'):setLens(lens==='mine'?'want':'all');
 function emptyView(){
-  if(!ready||!S.entries.size&&!S.scenes.size&&!S.people.size)return;const blank=view==='map'&&!focus&&!nodes.length&&!folk.length;$('#empty').hidden=!blank;if(!blank)return;
-  for(const b of['#firstBtn','#demoBtn','#impBtn','#resBtn'])$(b).hidden=true;$('#allBtn').hidden=false;$('#allBtn').textContent=lens==='mine'?'Show what I want to get to':'Show everything';
+  if(!ready||!S.entries.size&&!S.scenes.size&&!S.people.size)return;const blank=view==='map'&&!focus&&!nodes.length;$('#empty').hidden=!blank;if(!blank)return;
+  const bare=nameless().length;for(const b of['#firstBtn','#demoBtn','#impBtn','#resBtn'])$(b).hidden=true;$('#allBtn').hidden=false;if(bare){$('#allBtn').textContent='Show them in the table';$('#eh').textContent='No persons to show yet';$('#ep').textContent=`The map shows who made things, and ${bare===1?'the entry in this view doesn’t':`the ${bare.toLocaleString()} entries in this view don’t`} name anyone. Open one and add a person, or tick several in the table and add them together.`;return}$('#allBtn').textContent=lens==='mine'?'Show what I want to get to':'Show everything';
   $('#eh').textContent=lens==='mine'?'Nothing started yet':'Nothing in this view yet';$('#ep').textContent=lens==='mine'?'My map shows what you’ve finished or have in progress. Things you haven’t started have a view of their own.':'Entries appear here as soon as they match.'}

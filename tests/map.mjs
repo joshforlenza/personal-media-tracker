@@ -1,4 +1,4 @@
-// Checks how the map is drawn: names, titles, regions, what stands out, Tidy map and the overview of a large map.
+// Checks the map: persons as circles, how large they are, what ties them, opening someone, ties, names, Tidy map and the overview of a large map.
 import {chosen} from './browser.mjs';
 import assert from 'node:assert/strict';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
@@ -11,99 +11,139 @@ const start = async () => {
   await p.goto(url); await p.waitForFunction(() => ready); return p;
 };
 const page = await start(), run = (f, a) => page.evaluate(f, a);
-await page.click('#demoBtn'); await run(() => { note(); setView('map'); fit(0); });
-const node = title => page.locator(`#nodes .node[aria-label^="${title},"]`);
-const settle = (p = page) => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+await run(() => {
+  const e = (id, title, creator, scenes = [], status = 'done', year = '') => put('entries', id, {title, creator, year, medium: 'music', status, scenes, files: []});
+  put('scenes', 'am', {name: 'Ambient', color: 0}); put('scenes', 'kr', {name: 'Krautrock', color: 3});
+  ['Another Green World', 'Discreet Music', 'Music for Airports', 'On Land', 'Apollo'].forEach((t, i) => e('eno' + i, t, 'Brian Eno', ['am'], 'done', String(1975 + i)));
+  e('even', 'Evening Star', 'Brian Eno; Robert Fripp', ['am'], 'done', '1974'); e('later', 'Thursday Afternoon', 'Brian Eno', ['am'], 'want', '1985');
+  e('zuc', 'Zuckerzeit', 'Cluster', ['kr']); e('aut', 'Autobahn', 'Kraftwerk', ['kr']); e('can', 'Tago Mago', 'Can', ['kr']); e('anon', 'Field recordings', '', ['am']); e('low', 'Low', 'David Bowie');
+  put('links', pair('zuc', 'eno2'), {a: 'zuc', b: 'eno2', note: 'Recorded nearby'}); refresh(); setView('map'); fit(0);
+});
+const panel = page.locator('#panel'), undo = () => page.click('#toast >> text=Undo');
+const who = name => page.locator(`#folk .pers[aria-label^="${name},"]`), work = title => page.locator(`#fan .node[aria-label^="${title},"]`);
+const settled = (p = page) => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 const places = () => run(() => Object.fromEntries(nodes.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])));
+const size = name => run(name => nodes.find(n => n.name === name).r, name), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // The letters only: Firefox counts the outline around them in getBoundingClientRect
 const clashes = p => p.evaluate(() => {
   const letters = t => { const b = t.getBBox(), m = t.getScreenCTM(); return {left: m.a * b.x + m.e, right: m.a * (b.x + b.width) + m.e, top: m.d * b.y + m.f, bottom: m.d * (b.y + b.height) + m.f, height: m.d * b.height}; };
-  const b = [...document.querySelectorAll('#nodes .node text')].filter(t => t.style.display !== 'none').map(t => ({t: t.textContent, r: letters(t)})), out = [];
+  const b = [...document.querySelectorAll('#labels text')].map(t => ({t: t.textContent, r: letters(t)})), out = [];
   b.forEach((x, i) => b.slice(i + 1).forEach(y => { const w = Math.min(x.r.right, y.r.right) - Math.max(x.r.left, y.r.left), h = Math.min(x.r.bottom, y.r.bottom) - Math.max(x.r.top, y.r.top); if (w > 2 && h > x.r.height * .4) out.push(x.t + ' / ' + y.t); }));
   return out;
 });
 
-await step('titles keep their size on screen and never cover each other', async () => {
-  const sizes = [];
-  for (const k of [.5, .8, 1.2]) {
-    await run(k => { svg.call(zoom.scaleTo, k); paint(); }, k);
-    assert.deepEqual(await clashes(page), [], 'at ' + k);
-    sizes.push(await run(() => { const t = [...document.querySelectorAll('#nodes .node text')].find(t => t.style.display !== 'none'); return parseFloat(t.style.fontSize) * d3.zoomTransform(svg.node()).k; }));
+await step('every person in the view is a named circle, and entries are not on the map', async () => {
+  assert.deepEqual((await page.locator('#labels text').allTextContents()).sort(), ['Brian Eno', 'Can', 'Cluster', 'David Bowie', 'Kraftwerk', 'Robert Fripp']);
+  assert.equal(await page.locator('#map .node').count(), 0); assert.deepEqual(await page.locator('#names text').allTextContents().then(x => x.sort()), ['Ambient', 'Krautrock']);
+});
+await step('circles grow with entries and with connections', async () => {
+  assert.ok(await size('Brian Eno') > await size('Cluster')); assert.ok(await size('Cluster') > await size('Kraftwerk')); // one entry each, but Cluster is connected
+  const was = await size('Can'); await run(() => { put('entries', 'can2', {title: 'Future Days', creator: 'Can', medium: 'music', status: 'done', scenes: ['kr'], files: []}); refresh(); }); const two = await size('Can'); assert.ok(two > was);
+  await run(() => { connect('p:can', 'p:kraftwerk'); }); assert.ok(await size('Can') > two); assert.equal(+await who('Can').locator('circle').getAttribute('r'), await size('Can'));
+  await run(() => { drop('entries', 'can2'); [...S.links].filter(([, l]) => S.people.has(l.a)).forEach(([i]) => drop('links', i)); refresh(); }); assert.equal(await size('Can'), was);
+});
+await step('something made together is a thicker line than a connection', async () => {
+  assert.deepEqual(await run(() => edges.map(e => [e.source.name, e.target.name, e.works.length, e.links.length]).sort()), [['Brian Eno', 'Cluster', 0, 1], ['Brian Eno', 'Robert Fripp', 1, 0]]);
+  const w = s => run(s => parseFloat(getComputedStyle(document.querySelector(s)).strokeWidth), s); assert.ok(await w('#edges .joint') > 1.8 * await w('#edges .edge:not(.joint)'));
+});
+await step('clicking someone fans out everything by them, in order of year, and clicking again closes it', async () => {
+  const was = await places(); await who('Brian Eno').click();
+  assert.deepEqual(await run(() => sel), {t: 'person', id: 'brian eno'});
+  assert.deepEqual(await page.locator('#fan .node text').allTextContents().then(x => x.sort()), ['Another Green World', 'Apollo', 'Discreet Music', 'Evening Star', 'Music for Airports', 'On Land', 'Thursday Afternoon']);
+  assert.equal(await run(() => fan.items[0].e.title), 'Evening Star'); assert.match(await work('Thursday Afternoon').getAttribute('class'), /faint/); // not in My map
+  assert.deepEqual(await run(() => nodes.filter(d => !/faint|dim/.test(look.who(d))).map(d => d.name).sort()), ['Brian Eno', 'Cluster', 'Robert Fripp']);
+  await who('Brian Eno').click(); assert.equal(await run(() => sel), null); assert.equal(await page.locator('#fan .node').count(), 0); assert.deepEqual(await places(), was);
+});
+await step('others make room for the fan, without losing their own place', async () => {
+  await run(() => { const b = nodes.find(n => n.name === 'Brian Eno'), f = nodes.find(n => n.name === 'Robert Fripp'); f.x = b.x + b.r + f.r + 6; f.y = b.y; draw(); }); const was = await places();
+  await run(() => select('person', 'brian eno')); assert.ok(await run(() => { const f = nodes.find(n => n.name === 'Robert Fripp'); return Math.abs(f.px - fan.d.x) - f.r > fan.W; })); assert.deepEqual(await places(), was);
+  assert.ok(await run(() => [...document.querySelectorAll('#fan .node text')].every(t => { const r = t.getBoundingClientRect(); return r.left > 0 && r.right < innerWidth - $('#panel').offsetWidth && r.top > 50 && r.bottom < innerHeight; })));
+});
+await step('opening an entry from the fan keeps it, and brings out whom that entry leads to', async () => {
+  await work('Music for Airports').click(); assert.deepEqual(await run(() => sel), {t: 'entry', id: 'eno2'}); assert.match(await work('Music for Airports').getAttribute('class'), /sel/);
+  assert.deepEqual(await run(() => nodes.filter(d => !/faint|dim/.test(look.who(d))).map(d => d.name).sort()), ['Brian Eno', 'Cluster']);
+  await run(() => select('entry', 'even')); assert.equal(await run(() => fan.d.name), 'Brian Eno'); await run(() => select('entry', 'zuc')); assert.equal(await run(() => fan.d.name), 'Cluster'); await run(() => select(null)); assert.equal(await run(() => fan), null);
+});
+await step('someone with very many entries shows the first ones and says how many more', async () => {
+  await run(() => { for (let i = 0; i < 60; i++) S.entries.set('m' + i, {title: 'Tape ' + i, creator: 'Can', medium: 'music', status: 'done', scenes: ['kr'], files: []}); refresh(); select('person', 'can'); });
+  assert.equal(await page.locator('#fan .node').count(), 26); assert.equal(await page.locator('#fan .node text', {hasText: 'more'}).textContent(), 'and 36 more');
+  await run(() => { select('entry', 'm59'); }); assert.equal(await work('Tape 59').count(), 1);
+  await run(() => { select(null); for (let i = 0; i < 60; i++) S.entries.delete('m' + i); refresh(); fit(0); });
+});
+await step('a line opens what ties two persons, where it can be changed', async () => {
+  const id = await run(() => edges.find(e => e.links.length).id); await page.locator('#hits line').nth(await run(() => edges.filter(() => true).findIndex(e => e.links.length))).dispatchEvent('click');
+  assert.deepEqual(await run(() => [sel.t, sel.id]), ['tie', id]); assert.match(await panel.textContent(), /Brian EnoandCluster/); assert.match(await panel.textContent(), /Music for Airports/);
+  await run(() => { select(null); svg.call(zoom.transform, d3.zoomIdentity.translate(3000, 0)); }); await run(id => select('tie', id), id); // brings both beside the panel
+  assert.ok(await run(id => { const t = d3.zoomTransform(svg.node()); return nodes.filter(n => id.split('\n').includes(n.id)).every(n => t.applyX(n.x) > n.r * t.k && t.applyX(n.x) + n.r * t.k < room().w); }, id));
+  await panel.getByLabel('How are they related?').fill('Same studio'); assert.equal(await run(() => [...S.links.values()][0].note), 'Same studio');
+  await panel.getByLabel('Remove connection').click(); assert.equal(await run(() => sel), null); assert.equal(await run(() => edges.length), 1); await undo(); assert.equal(await run(() => sel.t), 'tie'); assert.equal(await run(() => edges.length), 2);
+  await panel.getByText('+ Connect them directly').click(); assert.equal(await panel.locator('.conns .conn').count(), 2); await panel.getByLabel('Remove connection').last().click(); assert.equal(await run(() => S.links.size), 1);
+  await run(() => select('person', 'robert fripp')); assert.match(await panel.textContent(), /Tied through entriesBrian EnoMade Evening Star together/); await panel.locator('.why').click(); assert.match(await panel.textContent(), /Made togetherEvening Star/); await run(() => select(null));
+});
+await step('entries without a person are counted, and lead to the table to fill in', async () => {
+  assert.equal(await page.textContent('#noneBtn'), '1 without a person'); await page.click('#noneBtn'); assert.equal(await page.locator('#list tbody tr').count(), 1);
+  await run(() => { clearFilters(); setView('map'); }); await page.click('#addBtn'); await page.fill('#addIn', 'Unsigned'); await page.locator('#addStatus').getByText('Finished').click(); await page.click('#addGo');
+  assert.match(await page.textContent('#toast'), /once you say who made it/); await panel.getByLabel('Add a person').fill('New Name'); await panel.getByLabel('Add a person').press('Enter');
+  assert.equal(await who('New Name').count(), 1); assert.equal(await run(() => fan.d.name), 'New Name'); await run(() => { drop('entries', sel.id); select(null); refresh(); });
+});
+await step('names keep their size on screen and never cover each other', async () => {
+  for (const z of [.4, .8, 1.3]) {
+    await run(z => { svg.call(zoom.scaleTo, z); paint(); }, z); assert.deepEqual(await clashes(page), [], 'at ' + z);
+    for (const s of await run(() => [...document.querySelectorAll('#labels text')].map(t => parseFloat(t.style.fontSize) * k))) assert.ok(s > 11.9 && s < 19.1, String(s));
   }
-  for (const s of sizes) assert.ok(Math.abs(s - 12) < .1, String(sizes));
-});
-await step('zooming in brings more titles', async () => {
-  const count = k => run(k => { svg.call(zoom.scaleTo, k); paint(); return nodes.filter(n => n.titled).length; }, k);
-  assert.ok(await count(.2) < await count(1));
-});
-await step('a region covers its own entries', async () => {
   await run(() => fit(0));
-  assert.deepEqual(await run(() => hubs.flatMap(d => { const [body, arm] = [...document.querySelectorAll('#hulls .hull')].find(g => g.__data__ === d).children; return members.get(d.id).filter(n => { const p = svg.node().createSVGPoint(); p.x = n.x; p.y = n.y; return ![body, arm].some(x => x.getAttribute('d') && (x.isPointInStroke(p) || x === body && x.isPointInFill(p))); }).map(n => n.id); })), []);
 });
-await step('a far-off entry gets a thin arm and does not widen the region', async () => {
-  const [near, far] = await run(() => { const p = [[0, 0], [90, 0], [45, 80], [130, 80]].map(([x, y]) => ({x, y})); return [region(p), region([...p, {x: 1500, y: 40}])].map(r => ({arms: r.arms, main: r.main.length})); });
-  assert.equal(near.arms, ''); assert.equal(near.main, 4); assert.notEqual(far.arms, ''); assert.equal(far.main, 4);
+await step('pointing at someone previews whom they are tied to, and leaving ends it', async () => {
+  await who('Robert Fripp').hover(); await page.waitForFunction(() => hov && document.querySelectorAll('#folk .faint').length > 0); assert.equal(await panel.isVisible(), false);
+  await page.mouse.move(5, 5); await page.waitForFunction(() => !hov && !document.querySelectorAll('#folk .faint').length);
 });
-await step('opening an entry keeps its connections clear and fades the rest', async () => {
-  await run(() => select('entry', 'bla')); await settle();
-  assert.deepEqual(await run(() => { const c = new Set(['bla', ...edges.filter(e => [e.l.a, e.l.b].includes('bla')).flatMap(e => [e.l.a, e.l.b])]); return [...document.querySelectorAll('#nodes .node')].filter(n => c.has(n.__data__.id) === n.classList.contains('faint')).map(n => n.__data__.id); }), []);
-  assert.ok(await page.locator('#enotes text').count() >= 3);
-  await run(() => select(null)); assert.equal(await page.locator('#nodes .faint').count(), 0);
+await step('opening a scene brings out its persons', async () => {
+  await page.locator('#names text', {hasText: 'Krautrock'}).click(); assert.deepEqual(await run(() => [sel.t, nodes.filter(d => !/dim/.test(look.who(d))).map(d => d.name).sort()]), ['scene', ['Can', 'Cluster', 'Kraftwerk']]); await run(() => select(null));
 });
-await step('pointing at an entry previews its connections, and leaving ends it', async () => {
-  await run(() => fit(0)); await settle(); await node('Neuromancer').hover();
-  await page.waitForFunction(() => hov && document.querySelectorAll('#nodes .faint').length > 0);
-  assert.equal(await page.locator('#panel').isVisible(), false);
-  await page.mouse.move(5, 5); await page.waitForFunction(() => !hov && !document.querySelectorAll('#nodes .faint').length);
+await step('dragging moves only that person, and is kept through a reload', async () => {
+  const was = await places(), b = await who('Kraftwerk').locator('circle').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 40, y + 30, {steps: 3}); await page.mouse.move(x + 90, y + 60, {steps: 3}); await page.mouse.up(); const now = await places();
+  assert.ok(far(was['p:kraftwerk'], now['p:kraftwerk']) > 40); for (const i in was) if (i !== 'p:kraftwerk') assert.ok(far(was[i], now[i]) < 3, i);
+  await page.waitForFunction(i => new Promise(y => { const q = indexedDB.open('media-index'); q.onsuccess = () => { const g = q.result.transaction('docs').objectStore('docs').get('layouts/' + lens); g.onsuccess = () => { q.result.close(); y(JSON.stringify(g.result?.[i]) === JSON.stringify(layouts[lens][i])); }; }; }), 'p:kraftwerk'); await page.reload(); await page.waitForFunction(() => ready); await page.click('#vMap'); const again = await places(); for (const i in now) assert.ok(far(now[i], again[i]) < 12, i + ' ' + now[i] + ' ' + again[i]);
 });
-await step('pointing shows a long title in full', async () => {
-  const long = 'A very long title that goes on well past the point where the map would cut it off, and then some';
-  await run(t => { put('entries', 'long', {title: t, medium: 'film', status: 'done', scenes: [], files: []}); refresh(); fit(0); }, long); await settle();
-  assert.notEqual(await node(long).locator('text').textContent(), long);
-  await node(long).hover(); await page.waitForFunction(() => hov === 'long'); assert.equal(await node(long).locator('text').textContent(), long);
-  await page.mouse.move(5, 5); await page.waitForFunction(() => !hov); await run(() => { drop('entries', 'long'); refresh(); });
-});
-await step('adding an entry leaves the others about where they were', async () => {
-  const was = await places(); await run(() => { put('entries', 'extra', {title: 'Extra', medium: 'book', status: 'done', scenes: [...S.scenes.keys()].slice(0, 1), files: []}); refresh(); });
-  await page.waitForFunction(() => !moving || sim.alpha() < .01); const now = await places();
-  const far = Object.keys(was).filter(i => Math.hypot(was[i][0] - now[i][0], was[i][1] - now[i][1]) > 60); assert.deepEqual(far, []);
+await step('adding something leaves the others about where they were', async () => {
+  const was = await places(); await run(() => { put('entries', 'extra', {title: 'Extra', creator: 'Someone New', medium: 'book', status: 'done', scenes: ['am'], files: []}); refresh(); });
+  const now = await places(); assert.deepEqual(Object.keys(was).filter(i => far(was[i], now[i]) > 60), []); assert.ok(now['p:someone new']);
 });
 await step('Tidy map rearranges, and undo puts everything back', async () => {
-  await run(() => { sim.stop(); const n = nodes.find(n => n.id === 'bla'); n.x = 2500; n.y = 2500; draw(); savePos(); fit(0); });
-  const was = await places(); await page.click('#tidyBtn'); const tidied = await places();
-  assert.notDeepEqual(tidied, was); assert.ok(Math.hypot(...tidied.bla) < 2000);
-  await page.locator('#toast button, .toast button').first().click(); assert.deepEqual(await places(), was);
+  await run(() => { const n = nodes.find(n => n.name === 'Cluster'); n.x = n.y = 2500; draw(); savePos(); fit(0); });
+  const was = await places(); await page.click('#tidyBtn'); const tidied = await places(); assert.ok(Math.hypot(...tidied['p:cluster']) < 2000); await undo(); assert.deepEqual(await places(), was);
+  await run(() => startRoute('p:cluster', 'p:robert fripp')); assert.equal(await page.locator('#tidyBtn').isVisible(), false); await run(() => { endRoute(); select(null); });
 });
-await step('Tidy map is offered only where it applies', async () => {
-  assert.equal(await page.locator('#tidyBtn').isVisible(), true);
-  await run(() => startRoute('bre', 'deu')); assert.equal(await page.locator('#tidyBtn').isVisible(), false);
-  await run(() => { endRoute(); select(null); setView('list'); }); assert.equal(await page.locator('#tidyBtn').isVisible(), false);
+await step('holding Shift selects everything by someone for editing together', async () => {
+  await who('Brian Eno').click({modifiers: ['Shift']}); assert.equal(await run(() => bsel.size), 6); assert.match(await page.textContent('#bulk'), /6 selected/); await who('Brian Eno').click({modifiers: ['Shift']}); assert.equal(await run(() => bsel.size), 0);
+});
+await step('an entry takes several persons one at a time, in the panel, in Add and for many at once', async () => {
+  await run(() => select('entry', 'aut')); const add = panel.getByLabel('Add a person'), by = i => run(i => S.entries.get(i).creator, i);
+  await add.fill('robert'); await add.press('Enter'); await add.fill('Conny Plank; KRAFTWERK'); await add.press('Enter'); assert.equal(await by('aut'), 'Kraftwerk; Robert Fripp; Conny Plank'); assert.equal(await run(() => edges.filter(e => e.works.includes('aut')).length), 3);
+  await panel.getByLabel('Take off Robert Fripp').click(); await panel.getByLabel('Take off Conny Plank').click(); assert.equal(await by('aut'), 'Kraftwerk');
+  await run(() => select('person', 'cluster')); await page.click('#addBtn'); await page.fill('#addIn', 'Cluster & Eno'); await page.fill('#addWho input', 'Brian Eno'); await page.locator('#addStatus').getByText('Finished').click(); await page.click('#addGo'); assert.equal(await run(() => S.entries.get(sel.id).creator), 'Cluster; Brian Eno');
+  await run(() => { ['zuc', 'aut', 'anon'].forEach(i => bsel.add(i)); select('bulk', 'all'); }); await panel.getByLabel('Add a person').fill('Conny Plank'); await panel.getByLabel('Add a person').press('Enter'); await panel.locator('section', {hasText: 'Take off persons'}).getByText('Kraftwerk').click(); await panel.getByText('Apply changes').click();
+  assert.deepEqual([await by('zuc'), await by('aut'), await by('anon')], ['Cluster; Conny Plank', 'Conny Plank', 'Conny Plank']); await undo(); assert.deepEqual([await by('zuc'), await by('aut'), await by('anon')], ['Cluster', 'Kraftwerk', '']);
 });
 
 const big = await start();
-await step('a large map opens as an overview with names and counts', async () => {
+await step('a large map opens as an overview with scenes and the main persons named', async () => {
   await big.evaluate(() => {
-    const r = d3.randomLcg(3); for (let i = 0; i < 60; i++) S.scenes.set('s' + i, {name: 'Scene ' + i, color: i % 8});
-    for (let i = 0; i < 4000; i++) S.entries.set('e' + i, {title: 'Work ' + i, medium: 'film', status: 'done', scenes: r() < .8 ? ['s' + Math.floor(r() * r() * 60)] : [], files: []});
+    const r = d3.randomLcg(3); for (let i = 0; i < 40; i++) S.scenes.set('s' + i, {name: 'Scene ' + i, color: i % 8});
+    for (let i = 0; i < 9000; i++) S.entries.set('e' + i, {title: 'Work ' + i, creator: `Person ${i % 40}-${i % 7 ? i % 71 : i % 3}` + (i % 20 ? '' : `; Person ${(i + 1) % 40}-1`), medium: 'film', status: 'done', scenes: ['s' + i % 40], files: []});
     refresh(); setView('map'); fit(0); });
-  await settle(big);
-  assert.deepEqual(await big.evaluate(() => [overview, document.querySelectorAll('#nodes .node').length]), [true, 0]);
-  assert.match(await big.locator('#names text .count').first().textContent(), /^[\d,]+ entries$/);
-  assert.equal(await big.evaluate(() => [...document.querySelectorAll('#names text')].every(t => t.querySelector('.count').textContent === plural(sceneCount(t.__data__), 'entry'))), true);
+  await settled(big); const [over, all, drawn, dots] = await big.evaluate(() => [overview, nodes.length, document.querySelectorAll('#folk .pers').length, [...document.querySelectorAll('#dots path')].reduce((s, x) => s + x.getAttribute('d').split('M').length - 1, 0)]);
+  assert.equal(over, true); assert.equal(dots, all); assert.equal(drawn, 150); assert.ok(await big.locator('#labels text').count() > 15); assert.ok(await big.locator('#names text').count() > 30); assert.deepEqual(await clashes(big), []);
+  assert.ok(await big.evaluate(() => nodes.every(n => Number.isFinite(n.x) && Number.isFinite(n.y))));
 });
-await step('in the overview the largest scenes have their names on their own region', async () => {
-  assert.deepEqual(await big.evaluate(() => [...hubs].sort((a, b) => sceneCount(b) - sceneCount(a)).slice(0, 10).filter(d => { const m = d.shape.main; return !d.shown || d.lx < d3.min(m, n => n.x) || d.lx > d3.max(m, n => n.x) || d.ny < d3.min(m, n => n.y) - PAD || d.ny > d3.max(m, n => n.y) + PAD + d.fs; }).map(nameOf)), []);
+await step('there, anyone can be clicked, and is brought close enough to read', async () => {
+  const [x, y, key] = await big.evaluate(() => { const top = new Set([...document.querySelectorAll('#folk .pers')].map(g => g.__data__)), t = d3.zoomTransform(svg.node()), b = svg.node().getBoundingClientRect(), at = n => [t.applyX(n.x) + b.x, t.applyY(n.y) + b.y], n = nodes.find(n => !top.has(n) && document.elementFromPoint(...at(n)) === svg.node()); return [...at(n), n.key]; });
+  await big.mouse.click(x, y); assert.equal(await big.evaluate(() => sel.id), key); assert.deepEqual(await big.evaluate(() => [overview, k > .5, document.querySelectorAll('#fan .node').length > 0]), [false, true, true]);
 });
-await step('opening a scene there goes to its entries, and only what is on screen is drawn', async () => {
-  await big.evaluate(() => openScene(hubs.find(h => h.id === 'h:s9'))); await settle(big);
-  const [over, drawn, mine] = await big.evaluate(() => [overview, document.querySelectorAll('#nodes .node').length, [...document.querySelectorAll('#nodes .node')].filter(n => n.__data__.e.scenes[0] === 's9').length]);
-  assert.equal(over, false); assert.ok(mine > 10); assert.ok(drawn < 1201);
-  assert.deepEqual(await clashes(big), []);
-});
-await step('an entry opened from a list is brought close enough to read', async () => {
-  await big.evaluate(() => { select(null); fit(0); }); await settle(big);
-  await big.evaluate(() => { select('entry', 'e77'); reveal('e77'); }); await settle(big);
-  assert.deepEqual(await big.evaluate(() => { const n = [...document.querySelectorAll('#nodes .node')].find(n => n.__data__.id === 'e77'), r = n.getBoundingClientRect(); return [overview, r.left > 0 && r.right < innerWidth - $('#panel').offsetWidth]; }), [false, true]);
+await step('opening a scene goes to its persons, and only what is on screen is drawn', async () => {
+  await big.evaluate(() => { select(null); fit(0); openScene(hubs.find(h => h.scene === 's9')); }); await settled(big);
+  const [over, drawn, mine] = await big.evaluate(() => [overview, document.querySelectorAll('#folk .pers').length, [...document.querySelectorAll('#folk .pers')].filter(g => g.__data__.home === 's9').length]); assert.equal(over, false); assert.ok(mine > 40, String(mine)); assert.ok(drawn < 1201); assert.deepEqual(await clashes(big), []);
 });
 assert.deepEqual(errors, []);
 await browser.close();

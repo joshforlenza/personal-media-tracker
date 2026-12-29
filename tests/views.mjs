@@ -15,7 +15,7 @@ const open = async (options = {}) => {
   return page;
 };
 const seed = p => p.evaluate(() => {
-  const add = (id, status, x) => put('entries', id, {title: id, medium: 'film', status, scenes: [], files: [], createdAt: 1, ...x});
+  const add = (id, status, x) => put('entries', id, {title: id, creator: 'By ' + id, medium: 'film', status, scenes: [], files: [], createdAt: 1, ...x});
   put('scenes', 'noir', {name: 'Noir', kind: 'genre', color: 1, notes: ''}); put('scenes', 'later', {name: 'Later', kind: 'genre', color: 2, notes: ''}); put('scenes', 'bare', {name: 'Bare', kind: 'genre', color: 3, notes: ''});
   add('Seen', 'done', {scenes: ['noir'], rating: '5', year: '1950', log: [{date: '2020-05-01'}], finished: '2020-05-01'}); add('Book', 'progress', {medium: 'book'}); add('Record', 'done', {medium: 'music'});
   add('Wanted', 'want', {scenes: ['later']}); add('Bridge', 'want'); add('Other-noir', 'done', {scenes: ['noir']});
@@ -24,8 +24,8 @@ const seed = p => p.evaluate(() => {
 });
 const page = await open();
 const panel = page.locator('#panel');
-const shown = (p = page) => p.evaluate(() => nodes.map(n => n.id).sort());
-const scenes = () => page.evaluate(() => hubs.map(h => h.id.slice(2)).sort());
+const shown = (p = page) => p.evaluate(() => nodes.flatMap(n => n.own).sort());
+const scenes = () => page.evaluate(() => hubs.map(h => h.scene).sort());
 const choose = (name, p = page) => p.getByLabel('View', {exact: true}).selectOption({label: name});
 const toast = () => page.textContent('#toast span');
 
@@ -33,14 +33,14 @@ await step('My map is the default and leaves out what is not started', async () 
   await seed(page);
   assert.equal(await page.evaluate(() => lens), 'mine');
   assert.deepEqual(await shown(), ['Book', 'Other-noir', 'Record', 'Seen']);
-  assert.deepEqual(await scenes(), ['bare', 'noir']);
+  assert.deepEqual(await scenes(), ['noir']);
   assert.equal(await page.textContent('#wantBtn'), '2 not started');
   await page.click('#wantBtn');
   assert.deepEqual(await shown(), ['Bridge', 'Wanted']);
   assert.deepEqual(await scenes(), ['later']);
   await choose('Everything');
   assert.equal((await shown()).length, 6);
-  assert.deepEqual(await scenes(), ['bare', 'later', 'noir']);
+  assert.deepEqual(await scenes(), ['later', 'noir']);
 });
 await step('table, timeline and stats follow the view', async () => {
   await choose('Want to get to');
@@ -52,12 +52,12 @@ await step('table, timeline and stats follow the view', async () => {
   await page.click('#vMap');
 });
 await step('adding something the view leaves out says so', async () => {
-  await page.click('#addBtn'); await page.fill('#addIn', 'Newcomer'); await page.keyboard.press('Enter');
+  await page.click('#addBtn'); await page.fill('#addIn', 'Newcomer'); await page.fill('#addWho input', 'Somebody'); await page.focus('#addIn'); await page.keyboard.press('Enter');
   assert.match(await toast(), /not in “My map”/);
   assert.equal((await shown()).includes('Newcomer'), false);
   await page.click('#toast >> text="Show it"');
   assert.equal(await page.evaluate(() => lens), 'want');
-  assert.equal(await page.evaluate(() => nodes.some(n => n.e.title === 'Newcomer')), true);
+  assert.equal(await page.evaluate(() => nodes.some(n => n.name === 'Somebody')), true);
   await page.evaluate(() => { delEntry(sel.id); });
   await choose('My map');
 });
@@ -109,28 +109,28 @@ await step('editing, renaming, deleting and undo', async () => {
   await page.click('#panel >> text="Close"');
 });
 await step('each view keeps its own layout, and the choice, after a reload', async () => {
-  const at = () => page.evaluate(() => nodes.filter(n => n.id === 'Seen').map(n => [Math.round(n.x), Math.round(n.y)])[0]);
-  const move = (x, y) => page.evaluate(([x, y]) => { sim.stop(); const n = nodes.find(n => n.id === 'Seen'); n.x = x; n.y = y; savePos(); }, [x, y]);
+  const at = () => page.evaluate(() => nodes.filter(n => n.id === 'p:by seen').map(n => [Math.round(n.x), Math.round(n.y)])[0]);
+  const move = (x, y) => page.evaluate(([x, y]) => { sim.stop(); const n = nodes.find(n => n.id === 'p:by seen'); n.x = x; n.y = y; savePos(); }, [x, y]);
   await choose('Everything'); await move(900, 900);
   await choose('All noir'); await move(-300, 40);
-  assert.deepEqual(await page.evaluate(() => [layouts.all.Seen, layouts[lens].Seen]), [[900, 900], [-300, 40]]);
-  await page.waitForFunction(() => !queue.size && !running.size && !timers.size);
+  assert.deepEqual(await page.evaluate(() => [layouts.all['p:by seen'], layouts[lens]['p:by seen']]), [[900, 900], [-300, 40]]);
+  await page.waitForFunction(i => new Promise(y => { const q = indexedDB.open('media-index'); q.onsuccess = () => { const g = q.result.transaction('docs').objectStore('docs').get('layouts/' + lens); g.onsuccess = () => { q.result.close(); y(JSON.stringify(g.result?.[i]) === JSON.stringify(layouts[lens][i])); }; }; }), 'p:by seen');
   await page.reload(); await page.waitForFunction(() => ready); await page.click('#vMap'); await page.waitForFunction(() => nodes.length);
   assert.equal(await page.evaluate(() => lensName()), 'All noir');
   const [x, y] = await at(); assert.ok(Math.hypot(x + 300, y - 40) < 60, `${x},${y}`);
-  assert.deepEqual(await page.evaluate(() => layouts.all.Seen), [900, 900]);
+  assert.deepEqual(await page.evaluate(() => layouts.all['p:by seen']), [900, 900]);
   await page.click('#vMap');
 });
 await step('paths and focus bring in what the view leaves out', async () => {
   await choose('My map');
   await page.evaluate(() => startRoute('Seen', 'Record'));
-  assert.ok((await shown()).includes('Bridge'));
+  assert.ok(await page.evaluate(() => nodes.some(n => n.name === 'By Bridge')));
   assert.equal(await page.locator('#edges .edge.on').count(), 2);
   await page.evaluate(() => endRoute());
-  assert.equal((await shown()).includes('Bridge'), false);
-  await page.evaluate(() => setFocus('Seen'));
+  assert.equal(await page.evaluate(() => nodes.some(n => n.name === 'By Bridge')), false);
+  await page.evaluate(() => setFocus('p:by seen'));
   assert.deepEqual(await shown(), ['Bridge', 'Seen']);
-  assert.equal(await page.locator('#nodes .dim').count(), 0);
+  assert.equal(await page.locator('#folk .dim').count(), 0);
   await page.evaluate(() => endFocus());
   assert.deepEqual(await shown(), ['Book', 'Other-noir', 'Record', 'Seen']);
 });
@@ -138,7 +138,7 @@ await step('a list shows on Everything', async () => {
   await page.evaluate(() => openList(newList('Mix', ['Wanted', 'Seen'])));
   await page.click('text=Show on map');
   assert.equal(await page.evaluate(() => lens), 'all');
-  assert.equal(await page.locator('#nodes .node:not(.dim)').count(), 2);
+  assert.equal(await page.locator('#folk .pers:not(.dim)').count(), 2);
   await page.evaluate(() => { clearFilters(); applyFilters(); });
 });
 await step('a view whose scene is gone is empty, not everything', async () => {
@@ -160,7 +160,7 @@ await step('views and layouts survive a backup, and older backups still load', a
   await other.evaluate(() => setView('map'));
   await choose('All noir', other);
   assert.deepEqual(await shown(other), ['Other-noir', 'Seen']);
-  assert.deepEqual(await other.evaluate(() => layouts.all.Seen), data.layout.Seen);
+  assert.deepEqual(await other.evaluate(() => layouts.all['p:by seen']), data.layout['p:by seen']);
   delete data.views; delete data.viewLayouts;
   await load({name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))});
   await other.click('text=Delete what’s here and replace it?');
@@ -174,7 +174,9 @@ await step('the first entry of a new index is not lost', async () => {
   assert.match(await fresh.textContent('#empty'), /Nothing started yet/);
   await fresh.click('#panel >> text="Close"');
   await fresh.click('#allBtn');
-  assert.equal(await fresh.evaluate(() => nodes.length), 1);
+  assert.match(await fresh.textContent('#empty'), /No persons to show yet/);
+  await fresh.evaluate(() => { const [i, e] = [...S.entries][0]; put('entries', i, {...e, creator: 'Someone'}); refresh(); });
+  assert.equal(await fresh.evaluate(() => nodes.length), 1); assert.equal(await fresh.locator('#empty').isVisible(), false);
 });
 await step('the example has a view, and leaving it brings yours back', async () => {
   await choose('My map');
@@ -197,7 +199,7 @@ await step('phone width', async () => {
 await step('4,500 entries', async () => {
   const ms = await page.evaluate(() => {
     const keep = S; const T = f => { const t = performance.now(); f(); return Math.round(performance.now() - t); };
-    S = {...keep, scenes: new Map(d3.range(20).map(i => ['s' + i, {name: 's' + i, color: i % 8}])), links: new Map, views: new Map([['v', {name: 'v', mediums: [], filters: {scene: ['s1', 's2']}, q: ''}]]), entries: new Map(d3.range(4500).map(i => ['e' + i, {title: 'e' + i, medium: 'film', status: i % 3 ? 'want' : 'done', scenes: ['s' + i % 20], files: []}]))};
+    S = {...keep, scenes: new Map(d3.range(20).map(i => ['s' + i, {name: 's' + i, color: i % 8}])), links: new Map, views: new Map([['v', {name: 'v', mediums: [], filters: {scene: ['s1', 's2']}, q: ''}]]), entries: new Map(d3.range(4500).map(i => ['e' + i, {title: 'e' + i, creator: 'c' + i, medium: 'film', status: i % 3 ? 'want' : 'done', scenes: ['s' + i % 20], files: []}]))};
     demo = true; saved = keep; layouts = {all: {}}; lens = 'all'; loadPos();
     const out = {mine: T(() => setLens('mine')), custom: T(() => setLens('v')), again: T(refresh)};
     S = keep; saved = null; demo = false; return out;

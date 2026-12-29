@@ -56,7 +56,8 @@ await step('names link to pages from the panel, boards, Stats and Home', async (
   await page.evaluate(() => setLens('all')); await page.click('#vLib'); await page.click('#vList'); await page.locator('#list').getByLabel('Open the page for Joel Coen').click();
   assert.deepEqual(await at(), ['people', 'joel coen']);
   await page.click('#vLib'); await page.click('#vPeople'); assert.deepEqual(await at(), ['people', null]); await page.evaluate(() => setLens('mine'));
-  await page.evaluate(() => { setView('map'); select('entry', 'Fargo'); }); await panel.getByLabel('Open the page for Ethan Coen').click();
+  await page.evaluate(() => { setView('map'); select('entry', 'Fargo'); }); await panel.getByLabel('Open Ethan Coen').click();
+  assert.deepEqual(await page.evaluate(() => [view, sel]), ['map', {t: 'person', id: 'ethan coen'}]); await panel.getByText('Open page').click();
   assert.deepEqual(await at(), ['people', 'ethan coen']);
   await page.evaluate(() => openBoard('nw')); await page.locator('#boards').getByLabel('Open the page for Agnès Varda').click();
   assert.deepEqual(await at(), ['people', 'agnes varda']);
@@ -76,7 +77,7 @@ await step('adding something by them, new or already here, and showing them on t
   await people.getByLabel('Add something by them').fill('Anon'); await people.getByLabel('Add something by them').press('Enter');
   assert.equal(await by('Anon'), 'JR'); await undo(); assert.equal(await by('Anon'), '');
   await people.getByText('Show on map').click();
-  assert.deepEqual(await page.evaluate(() => [view, sel, [...folk, ...guests].filter(d => d.key === 'jr').flatMap(d => d.own.map(n => n.e.title))]), ['map', {t: 'person', id: 'jr'}, ['Faces']]); // Murals isn't started
+  assert.deepEqual(await page.evaluate(() => [view, sel, nodes.filter(d => d.key === 'jr').flatMap(d => d.own.map(i => S.entries.get(i).title))]), ['map', {t: 'person', id: 'jr'}, ['Faces']]); // Murals isn't started
   await page.evaluate(() => select(null));
 });
 await step('notes are kept, and clearing them leaves nothing behind', async () => {
