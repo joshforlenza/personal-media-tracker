@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -12,7 +12,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 - `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code. `99-start.js` calls `boot()` and stays last
 
 ## Data
-`S` holds seven Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
+`S` holds eight Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, liked, fav, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
 - `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
@@ -20,6 +20,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
 - `people`: name, notes, scenes[], fav, added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
 - `tray`: chunks of imported items waiting to be placed, `{items: []}`
+- `activity`: the history, one document a day, `{items: [lines]}`. A line about over 200 things has its own, `<day>.<id>`. `start` exists once the history was cleared
 
 Rules that are easy to break:
 - `finished` is derived: the latest valid date in `log`. Change dates through `withLog` or `addDate`, read them through `logOf` (older entries have only `finished`)
@@ -32,6 +33,7 @@ Rules that are easy to break:
 - Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
 - `sifts` is the filters without the search, and `passes` both. On the overviews of Scenes and Lists (`onIndex`) the search looks through names, so entries are matched with `sifts`. These pages set the bar's count themselves with `sayCount`, and `sayHidden` tells when something just added is filtered out
 - `liked` and `fav` (`34-likes.js`) are left off when not set. `fav`, on an entry or a person's record, is a number: their place among the favorites on Home. Change them with `setLove` and `setFavPerson`, read a person's through `favPerson`. The filter group `love` counts everything by a favorite person as a favorite (`loveKeys`), while the signs beside a title show only what the entry itself has
+- Activity (`35-activity.js`) is noted by `put` and `drop` themselves: `track` compares what was there with what's saved, so a new action needs nothing more. Everything until the end of the current task is one batch. A message's Undo takes the batch back, if the message is made in the same task as the change. Undoing a change on the same day takes its line away rather than adding one. Use `hush()` before changes that aren't something the user did, such as a rename touching many entries, and `did()` for what `track` can't see. Where typing changes an entry's dates in `S` directly, call `typing1(id)` first. Never save lines that come from `allLines`: those before the first noted one are worked out from `createdAt`
 - Up next (`33-up-next.js`) holds `isNext`: not started, or with a plan. It ignores the open view, as do Scenes and Lists (`ownSet`): there use `hereFn` and `shownNow` (`14-filters.js`) in place of `inView` and `hit`. Start clears the plan, as finishing does
 - The Diary (`32-diary-page.js`) draws `diaryItems`, one line per dated time, a year at a time (`diAt`). Rows are made in blocks as they come near the screen. `openLog()` logs something, `openLog(id)` another time, `openLog(id, i)` edits the one at `i` in its log. `editTime` looks that time up again before saving, since another tab may have moved it
 - `tby` is Timeline's choice: `release` or `finished`. Calendar (the view `cal`, in `24-month.js`) is a page of its own: `monthView` draws it from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
@@ -86,6 +88,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - The Diary covers every medium. Separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Calendar
 - An entry's rating follows the latest time that was rated (`rateAfter`), but one given by hand stays when a later time has none
 - A like says you enjoyed an entry, whatever its rating; a favorite is one of a few, and can be an entry or a person. Persons aren't liked, and being a favorite doesn't put someone on a map by itself
+- The Diary is when you watched or read something; Activity is what you did in the app. Typing in notes, renaming, tags, files and clippings aren't noted. Activity ignores the open view, and filters hide lines that aren't about an entry
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view. Filters do apply to boards and lists: clippings, which have nothing to filter by, are hidden and counted, and nothing can be reordered while part of it is hidden
@@ -99,7 +102,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Deleting a person takes their name off their entries, which stay
 - Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. Zones never overlap to share someone; dots say where else they belong. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
-- Six main pages: Home, Up next, Diary, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview and Timeline (`STAT`). Import and Backup are under “…”, and Backup also on Home and the welcome screen
+- Six main pages: Home, Up next, Diary, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview, Timeline and Activity (`STAT`). Import and Backup are under “…”, and Backup also on Home and the welcome screen
 - An entry reads as a page and is edited in place, beside the map or filling the window
 - Adding happens in a window opened from Add, and goes to the open board, scene, list or person
 - The design is for the web. Phones are set aside for now: keep them working, but don't hold the web design back for them

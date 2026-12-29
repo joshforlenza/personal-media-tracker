@@ -12,7 +12,7 @@ function rateAfter(e,log,i){
 const RATES=[['','No rating'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])];
 function diaryBox(id){
   const e=S.entries.get(id),log=logOf(e).map((l,i)=>({...l,i})).sort((a,b)=>byDate(b,a));
-  const save=(i,k,v)=>{const x=S.entries.get(id),l=logOf(x).map(y=>({...y}));l[i][k]=v;S.entries.set(id,withLog(x,l));later('entries',id);list()};
+  const save=(i,k,v)=>{const x=S.entries.get(id),l=logOf(x).map(y=>({...y}));l[i][k]=v;typing1(id);S.entries.set(id,withLog(x,l));later('entries',id);list()};
   const edit=l=>{put('entries',id,withLog(S.entries.get(id),l));refresh();renderPanel()};
   return h('section',{},h('h3',{},log.length>1?`Diary, finished ${log.length} times`:'Diary'),...log.map(l=>{
     const d=h('input',{value:l.date||'',placeholder:'2026-12-28 or 2026','aria-label':'Date finished',disabled:!ready,oninput:()=>{save(l.i,'date',d.value.trim());bad()}}),hint=h('small',{class:'bad',role:'status'}),bad=()=>{hint.textContent=d.value&&!okDate(d.value.trim())?'Use a year, 2026-12 or 2026-12-28.':''};bad();

@@ -45,7 +45,7 @@ function addPersons(text,scenes=[]){
   const ks=splitPeople(text).map(n=>{const k=personKey(n),p=allPeople().get(k),old=p?.rec&&S.people.get(p.rec),sc=[...new Set([...(old?.scenes||[]),...scenes])];
     put('people',p?.rec||uid(),{name:n,notes:'',createdAt:Date.now(),...old,added:true,...(sc.length?{scenes:sc}:{})});return k});return ks}
 function delPerson(k){
-  flush();const p=allPeople().get(k),name=personName(k),was=demo,es=p.ids.map(i=>[i,S.entries.get(i).creator]),recs=[...S.people].filter(([,x])=>personKey(x.name||'')===k),ls=[...S.links].filter(([,l])=>recs.some(([i])=>i===l.a||i===l.b));
+  flush();const p=allPeople().get(k),name=personName(k),was=demo;did({k:'del',t:'p',id:p.rec||'p:'+k,n:name});const es=p.ids.map(i=>[i,S.entries.get(i).creator]),recs=[...S.people].filter(([,x])=>personKey(x.name||'')===k),ls=[...S.links].filter(([,l])=>recs.some(([i])=>i===l.a||i===l.b));
   for(const[i,c]of es)put('entries',i,{...S.entries.get(i),creator:splitPeople(c).filter(n=>personKey(n)!==k).join('; ')});ls.forEach(([i])=>drop('links',i));recs.forEach(([i])=>drop('people',i));flt.creator.delete(k);
   if(sel?.t==='person')select(null);if(curPerson===k){curPerson=null;curName=''}refresh();peopleView(true);
   toast(`Deleted “${name}”.${es.length?` ${es.length===1?'Their entry is':'Their entries are'} still here, without the name.`:''}`,()=>{if(was!==demo)return;recs.forEach(([i,x])=>put('people',i,x));for(const[i,creator]of es)if(S.entries.has(i))put('entries',i,{...S.entries.get(i),creator});ls.forEach(([i,l])=>put('links',i,l));refresh();peopleView(true)})}
@@ -106,7 +106,7 @@ function changePerson(k,to){
   const names=given.map(n=>{const x=personKey(n);return x!==k&&P.has(x)?personName(x):n}),keys=names.map(personKey),merge=keys.length===1&&keys[0]!==k&&P.has(keys[0]);
   const es=(P.get(k)?.ids||[]).map(i=>[i,S.entries.get(i).creator]),vs=[...S.views].filter(([,v])=>v.filters?.creator&&peopleWanted(v.filters.creator).includes(k)).map(([i,v])=>[i,v.filters.creator]),picked=new Set(flt.creator);
   const ra=P.get(k)?.rec,rb=keys[0]!==k?P.get(keys[0])?.rec:undefined,recs=[ra,rb].filter(Boolean).map(i=>[i,S.people.get(i)]),swapIn=a=>uniqNames(a.flatMap(n=>personKey(n)===k?names:[n]));
-  for(const[i,c]of es)put('entries',i,{...S.entries.get(i),creator:swapIn(splitPeople(c)).join('; ')});
+  hush();for(const[i,c]of es)put('entries',i,{...S.entries.get(i),creator:swapIn(splitPeople(c)).join('; ')});
   const viewPeople=(i,creator)=>{const v=S.views.get(i);if(v)put('views',i,{...v,filters:{...v.filters,creator}})};for(const[i,a]of vs)viewPeople(i,[...(a.includes('')?['']:[]),...swapIn(a.flatMap(splitPeople))]);
   const mine=([,l])=>[l.a,l.b].some(i=>i===ra||i===rb),ls=[...S.links].filter(mine),extra=[];
   if(ra&&rb){const a=S.people.get(ra),b=S.people.get(rb),sc=[...new Set([...(b.scenes||[]),...(a.scenes||[])])];put('people',rb,{...b,notes:[b.notes,a.notes].filter(x=>x?.trim()).join('\n\n'),...(sc.length?{scenes:sc}:{}),...(a.added||b.added?{added:true}:{}),...(+b.fav||+a.fav?{fav:+b.fav||+a.fav}:{})});

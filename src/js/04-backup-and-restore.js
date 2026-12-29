@@ -10,7 +10,7 @@ const linksOf=id=>endLinks(id).map(x=>{const g=groupEnd(x);return{o:thing(x.o),n
 function asData(){savePos();const T=i=>thing(endOf(i))?.title||'';return{app:'media-index',version:1,exported:new Date().toISOString(),
   scenes:[...S.scenes].map(([id,s])=>({id,...s,...(parentOf(id)?{parentName:S.scenes.get(parentOf(id)).name}:{})})),
   entries:sorted().map(([id,e])=>({id,...e,sceneNames:scenesOf(e).map(i=>S.scenes.get(i).name)})),
-  connections:[...S.links.values()].filter(l=>endOf(l.a)&&endOf(l.b)).map(l=>({from:l.a,to:l.b,fromTitle:T(l.a),toTitle:T(l.b),note:l.note||'',...(l.group===l.a||l.group===l.b?{group:l.group}:{})})),lists:[...S.lists].map(([id,l])=>({id,...l,items:inList(l).map(x=>({...x,title:S.entries.get(x.id).title}))})),views:[...S.views].map(([id,v])=>({id,...v})),people:[...S.people].map(([id,p])=>({id,...p})),tray:trayItems(),layout:layouts.all,viewLayouts:Object.fromEntries(Object.entries(layouts).filter(([i])=>i!=='all'&&(BUILT[i]||S.views.has(i))))}}
+  connections:[...S.links.values()].filter(l=>endOf(l.a)&&endOf(l.b)).map(l=>({from:l.a,to:l.b,fromTitle:T(l.a),toTitle:T(l.b),note:l.note||'',...(l.group===l.a||l.group===l.b?{group:l.group}:{})})),lists:[...S.lists].map(([id,l])=>({id,...l,items:inList(l).map(x=>({...x,title:S.entries.get(x.id).title}))})),views:[...S.views].map(([id,v])=>({id,...v})),people:[...S.people].map(([id,p])=>({id,...p})),tray:trayItems(),activity:[...S.activity].map(([id,d])=>({id,...d})),layout:layouts.all,viewLayouts:Object.fromEntries(Object.entries(layouts).filter(([i])=>i!=='all'&&(BUILT[i]||S.views.has(i))))}}
 function asText(){const ind=(s,p)=>s.split('\n').map(x=>p+x).join('\n'),out=['Personal media tracker, '+today(),''];
   const tree=(i,d,seen)=>{if(seen.has(i))return;seen.add(i);const s=S.scenes.get(i);out.push('  '.repeat(d+1)+s.name+(s.notes?': '+s.notes.replace(/\s*\n\s*/g,' '):''));for(const c of clipsOf(s))out.push('  '.repeat(d+2)+'- '+[c.file?.name,c.url,(c.text||'').replace(/\s*\n\s*/g,' ')].filter(Boolean).join(', '));kidsOf(i).forEach(k=>tree(k,d+1,seen))};
   const seen=new Set;if(S.scenes.size){out.push('SCENES');[...S.scenes.keys()].filter(i=>!parentOf(i)).forEach(i=>tree(i,0,seen));out.push('')}
@@ -32,7 +32,8 @@ async function openBackup(f){
   try{let zip=null,text;if(/\.zip$/i.test(f.name)){zip=await JSZip.loadAsync(f);const j=zip.file('media-index.json');if(!j)throw 0;text=await j.async('string')}else text=await f.text();
     const d=JSON.parse(text);if(d.app!=='media-index'||!Array.isArray(d.entries))throw 0;res={d,zip,name:f.name};renderPanel()}
   catch{toast('That isn’t a Personal media tracker backup. Choose a .zip or .json file saved from here.')}}
-async function restore(replace){
+async function restore(replace){restoring=true;try{await restoreAll(replace)}finally{restoring=false}}
+async function restoreAll(replace){
   const{d,zip}=res,ok=x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[\w.~:@+-]{1,150}$/.test(x.id);let miss=0;
   flush();$('#panel').inert=true;toast('Restoring…');
   const inUse=()=>new Set([...[...S.entries.values()].flatMap(e=>e.files||[]),...[...S.scenes.values()].flatMap(clipFiles)].map(f=>f.id)),known=inUse();
@@ -44,7 +45,7 @@ async function restore(replace){
     for(const f of Array.isArray(x.files)?x.files:[]){const got=await bring(f);if(got)files.push(got)}
     const{id,...e}=x;make.push([id,{...e,title:String(e.title||''),scenes:Array.isArray(e.scenes)?e.scenes:[],files}])}
   for(const s of sc){if(!Array.isArray(s.clips)||!replace&&S.scenes.has(s.id))continue;const clips=[];for(const c of s.clips.filter(ok)){if(c.kind!=='file'){clips.push(c);continue}const got=c.file&&await bring(c.file);if(got)clips.push({...c,file:got})}s.clips=clips}
-  if(replace){if(d.layout&&typeof d.layout==='object'){layouts={...Object.fromEntries(Object.entries(d.viewLayouts||{}).filter(x=>x[1]&&typeof x[1]==='object')),all:d.layout};loadPos();shelf?shelf.all(layouts):['all','mine'].forEach(keepLayout)}const keep={entries:new Set(make.map(x=>x[0])),scenes:new Set(sc.map(x=>x.id)),links:new Set,tray:new Set,lists:new Set((d.lists||[]).filter(ok).map(x=>x.id)),views:new Set((d.views||[]).filter(ok).map(x=>x.id)),people:new Set((d.people||[]).filter(ok).map(x=>x.id))};for(const c of Object.keys(S))for(const id of[...S[c].keys()])if(!keep[c].has(id))drop(c,id)}
+  if(replace){if(d.layout&&typeof d.layout==='object'){layouts={...Object.fromEntries(Object.entries(d.viewLayouts||{}).filter(x=>x[1]&&typeof x[1]==='object')),all:d.layout};loadPos();shelf?shelf.all(layouts):['all','mine'].forEach(keepLayout)}const keep={entries:new Set(make.map(x=>x[0])),scenes:new Set(sc.map(x=>x.id)),links:new Set,tray:new Set,lists:new Set((d.lists||[]).filter(ok).map(x=>x.id)),views:new Set((d.views||[]).filter(ok).map(x=>x.id)),people:new Set((d.people||[]).filter(ok).map(x=>x.id)),activity:new Set};for(const c of Object.keys(S))for(const id of[...S[c].keys()])if(!keep[c].has(id))drop(c,id)}
   for(const{id,parentName,...s}of sc)if(replace||!S.scenes.has(id))put('scenes',id,{...s,name:String(s.name||'Unnamed')});
   for(const[id,e]of make)put('entries',id,e);
   /* persons come before connections, which may point to them. Someone already here under the same name keeps their record */
@@ -55,6 +56,7 @@ async function restore(replace){
   for(const{id,...l}of(d.lists||[]).filter(ok))if(replace||!S.lists.has(id))put('lists',id,{...l,name:String(l.name||'Untitled list'),items:(Array.isArray(l.items)?l.items:[]).filter(ok).map(x=>({id:x.id,note:String(x.note||'')}))});
   for(const{id,...v}of(d.views||[]).filter(ok))if(replace||!S.views.has(id))put('views',id,cleanView(v));
   const have=new Set([...trayItems().map(x=>x.id),...S.entries.keys()]);addTray((d.tray||[]).filter(x=>ok(x)&&x.title&&!have.has(x.id)));
+  restoreActs((Array.isArray(d.activity)?d.activity:[]).filter(ok),replace);restoring=false;if(make.length)did({k:'restore',t:'e',id:uid(),c:make.length});
   if(replace&&local){const used=inUse();for(const id of known)if(!used.has(id))assets.delete(id).catch(()=>{})}
   $('#panel').inert=false;res=null;focus=null;curList=null;bars();clearFilters();bsel.clear();if(replace)wipe();refresh();select(null);fit();
   toast((replace?`Restored ${plural(make.length,'entry')}.`:make.length?`Added ${plural(make.length,'entry')}.`:'You already have every entry in that backup.')+(miss?` ${plural(miss,'file')} couldn’t be restored.`:''))}

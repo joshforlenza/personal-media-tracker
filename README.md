@@ -10,6 +10,8 @@ The Diary lists everything you've finished, day by day, with your rating and not
 
 Like an entry to say you enjoyed it, whatever its rating, and make a favorite of the few entries and persons that matter most. Favorites have a row on Home, in the order you choose. Both work as filters, so they can also be a view with its own map.
 
+Activity, under Stats, is a history of what you did in the app and when: adding, planning, starting, finishing, rating, liking, connecting, sorting into scenes and lists, and deleting. It starts with the version that added it; for anything earlier it shows only when entries were added.
+
 Up next holds what you haven't started yet, with anything planned first. Plan, start or finish things from there, or let it pick one for you.
 
 Calendar shows a month of what you finished and what you've planned. Drag a plan to move it.
@@ -20,7 +22,7 @@ On the map every person is a circle, larger with more entries and connections. S
 
 Every scene has a board: a grid of its entries with loose images, notes and links.
 
-Pages: Home, Up next, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview and Timeline. The filters work on every page but Home and Persons, including inside a scene or a list. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+Pages: Home, Up next, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview, Timeline and Activity. The filters work on every page but Home and Persons, including inside a scene or a list. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
 
 ## Use it
 
