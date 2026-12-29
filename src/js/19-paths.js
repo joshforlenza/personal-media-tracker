@@ -7,7 +7,7 @@ const cheaper=(x,y)=>{for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]<y[i];return
 function findPath(A,B){
   const next=new Map,members=new Map,at1=i=>next.get(i)||next.set(i,[]).get(i),goal=new Set(B);
   for(const[k,p]of allPeople()){const i='p:'+k,in1=new Set(allScenes(p));at1(i);for(const x of p.ids)for(const s of allScenes(S.entries.get(x)))in1.add(s);for(const s of in1)members.has(s)?members.get(s).push(i):members.set(s,[i])}
-  for(const t of tiesOf(()=>true).values()){const c=[0,1,0,t.works.length||t.links.some(l=>l.l.note?.trim())?0:1];at1(t.a).push([t.b,c,t.id]);at1(t.b).push([t.a,c,t.id])}
+  for(const t of tiesOf(()=>true).values()){const c=[0,1,0,t.works.length||t.links.some(l=>l.l.group||l.l.note?.trim())?0:1];at1(t.a).push([t.b,c,t.id]);at1(t.b).push([t.a,c,t.id])}
   for(const[s,ids]of members)if(ids.length>1){next.set('h:'+s,ids.map(i=>[i,[0,0,0,0]]));for(const i of ids)next.get(i).push(['h:'+s,[1,1,ids.length,0]])}
   const best=new Map(A.map(a=>[a,[0,0,0,0]])),from=new Map,done=new Set,heap=[];let end=null;
   const less=(i,j)=>cheaper(heap[i][0],heap[j][0]),swapAt=(i,j)=>{[heap[i],heap[j]]=[heap[j],heap[i]]};

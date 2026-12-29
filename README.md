@@ -10,7 +10,7 @@ Timeline also has a month calendar of what you finished and what you've planned.
 
 Everyone named in By has a page with their work, related people and your notes. Put a semicolon between several names.
 
-On the map every person is a circle, larger with more entries and connections. Scenes are soft zones around their persons, and a scene within a scene is a zone within a zone. Someone in several scenes stands in the main one, with a dot for each other. Drag a scene by its name to move all of it. Click one to see everything by them. A thick line joins persons who made something together, a thin one any other connection, and clicking a line says what it is. Entries that name no person aren't on the map, which says how many there are.
+On the map every person is a circle, larger with more entries and connections. Scenes are soft zones around their persons, and a scene within a scene is a zone within a zone. Someone in several scenes stands in the main one, with a dot for each other. Drag a scene by its name to move all of it. Click one to see everything by them. A thick line joins persons who made something together, a thin one any other connection, and clicking a line says what it is. A person with members is a group or band: it has a second ring, and its members are joined to it by a shape that narrows towards them. Add members or groups on anyone's panel or page. Entries that name no person aren't on the map, which says how many there are.
 
 Every scene has a board: a grid of its entries with loose images, notes and links.
 

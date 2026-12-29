@@ -31,7 +31,7 @@ const ends=()=>linkMemo||=[...S.links].flatMap(([id,l])=>{const a=endOf(l.a),b=e
 const endLinks=i=>ends().filter(x=>x.a===i||x.b===i).map(x=>({...x,o:x.a===i?x.b:x.a}));
 const exists=i=>S.entries.has(i)||isPerson(i)&&allPeople().has(keyOf(i));
 const thing=i=>isPerson(i)?{title:personName(keyOf(i)),scenes:allPeople().get(keyOf(i))?.scenes||[],person:true}:S.entries.get(i);
-const underOf=i=>{if(isPerson(i)){const n=allPeople().get(keyOf(i))?.ids.length;return n?'Person, '+plural(n,'entry'):'Person'}const e=S.entries.get(i);return[e.creator,e.year].filter(Boolean).join(', ')};
+const underOf=i=>{if(isPerson(i)){const n=allPeople().get(keyOf(i))?.ids.length;const what=isGroup(i)?'Group':'Person';return n?what+', '+plural(n,'entry'):what}const e=S.entries.get(i);return[e.creator,e.year].filter(Boolean).join(', ')};
 const openThing=i=>isPerson(i)?select('person',keyOf(i)):select('entry',i);
 const selEnd=()=>sel?.t==='entry'?sel.id:sel?.t==='person'?'p:'+sel.id:null;
 /* everything that can be connected, for a finder */
@@ -51,7 +51,7 @@ function delPerson(k){
   toast(`Deleted “${name}”.${es.length?` ${es.length===1?'Their entry is':'Their entries are'} still here, without the name.`:''}`,()=>{if(was!==demo)return;recs.forEach(([i,x])=>put('people',i,x));for(const[i,creator]of es)if(S.entries.has(i))put('entries',i,{...S.entries.get(i),creator});ls.forEach(([i,l])=>put('links',i,l));refresh();peopleView(true)})}
 /* What an entry or a person is connected to */
 function connBox(id,redraw){
-  const ls=endLinks(id),name=isPerson(id)?'person':'entry';
+  const ls=endLinks(id).filter(x=>!groupEnd(x)),name=isPerson(id)?'person':'entry';
   return h('section',{class:'conns'},h('h3',{},'Connected to'),...ls.map(({id:lid,l,o})=>{const x=thing(o);return h('div',{class:'conn'},h('div',{},h('span',{},h('button',{class:'go',onclick:()=>openThing(o)},x.title||'Untitled'),h('small',{},x.person?'Person':[MEDIA[med(x)][0],x.year].filter(Boolean).join(', '))),
       h('button',{class:'x',disabled:!ready,'aria-label':'Remove connection',onclick:()=>{clearTimeout(timers.get('links/'+lid)?.t);timers.delete('links/'+lid);const now=S.links.get(lid);drop('links',lid);refresh();redraw();toast('Connection removed.',()=>{put('links',lid,now);refresh();redraw()})}},'×')),field('links',lid,'note','input',{placeholder:'How are they related?','aria-label':'How are they related?'}))}),
     h('div',{class:'chips adds'},slimFind(finder('Find an entry to connect',()=>allEnds(new Set([id,...endLinks(id).map(x=>x.o)])),i=>{connect(id,i);redraw()},v=>{const n=uid();put('entries',n,{title:v,medium:'other',status:'want',scenes:[],files:[],createdAt:Date.now()});connect(id,n);redraw();sayLeftOut([n])},false,[v=>`Create person “${v}”`,v=>{const k=addPersons(v)[0];if(k!==undefined&&'p:'+k!==id){connect(id,'p:'+k);redraw()}}]),'+ Connection'),
@@ -74,10 +74,11 @@ function personPanel(P,bar){
   if(bitsFor!==id){bitsFor=id;bits.clear()}
   const yr=i=>relAt(S.entries.get(i))??1e5,es=[...p.ids].sort((a,b)=>yr(a)-yr(b)),shown=bits.has('all')?es:es.slice(0,40);
   set(bar,h('button',{onclick:()=>select(null)},'Close'),h('span',{class:'grow'}),(p.ids.length||endLinks(id).length)&&focus?.id!==id?h('button',{onclick:()=>setFocus(id)},'Focus on this'):null,h('button',{onclick:()=>openPerson(k)},'Open page'));
-  set(P,bar,h('h2',{class:'vh'},'Person details'),personTitle(k,p.name,'title'),h('p',{class:'help'},'Person. '+personSum(p.ids.map(i=>S.entries.get(i)))),
+  set(P,bar,h('h2',{class:'vh'},'Person details'),personTitle(k,p.name,'title'),h('p',{class:'help'},(isGroup(id)?'Group. ':'Person. ')+personSum(p.ids.map(i=>S.entries.get(i)))),
     h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes, genres and movements'),personScenes(k,again)),
-    h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),personNotes(k,p.name)),connBox(id,again),tiedBox(id),
+    h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),personNotes(k,p.name)),...memberBox(id,again),connBox(id,again),tiedBox(id),
     es.length?h('section',{},h('h3',{},plural(es.length,'entry')),...shown.map(i=>{const e=S.entries.get(i);return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[MEDIA[med(e)][0],e.year].filter(Boolean).join(', '))))}),es.length>shown.length?h('button',{class:'mini',onclick:()=>{bits.add('all');renderPanel()}},`Show all ${es.length.toLocaleString()}`):null):null,
+    ...bandWork(k).map(([g,x])=>h('section',{},h('h3',{},'With '+titleOf(g)),...x.sort((a,b)=>yr(a)-yr(b)).slice(0,10).map(i=>{const e=S.entries.get(i);return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[MEDIA[med(e)][0],e.year].filter(Boolean).join(', '))))}),x.length>10?h('button',{class:'mini',onclick:()=>openThing(g)},`All ${x.length.toLocaleString()} by ${titleOf(g)}`):null)),
     bits.has('path')?h('section',{'data-bit':'path'},h('h3',{},'Path from here'),h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),finder('Find a path to…',()=>persons(new Set([k])),i=>startRoute(id,i))):
       h('div',{class:'chips adds more'},plusBtn('+ Path from here',()=>{bits.add('path');renderPanel();$('#panel [data-bit=path] input')?.focus()})),
     ready?h('button',{class:'del',onclick:()=>delPerson(k)},'Delete person'):null)}
@@ -110,7 +111,7 @@ function changePerson(k,to){
   const mine=([,l])=>[l.a,l.b].some(i=>i===ra||i===rb),ls=[...S.links].filter(mine),extra=[];
   if(ra&&rb){const a=S.people.get(ra),b=S.people.get(rb),sc=[...new Set([...(b.scenes||[]),...(a.scenes||[])])];put('people',rb,{...b,notes:[b.notes,a.notes].filter(x=>x?.trim()).join('\n\n'),...(sc.length?{scenes:sc}:{}),...(a.added||b.added?{added:true}:{})});
     /* their connections move over; two to the same thing become one */
-    for(const[i,l]of ls)if(l.a===ra||l.b===ra){const o=l.a===ra?l.b:l.a,to=pair(rb,o),had=S.links.get(to);drop('links',i);if(o!==rb)put('links',to,{a:l.a===ra?rb:l.a,b:l.b===ra?rb:l.b,...had,note:[...new Set([had?.note,l.note].filter(x=>x?.trim()))].join('; ')})}
+    for(const[i,l]of ls)if(l.a===ra||l.b===ra){const o=l.a===ra?l.b:l.a,to=pair(rb,o),had=S.links.get(to);drop('links',i);const group=had?.group||(l.group===ra?rb:l.group);if(o!==rb)put('links',to,{a:l.a===ra?rb:l.a,b:l.b===ra?rb:l.b,...had,...(group?{group}:{}),note:[...new Set([had?.note,l.note].filter(x=>x?.trim()))].join('; ')})}
     drop('people',ra)}else if(ra)put('people',ra,{...S.people.get(ra),name:names[Math.max(0,keys.indexOf(k))]});
   if(!es.length)for(const n of names.slice(1))if(!P.has(personKey(n))){const i=uid();extra.push(i);put('people',i,{name:n,notes:'',added:true})}
   rekey(k,keys[0]);
@@ -130,7 +131,8 @@ function related(k,ids){
   const mine=new Set(ids),m=new Map,add=(p,why)=>{if(p===k)return;const x=m.get(p)||{n:0,why:new Set};x.n++;x.why.add(why);m.set(p,x)};
   for(const i of ids)personKeys(S.entries.get(i)).forEach(p=>add(p,'Shared credit'));
   for(const l of S.links.values())for(const[a,b]of[[l.a,l.b],[l.b,l.a]])if(mine.has(a)&&!mine.has(b)&&S.entries.has(b))personKeys(S.entries.get(b)).forEach(p=>add(p,'Connected'));
-  for(const{o}of endLinks('p:'+k))isPerson(o)?add(keyOf(o),'Connected'):personKeys(S.entries.get(o)).forEach(p=>add(p,'Connected'));
+  const me='p:'+k,{in:inB,of:ofB}=bandsOf(me);for(const{o}of ofB)add(keyOf(o),'Member');for(const{o}of inB){add(keyOf(o),'Their group');for(const x of bandsOf(o).of)add(keyOf(x.o),'Also in '+titleOf(o))}
+  for(const x of endLinks(me))if(!groupEnd(x))isPerson(x.o)?add(keyOf(x.o),'Connected'):personKeys(S.entries.get(x.o)).forEach(p=>add(p,'Connected'));
   return[...m].sort((a,b)=>b[1].n-a[1].n||personName(a[0]).localeCompare(personName(b[0])))}
 function personPage(W,k){
   const p=allPeople().get(k),ids=p?.ids||[],es=ids.map(i=>S.entries.get(i)),name=p?.name||curName;curName=name;
@@ -140,10 +142,12 @@ function personPage(W,k){
   const show=ids.filter(i=>!q||textHit(S.entries.get(i))),by=d3.group(show,i=>med(S.entries.get(i))),yr1=i=>relAt(S.entries.get(i))??1e5;
   const sc=d3.rollups(es.flatMap(scenesOf),v=>v.length,x=>x).sort((a,b)=>b[1]-a[1]),rel=related(k,ids);
   const cov=i=>{const e=S.entries.get(i);return h('button',{class:'cov',onclick:()=>select('entry',i)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},[e.year,e.status!=='done'?STATUS[e.status||'want']:''].filter(Boolean).join(', ')))};
-  set(W,h('div',{class:'page'},back,h('h2',{class:'vh'},'Person'),ti,h('p',{class:'help'},personSum(es)),
+  set(W,h('div',{class:'page'},back,h('h2',{class:'vh'},'Person'),ti,h('p',{class:'help'},(isGroup('p:'+k)?'Group. ':'')+personSum(es)),
     h('div',{class:'tbar',style:'padding:0 0 6px'},ids.length||p.own?h('button',{class:'link2',onclick:()=>personOnMap(k)},'Show on map'):null),
     ...MORDER.filter(m=>by.has(m)).map(m=>h('section',{class:'sblock'},h('h3',{},MEDIA[m][0]),h('div',{class:'shelf'},...by.get(m).sort((a,b)=>yr1(a)-yr1(b)||(S.entries.get(a).title||'').localeCompare(S.entries.get(b).title||'')).map(cov)))),
-    q&&!show.length?h('p',{class:'help'},'Nothing by them matches.'):null,
+    h('div',{class:'sblock'},...memberBox('p:'+k,()=>peopleView(true))),
+    q&&ids.length&&!show.length?h('p',{class:'help'},'Nothing by them matches.'):null,
+    ...bandWork(k).map(([g,x])=>[g,x.filter(i=>!q||textHit(S.entries.get(i)))]).filter(x=>x[1].length).map(([g,x])=>h('section',{class:'sblock'},h('h3',{},'With ',h('button',{class:'plink',onclick:()=>openPerson(keyOf(g))},titleOf(g))),h('div',{class:'shelf'},...x.sort((a,b)=>yr1(a)-yr1(b)).slice(0,40).map(cov)))),
     h('section',{class:'sblock'},h('h3',{},'Notes'),personNotes(k,name)),
     h('section',{class:'sblock'},h('h3',{},'In scenes themselves'),personScenes(k,()=>peopleView(true))),
     h('div',{class:'sblock'},connBox('p:'+k,()=>peopleView(true))),
@@ -159,7 +163,7 @@ function peoplePage(W){
   set(W,h('div',{class:'page'},h('h2',{class:'ltitle'},'All persons'),h('div',{class:'newl'},nm,h('button',{class:'solid',disabled:!ready,onclick:mk},'Add person')),
     h('div',{class:'tbar',style:'padding:6px 0 14px'},h('span',{class:'two2',role:'group','aria-label':'Sort by'},...[['name','By name'],['count','Most entries']].map(([v,t])=>h('button',{'aria-pressed':String(peopleBy===v),onclick:()=>{peopleBy=v;peopleView(true)}},t))),
       none?h('button',{class:'link2',onclick:()=>showPeople('','list')},`${plural(none,'entry')} without a name`):null),
-    list.length?h('section',{class:'sblock plist'},...shown.map(([k,x])=>h('button',{class:'prow',onclick:()=>openPerson(k)},h('b',{},x.name),h('small',{},x.ids.length?plural(x.ids.length,'entry'):'No entries yet')))):h('p',{class:'help',style:'max-width:460px'},q?'No one matches.':'Persons appear here once an entry names them in By, or when you add them yourself.'),
+    list.length?h('section',{class:'sblock plist'},...shown.map(([k,x])=>h('button',{class:'prow',onclick:()=>openPerson(k)},h('b',{},x.name),h('small',{},[isGroup('p:'+k)?'Group':'',x.ids.length?plural(x.ids.length,'entry'):bandsOf('p:'+k).in.length?'Member of '+join2(bandsOf('p:'+k).in.map(b=>titleOf(b.o))):'No entries yet'].filter(Boolean).join(', '))))):h('p',{class:'help',style:'max-width:460px'},q?'No one matches.':'Persons appear here once an entry names them in By, or when you add them yourself.'),
     list.length>shown.length?h('button',{class:'quiet',style:'margin-top:14px',onclick:()=>{peopleEvery=true;peopleView(true)}},`Show all ${list.length.toLocaleString()}`):null))}
 function peopleView(force){
   if(view!=='people')return;const W=$('#people'),on=document.activeElement;if(!force&&W.contains(on)&&/INPUT|TEXTAREA/.test(on.tagName))return;
