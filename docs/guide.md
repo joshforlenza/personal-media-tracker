@@ -164,7 +164,7 @@ The shape next to an entry shows its medium. It's hollow when you haven't starte
 **Reading the map**
 
 - Each circle is a person. It's larger with more entries and connections, and takes the color of their main scene.
-- Each soft area is a scene. A scene inside another is an area inside an area.
+- Each soft area is a scene. A scene inside another is an area inside an area. **Islands** shows them another way, see below.
 - A dotted line between two areas means you connected those scenes. Click it to read or change the note.
 - Someone in several scenes stands in one, with a small dot for each of the others.
 - A thick line joins persons who made something together. A thin line is any other connection. Click a line to see what it is.
@@ -176,6 +176,16 @@ The shape next to an entry shows its medium. It's hollow when you haven't starte
 - Click a person to see their entries around them, and a scene's name to open it.
 - Drag a person, or a scene by its name. Your arrangement is kept. **Tidy map** arranges everything afresh and can be undone.
 - **Focus on this**, in a person's panel, shows only them and whoever they're tied to. **Further** reaches one step more.
+
+**Areas or islands.** The switch at the bottom left changes how scenes are laid out. Your scenes stay as they are, and each layout keeps its own arrangement.
+
+![The map as islands](images/islands.png)
+
+- **Areas** puts scenes inside the larger ones they're part of.
+- **Islands** gives every scene its own place, with no larger scene around it. What lies close is decided by connections and the persons scenes share, so an art scene can end up beside a music scene.
+- Someone who belongs to two or three scenes stands between those islands, with a soft band to each. That's anyone you put in both scenes yourself, or with at least half as many entries in the second as in their main one. Everyone else stays on one island, with a dot for each other scene.
+- A larger scene is an island only if someone belongs to it directly. If everyone in a scene belongs elsewhere too, one of them stands on its island.
+- Drag an island by its name. Persons between it and another follow part of the way.
 
 **Who's missing?** My map leaves out what you haven't started, and entries without a person aren't on the map. Both counts are shown above it, and clicking one shows you what's left out.
 
@@ -195,7 +205,7 @@ Loose images, notes and links stay on the board and don't count as entries. Clic
 
 **Details** on a board is where you change its name, choose one of 12 colors, or put it inside a larger scene with **Part of**. Filtering by a larger scene includes everything inside it.
 
-**Connecting scenes.** Under **Connected to** in a scene's details, choose another scene and write how they relate. The connection shows on both boards and on the map, and **Tidy map** puts connected scenes closer together. A scene can't be connected to one it's inside, since that already says how they belong together.
+**Connecting scenes.** Under **Connected to** in a scene's details, choose another scene and write how they relate. The connection shows on both boards and on the map, and **Tidy map** puts connected scenes closer together, in both layouts. A scene can't be connected to one it's inside, since that already says how they belong together.
 
 Deleting a scene keeps its entries, but its loose images, notes, links and connections go with it.
 

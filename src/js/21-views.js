@@ -32,8 +32,8 @@ function saveView(name){
   const id=uid();put('views',id,{name,...v,createdAt:Date.now()});loadFilters({});setLens(id);toast(`Saved “${name}”.`)}
 function editView(id){viewEdit=id;loadFilters(S.views.get(id));setLens('all',true)}
 function stopEdit(save){const id=viewEdit;if(save&&S.views.has(id)){if(!nFilters()&&!q)return toast('Choose some filters first, or type a search.');put('views',id,{...S.views.get(id),...currentFilters()})}loadFilters({});setLens(id)}
-function delView(id){flush();const v=S.views.get(id),was=demo,at=layouts[id];setLens(demo?'all':'mine');drop('views',id);delete layouts[id];if(!demo)keepLayout(id);refresh();if(sel?.t==='filter')renderPanel();
-  toast(`Deleted “${v.name||'Untitled view'}”. Its entries are still here.`,()=>{if(was!==demo)return;put('views',id,v);if(at){layouts[id]=at;if(!demo)keepLayout(id)}setLens(id)})}
+function delView(id){flush();const v=S.views.get(id),was=demo,ats=[id,id+'~'].map(i=>[i,layouts[i]]);setLens(demo?'all':'mine');drop('views',id);for(const[i]of ats){delete layouts[i];if(!demo)keepLayout(i)}refresh();if(sel?.t==='filter')renderPanel();
+  toast(`Deleted “${v.name||'Untitled view'}”. Its entries are still here.`,()=>{if(was!==demo)return;put('views',id,v);for(const[i,at]of ats)if(at){layouts[i]=at;if(!demo)keepLayout(i)}setLens(id)})}
 let menuSig='';
 function lensMenu(){
   const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),js=[...S.projects].map(([i,j])=>['j.'+i,j.name||'Untitled project']).sort((a,b)=>byText(a[1],b[1])),now=JSON.stringify([own,js]);

@@ -3,8 +3,8 @@
    in the page; above that only those on screen. When more than 1,200 would be on screen the map becomes an overview: every
    person is still a circle, but painted together, and only the largest have a name */
 let near=null,look={},overview=false,hov=null,dirty=true,nameK=0,hovDue=0;
-const MANY=1200,hue=d=>d.home&&S.scenes.has(d.home)?col(S.scenes.get(d.home).color):'var(--loose)',nameOf=d=>S.scenes.get(d.scene)?.name||'';
-function draw(){near=d3.quadtree(nodes,n=>n.x,n=>n.y);drawZones();spreadOut();dirty=true;mark()}
+const MANY=1200,hue=d=>d.main&&S.scenes.has(d.main)?col(S.scenes.get(d.main).color):'var(--loose)',nameOf=d=>S.scenes.get(d.scene)?.name||'';
+function draw(){near=d3.quadtree(nodes,n=>n.x,n=>n.y);drawZones();if(isles)readShores();spreadOut();dirty=true;mark()}
 
 /* What stands out: the path, the open scene, tie or entry, or the open person and whom they're connected to. Pointing at someone previews the last */
 function readLook(){
@@ -42,7 +42,7 @@ document.fonts?.ready.then(()=>{wide1.clear();dirty=true;if(view==='map'&&!behin
 /* Names of scenes, the largest first. Each looks for a clear spot above, below or among its own persons. One that finds none
    is left out until you zoom in or open it */
 function placeNames(){
-  const tree=fan?d3.quadtree(nodes,n=>n.px,n=>n.py):near,put=boxes(200/k),by=new Map(hubs.map(d=>[d.scene,[]]));for(const n of nodes)if(n.home)for(const s of lineage(n.home))by.get(s)?.push(n);nameK=k;
+  const tree=fan?d3.quadtree(nodes,n=>n.px,n=>n.py):near,put=boxes(200/k),by=new Map(hubs.map(d=>[d.scene,[]]));for(const n of nodes)for(const s of n.up)by.get(s)?.push(n);nameK=k;
   const most=Math.max(1,...hubs.map(d=>by.get(d.scene).length));
   for(const d of[...hubs].sort((a,b)=>(b.scene===look.inS)-(a.scene===look.inS)||by.get(b.scene).length-by.get(a.scene).length)){
     const m=by.get(d.scene);d.shown=false;if(!m.length)continue;
@@ -55,8 +55,8 @@ function placeNames(){
     d.shown=!!best&&(hubs.length<=12||d.scene===look.inS||overview||best.cost<4);if(d.shown){d.lx=best.x;d.ly=best.y;d.spot=best.i;d.box=best.b;put.add(best.b)}}}
 /* A scene's name carries everyone in it, with the scenes inside. What it lands on makes room */
 function carry(names){
-  names.call(d3.drag().filter(e=>!e.ctrlKey&&!e.button&&!connecting).on('start',(e,d)=>{d.took=nodes.filter(n=>n.up.includes(d.scene));d.moved=false})
-    .on('drag',(e,d)=>{if(!d.moved){d.moved=true;sim.stop();moving=false}for(const n of d.took){n.x+=e.dx;n.y+=e.dy}drawSoon()})
+  names.call(d3.drag().filter(e=>!e.ctrlKey&&!e.button&&!connecting).on('start',(e,d)=>{d.took=nodes.filter(n=>n.up.includes(d.scene));d.half=nodes.filter(n=>!n.home&&n.shores?.includes(d.scene)); /* those between it and another follow part of the way */d.moved=false})
+    .on('drag',(e,d)=>{if(!d.moved){d.moved=true;sim.stop();moving=false}for(const n of d.took){n.x+=e.dx;n.y+=e.dy}for(const n of d.half){n.x+=e.dx/n.shores.length;n.y+=e.dy/n.shores.length}drawSoon()})
     .on('end',(e,d)=>{if(!d.moved)return;stay();if(isBig()){}else if(calm)settle(.3,90);else{moving=true;sim.alpha(.35).restart()}draw();savePos()}))}
 /* Persons' names keep their size on screen: inside the circle if it's large enough, otherwise under or over it, the largest persons first */
 function placePersons(list){
@@ -81,7 +81,7 @@ function paint(){
   const vis=lots?nodes.filter(n=>n.px>x0&&n.px<x1&&n.py>y0&&n.py<y1):nodes,was=overview;overview=vis.length>MANY;svg.classed('overview',overview).style('--eo',Math.min(1,(260/Math.max(1,edges.length))**.38));
   const keep=n=>n.id===look.id||n.id===hov||n===fan?.d||look.via?.has(n.id)||look.lift?.has(n.id),top=overview?new Set([...vis].sort((a,b)=>b.w-a.w).slice(0,150)):null,who=overview?nodes.filter(n=>top.has(n)||keep(n)):lots?[...new Set([...vis,...nodes.filter(keep)])]:nodes;
   stretchZones();if(overview!==was)dirty=true;if(dirty||Math.abs(Math.log(k/nameK))>.1){placeNames();dirty=false}
-  paintZones();paintTies();for(const n of who)n.cls=look.who(n);placePersons(who);
+  paintZones();paintTies();for(const n of who)n.cls=look.who(n);placePersons(who);paintShores(who);
   const drawn=new Set(who.map(n=>n.id)),lines=edges.filter(e=>overview?look.on(e):!lots||look.on(e)||drawn.has(e.a)||drawn.has(e.b)),pos1=s=>s.attr('x1',e=>e.source.px).attr('y1',e=>e.source.py).attr('x2',e=>e.target.px).attr('y2',e=>e.target.py);
   const bonds=lines.filter(e=>e.group);d3.select('#bonds').selectAll('path').data(bonds,e=>e.id).join('path').attr('class',e=>look.edge(e).replace('edge','bond')).style('--c',e=>hue(e.group===e.a?e.source:e.target)).attr('d',e=>e.group===e.a?bondPath(e.target,e.source):bondPath(e.source,e.target));
   pos1(d3.select('#edges').selectAll('line').data(lines.filter(e=>!e.group||e.works.length),e=>e.id).join('line').attr('class',look.edge));
@@ -93,13 +93,13 @@ function paint(){
   names.attr('class',look.scene).style('fill',d=>col(S.scenes.get(d.scene)?.color)).attr('font-size',d=>d.fs).attr('x',d=>d.lx).attr('y',d=>d.ly).attr('tabindex',0).attr('role','button').text(nameOf);
   d3.select('#folk').selectAll('g.pers').data(who,d=>d.id).join(en=>{const g=en.append('g').attr('tabindex',0).attr('role','button');g.append('circle').attr('class','band');g.append('circle').attr('class','who');wire(g);return g})
     .attr('class',d=>d.cls).attr('transform',d=>`translate(${d.px},${d.py})`).each(function(d){
-      const c=this.children[1],band=this.firstChild,s=`${d.name}, ${d.group?'group':'person'}, ${plural(d.own.length,'entry')}`+(d.also.length?', also in '+d.also.map(i=>S.scenes.get(i).name).join(', '):'');if(this._s!==s){this._s=s;this.setAttribute('aria-label',s)}c.setAttribute('r',d.r);band.style.display=d.group?'':'none';if(d.group){band.setAttribute('r',d.r+4.5);band.style.setProperty('--c',hue(d))}c.style.setProperty('--c',hue(d));
+      const c=this.children[1],band=this.firstChild,s=`${d.name}, ${d.group?'group':'person'}, ${plural(d.own.length,'entry')}`+(d.shores&&!d.home?', between '+join2(d.shores.map(sceneName)):'')+(l=>l.length?', also in '+l.map(sceneName).join(', '):'')(d.home&&d.shores?[...d.shores,...d.also]:d.also);if(this._s!==s){this._s=s;this.setAttribute('aria-label',s)}c.setAttribute('r',d.r);band.style.display=d.group?'':'none';if(d.group){band.setAttribute('r',d.r+4.5);band.style.setProperty('--c',hue(d))}c.style.setProperty('--c',hue(d));
       /* a dot for each other scene, up to three */
       const q=Math.min(5,d.r*.3),dots=d.also.slice(0,3),key=q+dots.map(i=>i+S.scenes.get(i)?.color).join();if(this._d!==key){this._d=key;d3.select(this).selectAll('.also').data(dots).join('circle').attr('class','also').attr('r',q).attr('cx',(i,j)=>d.r*Math.cos(-.75+j*2.5*q/d.r)).attr('cy',(i,j)=>d.r*Math.sin(-.75+j*2.5*q/d.r)).style('--c',i=>col(S.scenes.get(i)?.color))}});
   /* names are over every circle */
   d3.select('#labels').selectAll('text').data(who.filter(d=>d.named),d=>d.id).join('text').attr('class',d=>d.cls.replace('pers','pname')).attr('x',d=>d.px).attr('y',d=>d.py+d.ty).style('font-size',d=>d.fs+'px').text(d=>d.label);
   drawFan()}
-function openScene(d){if(connecting)return;const was=overview;select('scene',d.scene);if(was){const m=nodes.filter(n=>n.home&&lineage(n.home).includes(d.scene));if(m.length)fit(500,m)}}
+function openScene(d){if(connecting)return;const was=overview;select('scene',d.scene);if(was){const m=nodes.filter(n=>n.up.includes(d.scene)||n.shores?.includes(d.scene));if(m.length)fit(500,m)}}
 let drawDue=0;const drawSoon=()=>{drawDue||=requestAnimationFrame(()=>{drawDue=0;if(view==='map'&&!behind)draw()})};
 
 /* ---------- moving around it ---------- */
@@ -129,8 +129,8 @@ function reveal(id){
   glide(400).call(zoom.transform,d3.zoomIdentity.translate(w/2-(b[0]+b[2])/2*s,mid-(b[1]+b[3])/2*s).scale(s))}
 /* Arranges the open view afresh. Nothing else moves what you have placed */
 function tidy(){
-  if(focus||route||!nodes.length)return;const was=new Map(nodes.map(n=>[n.id,[n.x,n.y]])),here=lens,mode=demo;sim.stop();moving=false;
+  if(focus||route||!nodes.length)return;const was=new Map(nodes.map(n=>[n.id,[n.x,n.y]])),here=layKey(),mode=demo;sim.stop();moving=false;
   arrange();draw();savePos();fit();
-  toast('Map tidied.',()=>{if(lens!==here||demo!==mode)return;sim.stop();moving=false;for(const n of nodes){const p=was.get(n.id);if(p)[n.x,n.y]=p}if(behind){savePos();return}draw();savePos();fit()})}
+  toast('Map tidied.',()=>{if(layKey()!==here||demo!==mode)return;sim.stop();moving=false;for(const n of nodes){const p=was.get(n.id);if(p)[n.x,n.y]=p}if(behind){savePos();return}draw();savePos();fit()})}
 $('#key').append(h('button',{id:'tidyBtn',hidden:true,onclick:tidy},'Tidy map'));
-const tidyShown=()=>{$('#tidyBtn').hidden=view!=='map'||!!focus||!!route};
+const tidyShown=()=>{$('#tidyBtn').hidden=view!=='map'||!!focus||!!route;isleShown()};
