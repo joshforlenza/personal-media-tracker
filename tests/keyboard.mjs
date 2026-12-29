@@ -42,11 +42,11 @@ await step('sorting keeps the button, and renaming someone leaves the field so t
   await run(() => openPerson('brian eno')); await page.fill('#people textarea.ltitle', 'B. Eno'); await page.keyboard.press('Enter'); await page.waitForTimeout(40);
   assert.equal(await at(), '#people');
 });
-await step('several notes or entries can be typed in a row', async () => {
+await step('several notes can be typed in a row, and adding an entry moves to it', async () => {
   await run(() => openBoard('cy')); const box = page.getByLabel('Write a note or paste a link');
   await box.fill('One'); await box.press('Enter'); await page.waitForTimeout(40);
   assert.equal(await run(() => document.activeElement.getAttribute('aria-label')), 'Write a note or paste a link');
-  await run(() => setView('map')); await page.fill('#addIn', 'Test'); await page.keyboard.press('Enter'); await page.waitForTimeout(40); assert.equal(await at(), '#addIn');
+  await run(() => setView('map')); await page.click('#addBtn'); await page.fill('#addIn', 'Test'); await page.keyboard.press('Enter'); await page.waitForTimeout(40); assert.equal(await at(), '#panel');
 });
 await step('deleting and undoing never lose the place, and a click on empty space is left alone', async () => {
   await press('#panel .del'); assert.notEqual(await at(), 'nowhere');

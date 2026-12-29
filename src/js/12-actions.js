@@ -1,13 +1,10 @@
 /* ---------- actions ---------- */
 function pick(id){if(connecting&&sel?.t==='entry'){const a=sel.id,path=connecting==='path';if(id!==a&&!path)connect(a,id);stopConnect();if(id!==a&&path)startRoute(a,id);return}select('entry',id)}
-function select(t,id){flush();if(connecting)stopConnect();sel=t?{t,id}:null;$('#panel').hidden=!t;$('#add').hidden=!!t&&innerWidth<=720;if(t){renderPanel();$('#panel').scrollTop=0}mark();bulkBar();if(view==='time')timeline();if(route){bars();if(!t&&innerWidth<=720)fitRoute()}if(t==='entry')reveal(id);if(t)enterPanel()}
+function select(t,id){flush();if(connecting)stopConnect();sel=t?{t,id}:null;wide=wide&&t==='entry';$('#panel').hidden=!t;coverRest();$('#vTray').setAttribute('aria-pressed',String(t==='tray'));if(t){renderPanel();$('#panel').scrollTop=0}mark();bulkBar();if(view==='time')timeline();if(route){bars();if(!t&&innerWidth<=720)fitRoute()}if(t==='entry')reveal(id);if(t)enterPanel()}
 function connect(a,b){const id=pair(a,b);if(S.links.has(id))return toast('Those two are already connected.');put('links',id,{a,b,note:''});refresh();renderPanel()}
 function startConnect(kind='link'){setView('map');connecting=kind;mark();if(innerWidth<=720){$('#panel').hidden=true;fit()}note(kind==='path'?'Choose where the path ends.':'Choose the entry to connect to.','Cancel',stopConnect)}
 function stopConnect(){connecting=false;mark();$('#panel').hidden=!sel;demo?demoNote():note()}
 function newEntry(x){const id=uid(),e={title:'',medium:'other',status:'want',scenes:sel?.t==='scene'?[sel.id]:view==='scenes'&&curBoard?[curBoard]:[],files:[],createdAt:Date.now(),...(view==='people'&&curPerson!==null?{creator:curName}:{}),...x};put('entries',id,e);if(view==='lists'&&curList&&S.lists.has(curList))toList(curList,[id]);refresh();select('entry',id);sayLeftOut([id]);return id}
-$('#add').onsubmit=e=>{e.preventDefault();const v=$('#addIn').value.trim();if(!v)return;$('#addIn').value='';
-  let u=null;try{u=/^https?:\/\//i.test(v)?new URL(v):null}catch{}
-  newEntry(u?{title:decodeURIComponentSafe(u),url:v,medium:'article'}:{title:v})};
 function decodeURIComponentSafe(u){let s=u.pathname.split('/').filter(Boolean).pop()||'';try{s=decodeURIComponent(s)}catch{}s=s.replace(/\.\w+$/,'').replace(/[-_]+/g,' ');return/[a-z]{3}/i.test(s)?s[0].toUpperCase()+s.slice(1):u.hostname.replace(/^www\./,'')}
 function delEntry(id){flush();const e=S.entries.get(id),ls=[...S.links].filter(([,l])=>l.a===id||l.b===id),was=demo;drop('entries',id);ls.forEach(([i])=>drop('links',i));select(null);refresh();
   toast(`Deleted “${e.title||'Untitled'}”.`,()=>{if(was!==demo)return;put('entries',id,e);ls.forEach(([i,l])=>put('links',i,l));refresh()},()=>{if(!was&&assets)(e.files||[]).forEach(f=>assets.delete(f.id).catch(()=>{}))})}
@@ -25,5 +22,5 @@ $('#main').addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(!f.l
   if(sel?.t==='import'||sel?.t==='tray'||f.some(x=>/\.(zip|csv)$/i.test(x.name))&&sel?.t!=='entry')return readFiles(f);
   if(sel?.t==='entry'&&$('#panel').contains(e.target))attach(sel.id,f);else if(view==='scenes'&&curBoard)addFiles(curBoard,f);else if(assets&&!demo)attach(newEntry({title:f[0].name.replace(/\.\w+$/,'')}),f);else attach('',f)});
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&sel?.t==='entry'){e.preventDefault();attach(sel.id,f)}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){connecting?stopConnect():sel?select(null):route?endRoute():focus&&endFocus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!addBox.open){connecting?stopConnect():sel?select(null):route?endRoute():focus&&endFocus()}});
 

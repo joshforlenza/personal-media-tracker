@@ -16,6 +16,7 @@ const chain = () => page.locator('#panel .chain .go').allTextContents();
 const notes = () => page.locator('#panel .chain .step').allTextContents();
 const pathTo = async (from, title) => {
   await page.evaluate(id => select('entry', id), from);
+  await page.locator('#panel').getByText('+ Path to another entry').click();
   const box = page.getByLabel('Find a path to…');
   await box.fill(title); await box.press('Enter');
 };
@@ -43,7 +44,7 @@ await step('opening an entry keeps the path', async () => {
   assert.equal((await chain()).length, 4);
   assert.equal(await bar.isVisible(), false);
   await panel.getByText('Close').click();
-  await page.click('#vList'); assert.equal(await bar.isVisible(), false);
+  await page.click('#vLib'); await page.click('#vList'); assert.equal(await bar.isVisible(), false);
   await page.click('#vMap'); assert.equal(await bar.isVisible(), true);
 });
 await step('deleting an entry in the middle finds another way, and undo brings the first back', async () => {
@@ -84,7 +85,7 @@ await step('two selected entries, and choosing on the map', async () => {
   assert.deepEqual(await chain(), ['Zuckerzeit', 'Music for Airports']);
   assert.equal(await page.locator('#bulk').isVisible(), false);
   await page.evaluate(() => { select('entry', 'jet'); });
-  await panel.getByText('Choose on the map').last().click();
+  await panel.getByText('+ Path to another entry').click(); await panel.getByText('Choose on the map').last().click();
   assert.equal(await page.locator('#nodes .dim').count(), 0);
   const links = await page.evaluate(() => S.links.size);
   await page.evaluate(() => pick('twe'));

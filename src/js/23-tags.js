@@ -16,8 +16,8 @@ const tagFinder=(label,has,add)=>finder(label,()=>byUse().filter(([k])=>!has().i
 function tagBox(id){
   const e=S.entries.get(id),save=tags=>{put('entries',id,{...S.entries.get(id),tags});refresh();renderPanel()};
   const add=ts=>{save(withTags(S.entries.get(id),ts));const i=$('#panel .tags input');i.focus();i.parentNode.querySelector('.opts').hidden=true};
-  return h('section',{class:'tags'},h('h3',{},'Tags'),h('div',{class:'chips'},...tagKeys(e).map(k=>h('span',{class:'chip',style:'--c:var(--loose)'},h('button',{'aria-label':'Show everything tagged '+tagName(k),onclick:()=>showTag(k)},tagName(k)),h('button',{class:'x',disabled:!ready,'aria-label':'Remove tag '+tagName(k),onclick:()=>save(withTags(S.entries.get(id),[],new Set([k])))},'×')))),
-    tagFinder('Add a tag',()=>tagKeys(S.entries.get(id)),add))}
+  const f=tagFinder('Add a tag',()=>tagKeys(S.entries.get(id)),add);f.classList.add('slim');f.querySelector('input').placeholder='+ Tag';
+  return h('section',{class:'tags flat'},h('h3',{class:'vh'},'Tags'),h('div',{class:'chips'},...tagKeys(e).map(k=>h('span',{class:'chip',style:'--c:var(--loose)'},h('button',{'aria-label':'Show everything tagged '+tagName(k),onclick:()=>showTag(k)},tagName(k)),h('button',{class:'x',disabled:!ready,'aria-label':'Remove tag '+tagName(k),onclick:()=>save(withTags(S.entries.get(id),[],new Set([k])))},'×'))),f))}
 /* Everything in the open view with this tag. Pages without filters hand over to the table */
 function showTag(k){
   if(viewEdit)flt.tag.add(k);else{clearFilters();q='';$('#search').value='';flt.tag.add(k)}

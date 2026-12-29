@@ -19,12 +19,12 @@ const entries = p => p.evaluate(() => [...S.entries.values()].map(e => ({title: 
 
 await step('example opens in every view', async () => {
   await page.click('#demoBtn');
-  for (const v of ['#vHome', '#vMap', '#vScenes', '#vPeople', '#vList', '#vTime', '#vStats', '#vLists']) await page.click(v);
+  for (const v of ['#vHome', '#vMap', '#vLib', '#vScenes', '#vPeople', '#vList', '#vTime', '#vLists', '#vStats']) await page.click(v);
   await page.click('text=Start my own');
   await page.click('#vMap');
 });
 await step('add an entry with a scene and a diary date', async () => {
-  await page.fill('#addIn', 'Akira'); await page.keyboard.press('Enter');
+  await page.click('#addBtn'); await page.fill('#addIn', 'Akira'); await page.keyboard.press('Enter');
   const scene = page.getByLabel('Add to a scene, or name a new one');
   await scene.fill('Cyberpunk'); await scene.press('Enter');
   await page.click('#panel >> text=Finished today');
@@ -32,7 +32,7 @@ await step('add an entry with a scene and a diary date', async () => {
   await page.click('#panel >> text="Close"');
 });
 await step('Letterboxd import combines rewatches', async () => {
-  await page.click('#vTray'); await page.locator('#panel .solid').click();
+  await page.click('#vLib'); await page.click('#vTray'); await page.locator('#panel .solid').click();
   await upload(page, 'diary.csv', 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2023-01-02,Heat,1995,x,4,,,2023-01-01\n2025-05-02,Heat,1995,y,5,Yes,,2025-05-01\n');
   await page.click('text=Add 1 entry to tray');
   const tray = await page.evaluate(() => trayItems());
@@ -46,10 +46,10 @@ await step('everything survives a reload', async () => {
   assert.equal((await entries(page)).length, 2);
 });
 await step('a full backup restores into an empty browser', async () => {
-  await page.click('#vBack');
+  await page.click('#moreBtn'); await page.click('#vBack');
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('text=Save full backup')]);
   const other = await open();
-  await other.click('#vBack');
+  await other.click('#moreBtn'); await other.click('#vBack');
   await other.setInputFiles('#panel input[type=file]', {name: 'b.zip', mimeType: 'application/zip', buffer: await import('node:fs').then(async fs => fs.readFileSync(await file.path()))});
   await other.click('text=Replace everything');
   await other.waitForFunction(() => S.entries.size === 2 && S.scenes.size === 2);

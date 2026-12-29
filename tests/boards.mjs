@@ -33,7 +33,7 @@ const clips = () => page.evaluate(() => clipsOf(S.scenes.get('noir')).map(c => [
 
 await step('the Scenes tab lists every scene, and a board shows entries and inner scenes', async () => {
   await seed(page);
-  await page.click('#vScenes');
+  await page.click('#vLib'); await page.click('#vScenes');
   assert.deepEqual(await page.locator('#boards .lcard b').allTextContents(), ['Noir', 'Neo-noir']);
   await page.locator('#boards .lcard').first().click();
   assert.deepEqual(await names(), ['Neo-noir', 'New', 'Old']);
@@ -77,7 +77,7 @@ await step('ordering by dragging and by buttons, with new blocks first', async (
   assert.equal((await names())[0], 'Newest');
 });
 await step('a new entry joins the open board, and one can be added from elsewhere', async () => {
-  await page.fill('#addIn', 'Made here'); await page.keyboard.press('Enter');
+  await page.click('#addBtn'); await page.fill('#addIn', 'Made here'); await page.keyboard.press('Enter');
   assert.deepEqual(await page.evaluate(() => [...S.entries.values()].find(e => e.title === 'Made here').scenes), ['noir']);
   await page.click('#panel >> text="Close"');
   await board.getByLabel('Add an entry').fill('Outside'); await board.getByLabel('Add an entry').press('Enter');
@@ -122,7 +122,7 @@ await step('search narrows the board', async () => {
 });
 await step('everything survives a reload', async () => {
   const before = await names(); await settled(page); await page.reload(); await page.waitForFunction(() => ready);
-  await page.click('#vScenes'); await page.locator('#boards .lcard').first().click();
+  await page.click('#vLib'); await page.click('#vScenes'); await page.locator('#boards .lcard').first().click();
   assert.deepEqual(await names(), before);
 });
 await step('a backup brings board images back, and older ones still load', async () => {
@@ -182,7 +182,7 @@ await step('phone width, with Tray and Import on Home', async () => {
   await phone.locator('.hfoot').getByText('Import').click();
   assert.match(await phone.textContent('#panel h2'), /Import/);
   await phone.click('#panel >> text="Close"');
-  await phone.click('#vScenes'); await phone.locator('#boards .lcard').first().click();
+  await phone.click('#vLib'); await phone.click('#vScenes'); await phone.locator('#boards .lcard').first().click();
   assert.equal(await phone.evaluate(() => [document.documentElement, document.querySelector('#boards'), document.querySelector('.seg')].every(e => e.scrollWidth <= e.clientWidth)), true);
   await phone.getByLabel('Move New later').click();
   assert.deepEqual(await names(phone), ['Neo-noir', 'Old', 'New']);

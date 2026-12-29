@@ -110,8 +110,8 @@ await step('a plan can be dragged forward but not into the past, and finished th
   assert.equal(await planned('Plan'), '2028-03-20');
   await day('2028-03-02').locator('.mi').dragTo(day('2028-03-25'));
   assert.deepEqual(await page.evaluate(() => dates(S.entries.get('Twice')).sort()), ['2027-12-31', '2028-03-02', '2028-3-9']);
-  // The last week can be scrolled clear of the add bar
-  assert.equal(await page.evaluate(() => { const b = $('#time'); b.scrollTop = 1e6; const c = document.querySelector('[data-k="d2028-03-30"]').closest('.day').getBoundingClientRect(), a = $('#add').getBoundingClientRect(); b.scrollTop = 0; return c.bottom <= a.top; }), true);
+  // The last week can be scrolled into full view
+  assert.equal(await page.evaluate(() => { const b = $('#time'); b.scrollTop = 1e6; const c = document.querySelector('[data-k="d2028-03-30"]').closest('.day').getBoundingClientRect(), a = b.getBoundingClientRect(); b.scrollTop = 0; return c.bottom <= a.bottom; }), true);
   await time.locator('.loose .planned').dragTo(day('2028-03-16'));
   assert.equal(await planned('Someday'), '2028-03-16');
   assert.equal(await page.evaluate(() => $('#main').classList.contains('planning')), false);
@@ -130,7 +130,7 @@ await step('the keyboard moves by day, week and month', async () => {
 });
 await step('the choice is remembered, and the other two still work', async () => {
   await page.waitForFunction(() => !queue.size && !running.size); await page.reload(); await page.waitForFunction(() => ready);
-  await page.click('#vTime');
+  await page.click('#vLib'); await page.click('#vTime');
   assert.equal(await time.locator('.cal').count(), 1);
   await page.click('#tFin');
   assert.equal(await time.locator('.cal').count(), 0); assert.ok(await time.locator('g.node').count() > 5); assert.equal(await page.locator('#tZoom').isVisible(), true);
@@ -143,8 +143,6 @@ await step('on a phone, a day opens under the grid', async () => {
   assert.match(await day('2028-03-05', phone).textContent(), /\+2/);
   await phone.locator('[data-k="d2028-03-20"]').click();
   assert.match(await phone.textContent('.dlist'), /Plan/);
-  const [list, bar] = await Promise.all(['.dlist', '#add'].map(s => phone.locator(s).boundingBox()));
-  assert.ok(list.y + list.height <= bar.y, 'the list is clear of the add bar');
   await phone.locator('.dlist').getByLabel('Plan something').fill('Idle'); await phone.locator('.dlist').getByLabel('Plan something').press('Enter');
   assert.equal(await planned('Idle', phone), '2028-03-20');
   assert.equal(await phone.locator('.dlist .conn').count(), 2);

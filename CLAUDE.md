@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs` and `tests/keyboard.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs` and `tests/frame.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -43,6 +43,10 @@ Rules that are easy to break:
 - A save that fails goes to `lost`, which is tried again and must be treated like `queue`: never overwrite those keys from storage
 - Files are stored as Blobs, or as `{bytes, type}` where the browser refuses (Safari's private windows). Read them only through `getBlob` and `fileUrl`
 - Focus is kept by `26-focus.js`, which watches for the focused element going away. New pages need adding to `BOXES`, and to `pageOf` if they show different things
+- `setView` also shows the Library row and remembers its last page (`LIB`, `libLast`, saved in localStorage as `library`)
+- The full entry page is the panel with the class `full` and `wide` set, not a page of its own. `coverRest` puts what's behind it out of reach
+- Empty parts of an entry wait as “+” buttons (`part`, `bits`) until opened. A new part needs a `data-bit`
+- A keydown handler that redraws must call `preventDefault`, or Enter presses whatever gets focus next
 - `node.ring`, `fill` and `out` are drawn only by `glyph()`
 
 ## Storage
@@ -63,9 +67,12 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Imports go to the tray, never straight to the map
 - The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
 - The app says Persons, not People
-- Shapes show medium, fill level shows status, colour shows scene
+- Shapes show medium, fill level shows status, colour shows scene. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
-- On phones Tray, Import and Backup are reached from Home; Backup also from the welcome screen when the index is empty
+- Four main pages: Home, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Import and Backup are under “…”, and Backup also on Home and the welcome screen
+- An entry reads as a page and is edited in place, beside the map or filling the window
+- Adding happens in a window opened from Add, and goes to the open board, scene, list or person
+- The design is for the web. Phones are set aside for now: keep them working, but don't hold the web design back for them
 - Destructive actions offer undo; replacing everything from a backup asks twice
 - The look is soft: pages on `--ground`, cards on `--surface`, few outlines. Round with `--r`, `--r2`, `--r3` or `--pill`, raise with `--lift`, and fill fields and quiet buttons with `--well`, which flips on cards. The colours were kept on purpose
 - Interface text is plain and short, sentence case

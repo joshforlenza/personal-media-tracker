@@ -102,10 +102,11 @@ await step('search looks in the index and the tray, whatever the filters', async
 });
 await step('the entry panel and bulk edit set plans, and Finished clears them', async () => {
   await page.evaluate(() => select('entry', 'Reading'));
+  await page.locator('#panel').getByText('+ Plan').click();
   const box = page.locator('#panel').getByLabel('Planned date');
   await box.fill('2091'); await box.blur();
   assert.equal(await page.evaluate(() => S.entries.get('Reading').planned), '2091');
-  await page.locator('#panel').getByLabel('Status').selectOption('done');
+  await page.locator('#panel').getByRole('button', {name: 'Finished', exact: true}).click();
   assert.equal(await page.evaluate(() => S.entries.get('Reading').planned), '');
   await page.evaluate(() => { select(null); toggleSel('Far'); toggleSel('Month'); select('bulk', 'all'); });
   await page.locator('#panel').getByLabel('Planned for').fill('2092-02');

@@ -43,11 +43,12 @@ await step('scene names on the map do not cover each other', async () => {
   assert.deepEqual(await collisions(page), []);
   assert.ok(ms < 30, ms + ' ms');
 });
-await step('the add bar stays clear of an open panel', async () => {
+await step('messages stay clear of an open panel', async () => {
   for (const width of [1280, 1024, 768]) {
     await page.setViewportSize({width, height: 800});
     await page.evaluate(() => select('entry', 'bla'));
-    const [bar, panel] = await Promise.all(['#add', '#panel'].map(s => page.locator(s).boundingBox()));
+    await page.evaluate(() => toast('A message long enough to fill a good part of the window.'));
+    const [bar, panel] = await Promise.all(['#toast', '#panel'].map(s => page.locator(s).boundingBox()));
     assert.ok(bar.x >= 0 && bar.x + bar.width <= panel.x, 'at ' + width);
   }
 });
