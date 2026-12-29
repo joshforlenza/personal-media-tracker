@@ -61,6 +61,10 @@ async function restoreAll(replace){
   if(replace&&local){const used=inUse();for(const id of known)if(!used.has(id))assets.delete(id).catch(()=>{})}
   $('#panel').inert=false;res=null;focus=null;curList=null;bars();clearFilters();bsel.clear();if(replace)wipe();refresh();select(null);fit();
   toast((replace?`Restored ${plural(make.length,'entry')}.`:make.length?`Added ${plural(make.length,'entry')}.`:'You already have every entry in that backup.')+(miss?` ${plural(miss,'file')} couldn’t be restored.`:''))}
+/* Starting over is restoring a backup with nothing in it */
+async function startOver(){
+  res={d:{app:'media-index',entries:[],layout:{}},zip:null};await restore(true);imp=null;draft='';curPerson=null;curBoard=null;try{localStorage.removeItem('backedUp')}catch{}
+  setLens('mine');setView('home');toast('Everything is deleted. You can start fresh.')}
 function backupPanel(P,bar){
   if(res){const d=res.d,b=h('button',{class:'quiet',disabled:!ready,onclick:()=>{if(b.dataset.sure||!S.entries.size&&!S.tray.size)restore(true);else{b.dataset.sure=1;b.textContent='Delete what’s here and replace it?'}}},'Replace everything');
     bar.firstChild.replaceWith(h('button',{onclick:()=>{res=null;renderPanel()}},'Back'));
@@ -70,6 +74,7 @@ function backupPanel(P,bar){
   if(demo)return set(P,bar,h('h2',{class:'big'},'Backup'),h('p',{class:'help'},'Leave the example first to back up or restore your own index.'));
   let last=0;try{last=+localStorage.getItem('backedUp')}catch{}
   const can=local||!window.claude||saver,opt=(t,d,fn,main)=>h('div',{class:'choice'},h('button',{class:main?'solid':'quiet',disabled:!ready||!can||!(S.entries.size||S.tray.size),onclick:fn},t),h('p',{class:'help'},d));
+  const wipeBtn=h('button',{class:'del',disabled:!ready,onclick:()=>{if(wipeBtn.dataset.sure){if(Date.now()-wipeBtn.dataset.sure>1000)startOver()} /* a double click isn't two decisions */ else{wipeBtn.dataset.sure=Date.now();wipeBtn.textContent=S.entries.size?`Delete ${S.entries.size===1?'your entry':`all ${S.entries.size.toLocaleString()} entries`} and everything else for good?`:'Delete everything for good?'}}},'Delete everything');
   const file=h('input',{type:'file',hidden:true,accept:'.zip,.json',onchange:()=>file.files[0]&&openBackup(file.files[0])});
   set(P,bar,h('h2',{class:'big'},'Backup'),h('p',{class:'help'},(local?'Your index is stored only in this browser on this device, so clearing the browser’s data would erase it. '+(kept===false?'The browser may also clear it if this device runs low on space, so back up often. ':''):'')+(last?`Last full backup: ${new Date(last).toLocaleDateString([],{dateStyle:'long'})}.`:'No full backup saved from this browser yet.')),
     opt('Save full backup','A .zip with everything, including images and files.',fullBackup,true),
@@ -77,5 +82,6 @@ function backupPanel(P,bar){
       opt('Save as JSON','Everything except the images and files themselves. For other programs, and it can be restored here.',()=>saveFile(`personal-media-tracker-${today()}.json`,JSON.stringify(asData(),null,2),'application/json')),
       opt('Save as text','An easy-to-read document.',()=>saveFile(`personal-media-tracker-${today()}.txt`,asText(),'text/plain')),
       opt('Save as a spreadsheet','A CSV with one row per entry.',()=>saveFile(`personal-media-tracker-${today()}.csv`,asTable(),'text/csv'))),
-    h('section',{},h('h3',{},'Restore'),h('button',{class:'quiet',disabled:!ready,onclick:()=>file.click()},'Choose a backup'),file))}
+    h('section',{},h('h3',{},'Restore'),h('button',{class:'quiet',disabled:!ready,onclick:()=>file.click()},'Choose a backup'),file),
+    Object.values(S).some(m=>m.size)?h('section',{},h('h3',{},'Start over'),h('p',{class:'help'},'Deletes every entry, scene, person, list, view and file, your tray and your history. This can’t be undone, so save a full backup first if you may want any of it.'),wipeBtn):null)}
 
