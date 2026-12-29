@@ -9,6 +9,11 @@ const jotAbout=n=>n.from?['e:'+n.from]:n.about||[],jotHere=n=>!n.from||S.entries
 function jotsOf(ref){
   if(!jotMemo){jotMemo=new Map;for(const[i,n]of S.jots)if(jotHere(n))for(const r of jotAbout(n))jotMemo.get(r)?.push(i)??jotMemo.set(r,[i])}
   return(jotMemo.get(ref)||[]).map(i=>[i,S.jots.get(i)]).filter(x=>x[1]).sort(byAt)}
+/* the thoughts and quotes about an entry as one text, for searching. It lasts as long as jotMemo */
+const jotSaid=new WeakMap;
+function jotWords(e){
+  jotsOf('');let m=jotSaid.get(jotMemo);if(!m){jotSaid.set(jotMemo,m=new Map);for(const[r,l]of jotMemo){const x=r[0]==='e'&&S.entries.get(r.slice(2));if(x)m.set(x,l.map(i=>S.jots.get(i)).flatMap(n=>n?[n.text,n.say||'',n.where||'']:[]).join(' ').toLowerCase())}}
+  return m.get(e)||''}
 const jotName=n=>cut((n.text||'').replace(/\s+/g,' '),110)||'Empty note',jotHit=n=>!q||matches(n.text,n.say,n.where,...jotAbout(n).map(r=>refThing(r)?.name||''));
 const cleanJot=n=>{const s=x=>typeof x==='string'?x:'';return s(n.from)?{text:s(n.text),from:n.from,where:s(n.where),say:s(n.say),at:+n.at||Date.now(),...mentKept(n.ment)}:{text:s(n.text),about:(Array.isArray(n.about)?n.about:[]).filter(x=>typeof x==='string'&&/^[epscj]:./.test(x)),at:+n.at||Date.now(),...mentKept(n.ment)}};
 /* x.about may hold k: and a person's key, whose record is made now */

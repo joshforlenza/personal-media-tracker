@@ -21,7 +21,7 @@ let projMemo=null; /* {lens, own: the entries, who: the persons' ids}. Emptied b
 const projLens=(i=lens)=>i.startsWith('j.')&&S.projects.has(i.slice(2))?i.slice(2):null;
 function projSet(i=lens){
   if(projMemo?.lens===i)return projMemo;const own=new Set,who=new Set,scenes=new Set,add=i=>isPerson(i)?who.add(i):own.add(i);
-  for(const{ref}of projItems(S.projects.get(i.slice(2)))){const x=refThing(ref);if(!x)continue;if(x.t==='e')own.add(x.id);else if(x.t==='p')who.add('p:'+x.k);else if(x.t==='s')scenes.add(x.id);else if(x.t==='c')for(const y of[x.l.a,x.l.b])S.scenes.has(y)?scenes.add(y):add(endOf(y))}
+  for(const{ref}of projItems(S.projects.get(i.slice(2)))){const x=refThing(ref);if(!x)continue;if(x.t==='e')own.add(x.id);else if(x.t==='p'){who.add('p:'+x.k);for(const i of x.who.ids)own.add(i)}else if(x.t==='n'){if(x.n.from)own.add(x.n.from)}else if(x.t==='s')scenes.add(x.id);else if(x.t==='c')for(const y of[x.l.a,x.l.b])S.scenes.has(y)?scenes.add(y):add(endOf(y))}
   if(scenes.size){for(const[i,e]of S.entries)if(allScenes(e).some(s=>scenes.has(s)))own.add(i);for(const[k,p]of allPeople())if(allScenes(p).some(s=>scenes.has(s)))who.add('p:'+k)}
   return projMemo={lens:i,own,who}}
 /* ---------- what might belong ---------- */
@@ -31,6 +31,7 @@ function projIdeas(j){
   for(const r of has){const x=refThing(r);if(!x)continue;
     if(x.t==='e'||x.t==='p')for(const l of endLinks(x.t==='e'?x.id:'p:'+x.k)){const o=id(l.o);if(has.has(o))add('c:'+l.id,6,'Connects two things here');else add(o,4,'Connected to '+x.name)}
     if(x.t==='e'){for(const[i,n]of jotsOf(r))if(n.from)add('n:'+i,2.5,'From '+x.name);for(const k of personKeys(x.e)){const o=id('p:'+k);if(!has.has(o)){add(o,1.5,'Made '+x.name);for(const i of allPeople().get(k).ids.slice(0,200))add('e:'+i,2,'By '+personName(k))}}for(const s of scenesOf(x.e))if(!has.has('s:'+s)){const m=membersOf(s);if(m.length<=300)for(const i of m)add('e:'+i,1,'Also in '+sceneName(s))}}
+    if(x.t==='n'&&x.n.from)add('e:'+x.n.from,4,'A quote from it is here');
     if(x.t==='p')for(const i of x.who.ids.slice(0,500))add('e:'+i,3,'By '+x.name);
     if(x.t==='s'){for(const i of membersOf(x.id).slice(0,500))add('e:'+i,2,'In '+x.name);for(const t of tiesFrom(x.id))if(has.has('s:'+t.o))add('c:'+t.id,6,'Connects two things here');else add('s:'+t.o,4,'Connected to '+x.name)}
     if(x.t==='c')for(const y of[x.l.a,x.l.b])add(S.scenes.has(y)?'s:'+y:id(endOf(y)),5,'In a connection here')}
@@ -95,9 +96,9 @@ function projectPage(W,id){
   const ideas=q?[]:projIdeas(j),some=ideas.slice(0,projMore.has('ideas')?20:5);
   const idBox=ideas.length?h('section',{class:'sblock'},h('h3',{},'Might belong here'),...some.map(x=>h('div',{class:'idea'},h('div',{},h('button',{class:'go',onclick:()=>x.r[0]==='k'?select('person',x.r.slice(2)):refThing(x.r)?.go()},x.name),h('small',{},x.why.slice(0,2).join('. '))),h('button',{class:'quiet',disabled:!ready,'aria-label':'Add '+x.name,onclick:()=>add(now().sections.at(-1)?.id,[refOf(x.r)])},'Add'),
       h('button',{class:'x',disabled:!ready,'aria-label':'Don’t suggest '+x.name,onclick:()=>{const old=now();upd({no:[...(old.no||[]),refOf(x.r)]});undo(`“${x.name}” won’t be suggested here again.`,old)}},'×'))),ideas.length>some.length&&!projMore.has('ideas')?h('button',{class:'mini',onclick:()=>{projMore.add('ideas');projectsView(true)}},'Show more'):null):null;
-  const secs=j.sections.map(section).filter(Boolean),empty=q&&!secs.length&&!todo.length&&!notes.length;
+  const onMap=projSet('j.'+id),secs=j.sections.map(section).filter(Boolean),empty=q&&!secs.length&&!todo.length&&!notes.length;
   set(W,h('div',{class:'page pwide'},h('button',{class:'back',onclick:()=>openProject(null)},'All projects'),projText(j.name,v=>{type({name:v});lensMenu()},{class:'ltitle',placeholder:'Project name','aria-label':'Project name'}),projText(j.aim,v=>type({aim:v}),{class:'lnotes aim',placeholder:'What do you want to find out?','aria-label':'What you want to find out'}),
-    h('div',{class:'tbar',style:'padding:4px 0 6px'},h('span',{class:'two2',role:'group','aria-label':'State'},...Object.entries(PSTATE).map(([s,t])=>h('button',{disabled:!ready,'aria-pressed':String((j.state||'active')===s),onclick:()=>upd({state:s})},t))),pinBtn('j:'+id),things.length?h('button',{class:'link2',onclick:()=>{select(null);clearFilters();if(focus)endFocus();if(route)endRoute();setLens('j.'+id);setView('map');fit()}},'Show on map'):null,things.length||j.todo?.length||notes.length?h('button',{class:'link2',onclick:()=>{flush();openExport(id)}},'Export'):null,
+    h('div',{class:'tbar',style:'padding:4px 0 6px'},h('span',{class:'two2',role:'group','aria-label':'State'},...Object.entries(PSTATE).map(([s,t])=>h('button',{disabled:!ready,'aria-pressed':String((j.state||'active')===s),onclick:()=>upd({state:s})},t))),pinBtn('j:'+id),onMap.own.size||onMap.who.size?h('button',{class:'link2',onclick:()=>{select(null);clearFilters();if(focus)endFocus();if(route)endRoute();setLens('j.'+id);setView('map');fit()}},'Show on map'):null,things.length||j.todo?.length||notes.length?h('button',{class:'link2',onclick:()=>{flush();openExport(id)}},'Export'):null,
       h('button',{class:'link2',style:'color:var(--s1)',disabled:!ready,onclick:()=>delProject(id)},'Delete project')),
     empty?h('p',{class:'help'},'Nothing in this project matches.'):h('div',{class:'pgrid'},h('div',{},...secs,q?null:h('button',{class:'plus',style:'margin-top:14px',disabled:!ready,onclick:()=>{upd({sections:[...now().sections,{id:uid(),name:'',items:[]}]});[...$('#projects').querySelectorAll('.pname1')].at(-1).focus()}},'+ Section')),h('div',{},tdBox,ntBox,ments,idBox))))}
 function delProject(id){

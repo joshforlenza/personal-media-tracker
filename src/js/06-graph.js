@@ -154,5 +154,5 @@ function sifts(id,e){
 let textMemo=new WeakMap; /* what a search looks through, by entry. Emptied by relink() and when a scene is renamed; an edited entry is a new object */
 function textHit(e,t=q){
   let x=textMemo.get(e);if(x===undefined)textMemo.set(e,x=[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name),...genresOf(e),...tagsOf(e)].join(' ').toLowerCase());
-  return x.includes(t);
+  return x.includes(t)||jotWords(e).includes(t);
 }

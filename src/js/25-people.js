@@ -16,9 +16,9 @@ function allPeople(){
   for(const[id,e]of S.entries)for(const n of peopleOf(e)){const k=personKey(n);let x=m.get(k);if(!x)m.set(k,x={ids:[],spelt:new Map});x.ids.push(id);x.spelt.set(n,(x.spelt.get(n)||0)+1)}
   for(const x of m.values())x.name=[...x.spelt].reduce((a,b)=>b[1]>a[1]?b:a)[0]; /* the usual spelling, or the first of equals */
   for(const x of m.values()){x.scenes=[];x.own=false;x.fav=0} /* own: has something of their own, not only entries */
-  const tied=new Set;for(const l of S.links.values())for(const i of[l.a,l.b])if(S.people.has(i))tied.add(i);
+  let used=null;const tied=new Set;for(const l of S.links.values())for(const i of[l.a,l.b])if(S.people.has(i))tied.add(i);
   for(const[id,p]of S.people){const k=personKey(p.name||'');if(!k)continue;const sc=scenesOf(p),own=!!p.added||sc.length>0||tied.has(id);
-    if(!m.has(k)){if(!own&&!p.notes?.trim()&&!+p.fav)continue;m.set(k,{ids:[],name:cleanName(p.name),scenes:[],own:false,fav:0})}
+    if(!m.has(k)){if(!own&&!p.notes?.trim()&&!+p.fav&&!(used||=usedRefs()).has('p:'+id))continue; /* pinned, in a project, or in a thought or note */m.set(k,{ids:[],name:cleanName(p.name),scenes:[],own:false,fav:0})}
     const x=m.get(k);x.rec=id;x.scenes=[...new Set([...x.scenes,...sc])];x.own||=own;x.fav||=+p.fav||0}
   return peopleCache=m}
 const personName=k=>allPeople().get(k)?.name||k;
