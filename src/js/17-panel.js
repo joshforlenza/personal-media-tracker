@@ -17,7 +17,7 @@ function renderPanel(){
   if(sel.t==='day'){dayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='tags'){tagsPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='filter'){filterPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='tray'){trayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='import'){importPanel(P,bar);return}
-  if(sel.t==='person'){personPanel(P,bar);P.scrollTop=top;return}
+  if(sel.t==='tie'){tiePanel(P,bar);P.scrollTop=top;return}if(sel.t==='person'){personPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='scene'){const s=S.scenes.get(id);if(!s)return;const m=[...S.entries].filter(([,e])=>allScenes(e).includes(id)).sort((a,b)=>(a[1].year||9999)-(b[1].year||9999)),who=[...allPeople()].filter(([,p])=>allScenes(p).includes(id)).sort((a,b)=>byText(a[1].name,b[1].name));
     if(view!=='scenes'||curBoard!==id)bar.firstChild.replaceWith(h('button',{onclick:()=>openBoard(id)},'Open board'));
     set(P,bar,h('h2',{class:'vh'},'Scene details'),field('scenes',id,'name','textarea',{class:'title',rows:1,'aria-label':'Name'}),
@@ -41,17 +41,15 @@ function renderPanel(){
   const row=[],part=(k,label,has,draw)=>{if(has||bits.has(k))return draw();row.push(small('+ '+label,()=>{bits.add(k);renderPanel();$(`#panel [data-bit=${k}] :is(input,textarea)`)?.focus()}));return null};
   const box=(k,title,...kids)=>h('section',{'data-bit':k},h('h3',{},title),...kids);
   set(bar,h('button',{onclick:()=>select(null)},wide?'← '+(view==='home'?'Home':view==='map'?'Map':view==='stats'?'Stats':'Library'):'Close'),h('span',{class:'grow'}),
-    (endLinks(id).length||peopleOf(e).length)&&!(focus?.id===id)?h('button',{onclick:()=>setFocus(id)},'Focus on this'):null,
-    wide?h('button',{onclick:()=>{if(!inView(id,e)&&lens!=='all')setLens('all');setView('map');reveal(id)}},'Show on map'):h('button',{onclick:()=>openWide(true)},'Open as page'));
-  const who=byField(id),names=peopleOf(e),editBy=bits.has('by')||!names.length,m=options('entries',id,'medium',MORDER.map(v=>[v,MEDIA[v][0]]));m.value=med(e);m.setAttribute('aria-label','Medium');
-  if(names.length)who.el.addEventListener('keydown',x=>{if(x.key==='Enter'){x.preventDefault();bits.delete('by');flush();renderPanel();$('#panel .edit')?.focus()}});who.el.setAttribute('aria-label','By');
+    wide?!peopleOf(e).length?null:h('button',{onclick:()=>{if(!inView(id,e)&&lens!=='all')setLens('all');setView('map');reveal(id)}},'Show on map'):h('button',{onclick:()=>openWide(true)},'Open as page'));
+  const m=options('entries',id,'medium',MORDER.map(v=>[v,MEDIA[v][0]]));m.value=med(e);m.setAttribute('aria-label','Medium');
   const status=v=>{const o=S.entries.get(id);put('entries',id,{...o,status:v,...(v==='done'&&o.planned?{planned:''}:{})});refresh();renderPanel()};
   set(P,bar,h('h2',{class:'vh'},'Entry details'),h('div',{class:'ent'},
     h('div',{class:'c1'},coverBox(e,()=>pick('image/*'))),
     h('div',{class:'c2'},
       h('div',{class:'ehead'},field('entries',id,'title','textarea',{class:'title',rows:1,placeholder:'Title','aria-label':'Title'}),
         h('div',{class:'meta'},m,field('entries',id,'year','input',{inputMode:'numeric',placeholder:'Year','aria-label':'Year'})),
-        editBy?h('div',{class:'who'},who.el,who.links):h('div',{class:'who whos'},...personLinks(e),h('button',{class:'edit',disabled:!ready,'aria-label':'Edit who it’s by',onclick:()=>{bits.add('by');renderPanel();$('#panel .who input').focus()}},'Edit'))),
+        h('div',{class:'who chips',role:'group','aria-label':'By'},...whoChips(peopleOf(e),ns=>edit({creator:ns.join('; ')}),true))),
       h('div',{class:'est'},h('div',{class:'two2 three',role:'group','aria-label':'Status'},...Object.entries(STATUS).map(([v,t])=>h('button',{disabled:!ready,'aria-pressed':String((e.status||'want')===v),onclick:()=>status(v)},t))),
         h('div',{class:'rate'},starBox(id),h('span',{class:'grow'}),h('button',{class:'quiet',disabled:!ready,onclick:()=>finishToday(id)},'Finished today'))),
       h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes, genres and movements'),h('div',{class:'chips'},...scenesOf(e).map(s=>{const o=S.scenes.get(s);return h('span',{class:'chip',style:'--c:'+col(o.color)},h('button',{onclick:()=>select('scene',s)},o.name),h('button',{class:'x',disabled:!ready,'aria-label':'Remove from '+o.name,onclick:()=>edit({scenes:e.scenes.filter(x=>x!==s)})},'×'))}),
@@ -65,8 +63,8 @@ function renderPanel(){
       part('plan','Plan',!!e.planned,()=>{const b=planBox(id);b.dataset.bit='plan';return b}),
       part('link','Link',!!e.url,()=>box('link','Link',url,safe?h('a',{class:'link',href:e.url,target:'_blank',rel:'noopener noreferrer'},'Open link'):null)),
       part('list','List',listsOf(id).length,()=>box('list','Lists',h('div',{class:'chips'},...listsOf(id).map(([i,l])=>h('span',{class:'chip',style:'--c:var(--loose)'},h('button',{onclick:()=>openList(i)},l.name||'Untitled list'),h('button',{class:'x',disabled:!ready,'aria-label':'Take off '+l.name,onclick:()=>{put('lists',i,{...l,items:l.items.filter(x=>x.id!==id)});refresh();renderPanel()}},'×')))),listFinder([id],()=>{refresh();renderPanel()}))),
-      S.entries.size+allPeople().size>1?part('path','Path to another entry',false,()=>box('path','Path to another entry',h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),
-        finder('Find a path to…',()=>allEnds(new Set([id])),i=>startRoute(id,i)))):null,
+      peopleOf(e).length&&allPeople().size>1?part('path','Path to someone',false,()=>box('path','Path to someone',h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),
+        finder('Find a path to…',()=>persons(new Set(personKeys(e))),i=>startRoute(id,i)))):null,
       (e.files||[]).length?h('section',{},h('h3',{},'Images and files'),h('div',{class:'files'},...e.files.map(f=>{const t=f.type||'';
           const rm=h('button',{onclick:()=>{if(rm.dataset.sure){assets?.delete(f.id).catch(()=>{});edit({files:S.entries.get(id).files.filter(x=>x.id!==f.id)})}else{rm.dataset.sure=1;rm.textContent='Remove for good?'}}},'Remove');
           return h('div',{class:'file'},t.startsWith('image/')?withFile(h('img',{alt:f.name}),'src',f.id):t.startsWith('video/')?withFile(h('video',{controls:true}),'src',f.id):withFile(h('a',{class:'doc',target:'_blank',rel:'noopener'},f.name),'href',f.id),isImage(f)&&f!==coverOf(e)?h('button',{disabled:!ready,onclick:()=>edit({files:[f,...S.entries.get(id).files.filter(x=>x.id!==f.id)]})},'Use as cover'):null,assets?rm:null)}))):null,

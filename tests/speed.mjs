@@ -17,7 +17,7 @@ const fill = (p, n, scenes) => p.evaluate(async ([n, scenes]) => {
   for (let i = 0; i < scenes; i++) rows.push(['scenes/s' + i, {name: any(words) + ' ' + i, color: i % 8, notes: ''}]);
   for (let i = 0; i < n; i++) {
     const day = `${2005 + Math.floor(r() * 21)}-0${1 + Math.floor(r() * 9)}-1${Math.floor(r() * 9)}`;
-    rows.push(['entries/e' + i, {title: `${any(words)} ${any(words)} ${String(i).padStart(5, '0')}`, creator: 'Person ' + Math.floor(r() * n / 6), year: String(1920 + Math.floor(r() * 106)), medium: any(['film', 'music', 'book', 'art']), status: 'done', rating: '4',
+    rows.push(['entries/e' + i, {title: `${any(words)} ${any(words)} ${String(i).padStart(5, '0')}`, creator: 'Person ' + Math.floor(r() * n / 6) + (i % 12 ? '' : '; Person ' + Math.floor(r() * n / 6)), year: String(1920 + Math.floor(r() * 106)), medium: any(['film', 'music', 'book', 'art']), status: 'done', rating: '4',
       scenes: r() < .75 ? ['s' + Math.floor(r() * r() * scenes)] : [], tags: [any(words)], notes: 'A short note.', files: [], finished: day, log: [{date: day}], createdAt: i}]);
     if (i % 3 === 1) rows.push([`links/${pair('e' + i, 'e' + (i - 1))}`, {a: 'e' + i, b: 'e' + (i - 1), note: ''}]);
   }
@@ -78,14 +78,14 @@ await step('a crowded timeline draws what is near the screen, and connections of
   await big.evaluate(() => select('entry', 'e1')); assert.equal(await big.locator('#time path.arc.on').count(), 1);
   await big.evaluate(() => select(null));
 });
-await step('the map opens, gives every entry its own place and remembers it', async () => {
+await step('the map opens, gives every person their own place and remembers it', async () => {
   const ms = await quick(big, 12000, `() => setView('map')`);
-  const spots = () => big.evaluate(() => { const p = nodes.map(n => [Math.round(n.x), Math.round(n.y)]); return {n: p.length, own: new Set(p.map(String)).size, ok: p.every(x => x.every(Number.isFinite)), e7: p[7]}; });
-  const a = await spots(); assert.equal(a.n, 30000); assert.ok(a.ok && a.own > 29900, JSON.stringify(a));
+  const spots = () => big.evaluate(() => { const p = nodes.map(n => [Math.round(n.x), Math.round(n.y)]); return {n: p.length, own: new Set(p.map(String)).size, ok: p.every(x => x.every(Number.isFinite)), e7: p[7], all: allPeople().size}; });
+  const a = await spots(); assert.equal(a.n, a.all); assert.ok(a.ok && a.n > 4500 && a.own === a.n, JSON.stringify(a));
   await big.waitForTimeout(500); await big.reload(); await big.waitForFunction(() => ready && S.entries.size); await big.evaluate(() => setView('map'));
   assert.deepEqual(await spots(), a);
-  await big.evaluate(() => { put('entries', 'new', {title: 'New one', medium: 'film', status: 'done', scenes: ['s1'], files: [], createdAt: 1}); refresh(); });
-  assert.equal(await big.evaluate(() => { const n = nodes.find(n => n.id === 'new'), h = hubs.find(h => h.id === 'h:s1'); return Math.hypot(n.x - h.x, n.y - h.y) < 4000; }), true);
+  await big.evaluate(() => { put('entries', 'new', {title: 'New one', creator: 'Newcomer', medium: 'film', status: 'done', scenes: ['s1'], files: [], createdAt: 1}); refresh(); });
+  assert.equal(await big.evaluate(() => { const n = nodes.find(n => n.name === 'Newcomer'), m = nodes.filter(d => d.home === 's1' && d !== n); return Math.min(...m.map(d => Math.hypot(n.x - d.x, n.y - d.y))) < 400; }), true);
   assert.deepEqual((await spots()).e7, a.e7); return ms;
 });
 await big.close();
@@ -94,21 +94,22 @@ const small = await start(), run = (f, x) => small.evaluate(f, x);
 await step('the map catches up with changes made on other pages', async () => {
   await fill(small, 30, 3); await small.reload(); await small.waitForFunction(() => ready && S.entries.size);
   assert.equal(await run(() => nodes.length), 0);
-  await small.click('#vMap'); assert.equal(await small.locator('#nodes .node').count(), 30);
-  await run(() => { setView('list'); drop('entries', 'e3'); put('entries', 'late', {title: 'Late', medium: 'film', status: 'done', scenes: ['s1'], files: [], createdAt: 1}); refresh(); });
-  await small.click('#vMap'); assert.deepEqual(await run(() => [nodes.length, nodes.some(n => n.id === 'late'), nodes.some(n => n.id === 'e3')]), [30, true, false]);
-  await run(() => { setView('list'); startRoute('e0', 'e1'); }); assert.equal(await small.locator('#nodes .via').count(), 2); await run(() => endRoute());
+  await small.click('#vMap'); assert.equal(await run(() => new Set(nodes.flatMap(n => n.own)).size), 30);
+  await run(() => { setView('list'); drop('entries', 'e3'); put('entries', 'late', {title: 'Late', creator: 'Latecomer', medium: 'film', status: 'done', scenes: ['s1'], files: [], createdAt: 1}); refresh(); });
+  await small.click('#vMap'); assert.deepEqual(await run(() => ['late', 'e3'].map(i => nodes.some(n => n.own.includes(i)))), [true, false]);
+  await run(() => { setView('list'); const [a, b] = [...allPeople().keys()]; startRoute('p:' + a, 'p:' + b); }); assert.ok(await small.locator('#folk .via').count() >= 2); await run(() => endRoute());
 });
 await step('layouts saved by an earlier version move over', async () => {
   await run(async () => {
     sim.stop(); moving = false; await new Promise(r => setTimeout(r, 100));
     await new Promise(y => { const q = indexedDB.open('media-index'); q.onsuccess = () => { const t = q.result.transaction('docs', 'readwrite'); t.objectStore('docs').delete(IDBKeyRange.bound('layouts/', 'layouts0')); t.oncomplete = () => { q.result.close(); y(); }; }; });
-    localStorage.setItem('positions', JSON.stringify({e1: [11, 22]})); localStorage.setItem('viewPositions', JSON.stringify({mine: {e1: [33, 44]}}));
+    localStorage.setItem('positions', JSON.stringify({'p:person 1': [11, 22]})); localStorage.setItem('viewPositions', JSON.stringify({mine: {'p:person 1': [33, 44], e1: [5, 5]}}));
   });
   for (let i = 0; i < 2; i++) { // the second time they come from the new place
     await small.reload(); await small.waitForFunction(() => ready);
-    assert.deepEqual(await run(() => [layouts.all.e1, layouts.mine.e1, localStorage.positions ?? null, localStorage.viewPositions ?? null]), [[11, 22], [33, 44], null, null]);
+    assert.deepEqual(await run(() => [layouts.all['p:person 1'], layouts.mine['p:person 1'], localStorage.positions ?? null, localStorage.viewPositions ?? null]), [[11, 22], [33, 44], null, null]);
   }
+  assert.deepEqual(await run(() => [layoutOf('all') !== null, layoutOf('mine')]), [true, null]); // one from before the map showed only persons is started afresh
   assert.equal(await run(() => S.entries.size), 30); // layouts aren't mistaken for entries
 });
 await step('images are read when something shows them', async () => {
@@ -118,7 +119,7 @@ await step('images are read when something shows them', async () => {
   await run(() => setView('list')); assert.ok(await run(() => stored.size === 2 && urls.size < 2));
   await run(() => { const id = ['e1', 'e2'].find(i => !urls.has(S.entries.get(i).files[0].id)); window.unread = S.entries.get(id).files[0].id; select('entry', id); }); await small.waitForFunction(() => document.querySelector('#panel .ecov img')?.naturalWidth === 9 && document.querySelector('#panel .file img')?.naturalWidth === 9);
   assert.equal(await run(() => urls.has(unread)), true);
-  await run(() => { select(null); setView('map'); }); await small.waitForFunction(() => document.querySelectorAll('#nodes image[href^="blob:"]').length === 2);
+  await run(() => { select(null); put('entries', 'e2', {...S.entries.get('e2'), creator: S.entries.get('e1').creator}); refresh(); setView('map'); select('entry', 'e1'); }); await small.waitForFunction(() => document.querySelectorAll('#fan image[href^="blob:"]').length === 2);
 });
 await browser.close();
 assert.deepEqual(errors, []);

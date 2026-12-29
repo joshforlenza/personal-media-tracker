@@ -76,9 +76,9 @@ await step('empty parts wait in one row and open ready to fill in', async () => 
   await panel.getByText('+ Plan').click(); assert.equal(await run(() => document.activeElement.getAttribute('aria-label')), 'Planned date');
   await panel.getByText('+ Link').click(); await page.keyboard.type('https://example.com'); await run(() => { flush(); renderPanel(); });
   assert.equal(await panel.getByText('Open link').count(), 1);
-  await panel.getByLabel('By', {exact: true}).fill('Andrei Tarkovsky'); await panel.getByLabel('By', {exact: true}).blur(); await run(() => { flush(); bits.clear(); renderPanel(); });
-  await panel.getByLabel('Edit who it’s by').click(); await page.keyboard.press('End'); await page.keyboard.type('; Eduard Artemyev'); await page.keyboard.press('Enter');
-  assert.equal(await panel.locator('.whos .plink').count(), 2); assert.equal(await run(() => document.activeElement.className), 'edit');
+  const by = panel.getByRole('group', {name: 'By'}), add = panel.getByLabel('Add a person');
+  await add.fill('Andrei Tarkovsky'); await add.press('Enter'); await add.fill('Eduard Artemyev'); await add.press('Enter');
+  assert.equal(await by.locator('.plink').count(), 2); assert.equal(await run(() => S.entries.get(sel.id).creator), 'Andrei Tarkovsky; Eduard Artemyev');
 });
 await step('the full page holds the same entry, follows connections and keeps what’s behind out of reach', async () => {
   const first = await id();
@@ -90,7 +90,7 @@ await step('the full page holds the same entry, follows connections and keeps wh
   await panel.locator('.conn .go').click(); assert.equal(await panel.locator('.title').inputValue(), 'One'); assert.equal(await run(() => wide), true);
   await panel.getByText('← Library').click(); assert.equal(await panel.isVisible(), false); assert.equal(await run(() => $('#list').inert), false);
   await run(i => { select('entry', i); openWide(true); }, first); await panel.getByText('Show on map').click();
-  assert.deepEqual(await run(() => [view, wide, $('#map').inert, nodes.some(n => n.id === sel.id)]), ['map', false, false, true]);
+  assert.deepEqual(await run(() => [view, wide, $('#map').inert, nodes.some(n => n.own.includes(sel.id))]), ['map', false, false, true]);
   await run(() => openWide(true)); await page.keyboard.press('Escape'); assert.equal(await panel.isVisible(), false);
   await run(i => select('entry', i), first); assert.equal(await run(() => $('#panel').classList.contains('full')), false);
 });

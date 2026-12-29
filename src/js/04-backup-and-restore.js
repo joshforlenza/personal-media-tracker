@@ -56,7 +56,7 @@ async function restore(replace){
   for(const{id,...v}of(d.views||[]).filter(ok))if(replace||!S.views.has(id))put('views',id,cleanView(v));
   const have=new Set([...trayItems().map(x=>x.id),...S.entries.keys()]);addTray((d.tray||[]).filter(x=>ok(x)&&x.title&&!have.has(x.id)));
   if(replace&&local){const used=inUse();for(const id of known)if(!used.has(id))assets.delete(id).catch(()=>{})}
-  $('#panel').inert=false;res=null;focus=null;curList=null;bars();clearFilters();bsel.clear();if(replace){nodes=[];hubs=[];folk=[];framed=false;sig=''}refresh();select(null);fit();
+  $('#panel').inert=false;res=null;focus=null;curList=null;bars();clearFilters();bsel.clear();if(replace)wipe();refresh();select(null);fit();
   toast((replace?`Restored ${plural(make.length,'entry')}.`:make.length?`Added ${plural(make.length,'entry')}.`:'You already have every entry in that backup.')+(miss?` ${plural(miss,'file')} couldn’t be restored.`:''))}
 function backupPanel(P,bar){
   if(res){const d=res.d,b=h('button',{class:'quiet',disabled:!ready,onclick:()=>{if(b.dataset.sure||!S.entries.size&&!S.tray.size)restore(true);else{b.dataset.sure=1;b.textContent='Delete what’s here and replace it?'}}},'Replace everything');

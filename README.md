@@ -1,6 +1,6 @@
 # Personal media tracker
 
-A personal index of films, books, music and other media, drawn as a network map. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
+A personal index of films, books, music and other media, drawn as a map of the persons who made them. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
 
 Home shows what's in progress, what you've planned, what you finished lately and when you last backed up.
 
@@ -10,9 +10,11 @@ Timeline also has a month calendar of what you finished and what you've planned.
 
 Everyone named in By has a page with their work, related people and your notes. Put a semicolon between several names.
 
+On the map every person is a circle, larger with more entries and connections and coloured by scene. Click one to see everything by them. A thick line joins persons who made something together, a thin one any other connection, and clicking a line says what it is. Entries that name no person aren't on the map, which says how many there are.
+
 Every scene has a board: a grid of its entries with loose images, notes and links.
 
-Pages: Home, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. A large map shows scenes with their names and counts until you zoom in, and Tidy map arranges a view afresh. Persons are on the map too, gathering their entries, and can be added without any. They can be connected and put in scenes like entries. Paths show how any two entries or persons lead to each other, through connections, who made what and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+Pages: Home, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
 
 ## Use it
 

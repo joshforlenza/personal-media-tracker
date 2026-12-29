@@ -15,12 +15,12 @@ const press = async (sel, key = 'Enter') => { await page.locator(sel).first().fo
 const at = () => run(() => { const e = document.activeElement; return e === document.body ? 'nowhere' : e.id ? '#' + e.id : e.getAttribute('aria-label') || e.textContent || e.placeholder; });
 
 await step('opening from the map moves into the panel, and Escape goes back to the same point', async () => {
-  await run(() => setView('map')); await press('#nodes .node[aria-label^="Breathless"]');
-  assert.equal(await at(), '#panel'); assert.equal(await page.getAttribute('#panel', 'aria-label'), 'Breathless');
-  await page.keyboard.press('Escape'); assert.match(await at(), /^Breathless/);
+  await run(() => setView('map')); await press('#folk .pers[aria-label^="Jean-Luc Godard"]');
+  assert.equal(await at(), '#panel'); assert.equal(await page.getAttribute('#panel', 'aria-label'), 'Jean-Luc Godard');
+  await page.keyboard.press('Escape'); assert.match(await at(), /^Jean-Luc Godard/);
 });
 await step('changes in the panel keep focus there', async () => {
-  await press('#nodes .node[aria-label^="Breathless"]');
+  await press('#folk .pers[aria-label^="Jean-Luc Godard"]'); await press('#fan .node[aria-label^="Breathless"]'); assert.equal(await page.getAttribute('#panel', 'aria-label'), 'Breathless');
   await press('#panel >> text=Finished today'); assert.equal(await at(), 'Finished today');
   await press('#panel .chip button[aria-label^="Remove"]'); assert.equal(await run(() => $('#panel').contains(document.activeElement)), true);
   await run(() => select(null));

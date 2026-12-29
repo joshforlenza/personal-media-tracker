@@ -35,6 +35,7 @@ const underOf=i=>{if(isPerson(i)){const n=allPeople().get(keyOf(i))?.ids.length;
 const openThing=i=>isPerson(i)?select('person',keyOf(i)):select('entry',i);
 const selEnd=()=>sel?.t==='entry'?sel.id:sel?.t==='person'?'p:'+sel.id:null;
 /* everything that can be connected, for a finder */
+const persons=but=>[...allPeople()].filter(([k])=>!but.has(k)).map(([k,p])=>['p:'+k,p.name]);
 const allEnds=but=>[...[...S.entries].map(([i,e])=>[i,e.title||'Untitled']),...[...allPeople()].map(([k,p])=>['p:'+k,p.name,', person'])].filter(x=>!but.has(x[0]));
 /* the id of someone's record, made when they need one */
 function recFor(k){let id=allPeople().get(k)?.rec;if(!id){id=uid();put('people',id,{name:personName(k),notes:''})}return id}
@@ -42,8 +43,7 @@ const setPerson=(k,x)=>{const id=recFor(k);put('people',id,{...S.people.get(id),
 /* Adds persons by name. Someone already here keeps what they have. Returns their keys */
 function addPersons(text,scenes=[]){
   const ks=splitPeople(text).map(n=>{const k=personKey(n),p=allPeople().get(k),old=p?.rec&&S.people.get(p.rec),sc=[...new Set([...(old?.scenes||[]),...scenes])];
-    put('people',p?.rec||uid(),{name:n,notes:'',createdAt:Date.now(),...old,added:true,...(sc.length?{scenes:sc}:{})});return k});
-  if(folkMode==='none')setFolk('some');return ks}
+    put('people',p?.rec||uid(),{name:n,notes:'',createdAt:Date.now(),...old,added:true,...(sc.length?{scenes:sc}:{})});return k});return ks}
 function delPerson(k){
   flush();const p=allPeople().get(k),name=personName(k),was=demo,es=p.ids.map(i=>[i,S.entries.get(i).creator]),recs=[...S.people].filter(([,x])=>personKey(x.name||'')===k),ls=[...S.links].filter(([,l])=>recs.some(([i])=>i===l.a||i===l.b));
   for(const[i,c]of es)put('entries',i,{...S.entries.get(i),creator:splitPeople(c).filter(n=>personKey(n)!==k).join('; ')});ls.forEach(([i])=>drop('links',i));recs.forEach(([i])=>drop('people',i));flt.creator.delete(k);
@@ -76,21 +76,23 @@ function personPanel(P,bar){
   set(bar,h('button',{onclick:()=>select(null)},'Close'),h('span',{class:'grow'}),(p.ids.length||endLinks(id).length)&&focus?.id!==id?h('button',{onclick:()=>setFocus(id)},'Focus on this'):null,h('button',{onclick:()=>openPerson(k)},'Open page'));
   set(P,bar,h('h2',{class:'vh'},'Person details'),personTitle(k,p.name,'title'),h('p',{class:'help'},'Person. '+personSum(p.ids.map(i=>S.entries.get(i)))),
     h('section',{class:'flat'},h('h3',{class:'vh'},'Scenes, genres and movements'),personScenes(k,again)),
-    h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),personNotes(k,p.name)),connBox(id,again),
+    h('section',{class:'flat'},h('h3',{class:'vh'},'Notes'),personNotes(k,p.name)),connBox(id,again),tiedBox(id),
     es.length?h('section',{},h('h3',{},plural(es.length,'entry')),...shown.map(i=>{const e=S.entries.get(i);return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[MEDIA[med(e)][0],e.year].filter(Boolean).join(', '))))}),es.length>shown.length?h('button',{class:'mini',onclick:()=>{bits.add('all');renderPanel()}},`Show all ${es.length.toLocaleString()}`):null):null,
-    bits.has('path')?h('section',{'data-bit':'path'},h('h3',{},'Path from here'),h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),finder('Find a path to…',()=>allEnds(new Set([id])),i=>startRoute(id,i))):
+    bits.has('path')?h('section',{'data-bit':'path'},h('h3',{},'Path from here'),h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),finder('Find a path to…',()=>persons(new Set([k])),i=>startRoute(id,i))):
       h('div',{class:'chips adds more'},plusBtn('+ Path from here',()=>{bits.add('path');renderPanel();$('#panel [data-bit=path] input')?.focus()})),
     ready?h('button',{class:'del',onclick:()=>delPerson(k)},'Delete person'):null)}
 /* Shows someone on the map with everything by them, changing the view if it leaves them out */
 function personOnMap(k){
   const p=allPeople().get(k);if(!p)return;if(focus)endFocus();if(route)endRoute();
   if(!p.ids.some(i=>inView(i,S.entries.get(i)))&&!(p.own&&BUILT[lens]&&lens!=='want'))setLens('all');
-  setView('map');select('person',k);fitTo(['p:'+k,...p.ids])}
+  setView('map');select('person',k)}
 const personLinks=e=>peopleOf(e).map(n=>h('button',{class:'plink','aria-label':'Open the page for '+personName(personKey(n)),onclick:ev=>{ev.stopPropagation();openPerson(personKey(n))}},n));
-/* In the entry panel: the By field, and a link to each person in it */
-function byField(id){
-  const el=field('entries',id,'creator','input',{placeholder:'Name; another name'}),links=h('div',{class:'bylinks'}),draw=()=>links.replaceChildren(...personLinks(S.entries.get(id)).map((b,i)=>{b.textContent=peopleOf(S.entries.get(id))[i]+' →';return b}));
-  el.addEventListener('input',draw);draw();return{el,links}}
+/* The persons who made something, as chips with a finder to add another. names is the list now, to takes the new one */
+const isNew1=(names,v)=>splitPeople(v).map(n=>{const k=personKey(n);return allPeople().has(k)?personName(k):n}).filter(n=>!names.some(x=>personKey(x)===personKey(n)));
+function whoChips(names,to,open){
+  return[...names.map(n=>h('span',{class:'chip who1',style:'--c:var(--loose)'},open?h('button',{type:'button',class:'plink','aria-label':(view==='map'?'Open ':'Open the page for ')+personName(personKey(n)),onclick:()=>view==='map'?select('person',personKey(n)):openPerson(personKey(n))},n):h('span',{},n),
+      h('button',{type:'button',class:'x',disabled:!ready,'aria-label':'Take off '+n,onclick:()=>to(names.filter(x=>x!==n))},'×'))),
+    slimFind(finder('Add a person',()=>{const has=new Set(names.map(personKey));return[...allPeople()].filter(([k])=>!has.has(k)).map(([k,p])=>[k,p.name])},k=>to([...names,personName(k)]),v=>to([...names,...isNew1(names,v)])),names.length?'+ Person':'+ By')]}
 /* Filters the table or map down to some people; '' is entries that name no one */
 function showPeople(k,where){
   const ids=[...S.entries].filter(([,e])=>k===''?!peopleOf(e).length:personKeys(e).includes(k)).map(x=>x[0]);
@@ -118,7 +120,7 @@ function changePerson(k,to){
     if(was!==demo)return;for(const[i,creator]of es)if(S.entries.has(i))put('entries',i,{...S.entries.get(i),creator});vs.forEach(x=>viewPeople(...x));recs.forEach(([i,p])=>put('people',i,p));extra.forEach(i=>drop('people',i));for(const x of[...S.links])if(mine(x)&&!ls.some(y=>y[0]===x[0]))drop('links',x[0]);ls.forEach(([i,l])=>put('links',i,l));if(!merge)rekey(keys[0],k);flt.creator.clear();picked.forEach(x=>flt.creator.add(x));go(at,at===k?old:curName)})}
 /* A person's id follows their name, so what refers to it changes too: their place on every map, the path, Focus and the open panel */
 function rekey(from,to){
-  if(from===to)return;const a='p:'+from,b='p:'+to,n=folk.find(x=>x.id===a);if(n&&!folk.some(x=>x.id===b)){n.id=b;n.key=to}
+  if(from===to)return;const a='p:'+from,b='p:'+to,n=nodes.find(x=>x.id===a);if(n&&!nodes.some(x=>x.id===b)){n.id=b;n.key=to}
   for(const i in layouts){const l=layouts[i];if(l[a]){l[b]??=l[a];delete l[a]}}
   if(route){if(route.a===a)route.a=b;if(route.b===a)route.b=b;if(route.a===route.b)endRoute()}if(focus?.id===a)focus.id=b;if(sel?.t==='person'&&sel.id===from)sel={t:'person',id:to}}
 /* ---------- the pages ---------- */
@@ -150,7 +152,7 @@ function personPage(W,k){
     h('section',{class:'sblock pedit'},h('h3',{},'Add or tidy up'),
       finder('Add something by them',()=>[...S.entries].filter(([,e])=>!personKeys(e).includes(k)).map(([i,e])=>[i,named(e),e.creator?', '+e.creator:'']),i=>{const e=S.entries.get(i);put('entries',i,{...e,creator:[...peopleOf(e),name].join('; ')});refresh();peopleView(true);toast(`Added ${name} to “${e.title||'Untitled'}”.`,()=>{if(S.entries.has(i)){put('entries',i,{...S.entries.get(i),creator:e.creator});refresh();peopleView(true)}})},v=>newEntry({title:v})),
       finder('Merge in the same person under another name',()=>[...allPeople()].filter(([x])=>x!==k).map(([x,y])=>[x,y.name]),x=>changePerson(x,name)),
-      h('p',{class:'help'},'Change the name at the top to rename them everywhere. If it holds two people, put a semicolon between them.'),ready?h('button',{class:'del',onclick:()=>delPerson(k)},'Delete person'):null)))}
+      h('p',{class:'help'},'Change the name at the top to rename them everywhere. If it holds two persons, put a semicolon between them.'),ready?h('button',{class:'del',onclick:()=>delPerson(k)},'Delete person'):null)))}
 function peoplePage(W){
   const all=[...allPeople()],list=(q?all.filter(([k])=>k.includes(personKey(q))):all).sort((a,b)=>(peopleBy==='count'?b[1].ids.length-a[1].ids.length:0)||a[1].name.localeCompare(b[1].name)),shown=peopleEvery?list:list.slice(0,300),none=[...S.entries.values()].filter(e=>!peopleOf(e).length).length;
   const nm=h('input',{placeholder:'Name someone new','aria-label':'Name someone new',disabled:!ready}),mk=()=>{const k=addPersons(nm.value)[0];if(k===undefined)return;refresh();openPerson(k)};nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mk()}};

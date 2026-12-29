@@ -20,24 +20,12 @@ await run(() => {
   e('dou', 'Double Indemnity', 'Billy Wilder', ['noir']); e('late', 'Later', 'Chantal Akerman', [], 'want'); e('late2', 'Later Still', 'Chantal Akerman', [], 'want');
   refresh(); setView('map'); fit(0);
 });
-const folkNow = () => run(() => folk.map(d => d.name).sort());
-const places = () => run(() => Object.fromEntries(everyPoint().map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])));
+const folkNow = () => run(() => nodes.map(d => d.name).sort());
+const places = () => run(() => Object.fromEntries(nodes.map(n => [n.id, [Math.round(n.x), Math.round(n.y)]])));
 
-await step('the map shows persons with two or more entries in the view', async () => {
-  assert.deepEqual(await folkNow(), ['Agnes Varda', 'Jean-Luc Godard']);
-  assert.equal(await page.locator('#folk .pers').count(), 2);
-  assert.deepEqual(await run(() => nodes.map(n => n.id).sort()), ['alp', 'bre', 'cleo', 'dou', 'faces']);
-});
-await step('opening an entry brings out who made it, and closing it lets them go', async () => {
-  const was = await places(); await run(() => select('entry', 'dou'));
-  assert.equal(await page.locator('#folk .pers[aria-label="Billy Wilder, person"]').count(), 1);
-  await run(() => select(null)); assert.equal(await page.locator('#folk .pers').count(), 2); assert.deepEqual(await places(), was);
-});
-await step('the menu shows every person or none, and is remembered', async () => {
-  await page.selectOption('#folkSel', 'all'); assert.deepEqual(await folkNow(), ['Agnes Varda', 'Billy Wilder', 'JR', 'Jean-Luc Godard']);
-  await page.selectOption('#folkSel', 'none'); assert.deepEqual(await folkNow(), []);
-  await saved(page); await page.reload(); await page.waitForFunction(() => ready); await page.click('#vMap'); assert.equal(await page.inputValue('#folkSel'), 'none');
-  await page.selectOption('#folkSel', 'some'); assert.equal((await folkNow()).length, 2);
+await step('the map shows everyone who made something in the view, and nothing else', async () => {
+  assert.deepEqual(await folkNow(), ['Agnes Varda', 'Billy Wilder', 'JR', 'Jean-Luc Godard']);
+  assert.equal(await page.locator('#folk .pers').count(), 4); assert.equal(await page.locator('#map .node').count(), 0);
 });
 await step('a person can be added without any entries', async () => {
   await page.click('#addBtn'); await page.click('#addMedium >> text="Person"');
@@ -53,7 +41,7 @@ await step('connecting a person to an entry and to another person, with notes', 
   await add.fill('Breath'); await add.press('Enter'); await panel.getByLabel('How are they related?').fill('His poster is in it');
   await add.fill('Wilder'); await add.press('Enter');
   assert.deepEqual(await run(() => endLinks('p:humphrey bogart').map(x => [x.o, x.l.note]).sort()), [['bre', 'His poster is in it'], ['p:billy wilder', '']]);
-  assert.ok((await folkNow()).includes('Billy Wilder')); assert.equal(await run(() => edges.length), 2);
+  assert.ok((await folkNow()).includes('Billy Wilder')); assert.equal(await run(() => edges.length), 3);
   await run(() => connect('p:humphrey bogart', 'bre')); assert.equal(await run(() => S.links.size), 2);
   await run(() => select('entry', 'bre')); assert.match(await panel.locator('.conns').textContent(), /Humphrey BogartPerson/);
   await panel.locator('.conns .go').click(); assert.deepEqual(await run(() => sel), {t: 'person', id: 'humphrey bogart'});
@@ -73,21 +61,18 @@ await step('a person can be in scenes, and shows on the board and in the scene',
   await run(() => { select(null); delScene('noir'); }); assert.deepEqual(await run(() => allPeople().get('humphrey bogart').scenes), []);
   await undo(); assert.deepEqual(await run(() => allPeople().get('humphrey bogart').scenes), ['noir']); await run(() => setView('map'));
 });
-await step('paths go through persons, and start and end at them', async () => {
-  await run(() => startRoute('bre', 'alp')); assert.deepEqual(await panel.locator('.chain .go').allTextContents(), ['Breathless', 'Jean-Luc Godard', 'Alphaville']);
-  assert.deepEqual(await panel.locator('.chain .step').allTextContents(), ['By', 'Also by them']); assert.equal(await page.locator('#credits .on').count(), 2);
-  await run(() => startRoute('p:jr', 'cleo')); assert.deepEqual(await panel.locator('.chain .go').allTextContents(), ['JR', 'Faces Places', 'Agnes Varda', 'Cleo']);
-  await run(() => { endRoute(); select('person', 'humphrey bogart'); }); await panel.getByText('+ Path from here').click(); await panel.getByLabel('Find a path to…').fill('Double'); await panel.getByLabel('Find a path to…').press('Enter');
-  assert.deepEqual(await panel.locator('.chain .go').allTextContents(), ['Humphrey Bogart', 'Billy Wilder', 'Double Indemnity']);
-  await run(() => endRoute());
+await step('paths go from person to person, also starting from an entry', async () => {
+  await run(() => startRoute('p:jr', 'bre')); assert.deepEqual(await panel.locator('.chain .go').allTextContents(), ['JR', 'Agnes Varda', 'Jean-Luc Godard']);
+  assert.deepEqual(await panel.locator('.chain .step').allTextContents(), ['Made Faces Places together', 'Cleo and Jean-Luc Godard']);
+  await run(() => { endRoute(); select('person', 'humphrey bogart'); }); await panel.getByText('+ Path from here').click(); await panel.getByLabel('Find a path to…').fill('Wild'); await panel.getByLabel('Find a path to…').press('Enter');
+  assert.deepEqual(await panel.locator('.chain .go').allTextContents(), ['Humphrey Bogart', 'Billy Wilder']); await run(() => endRoute());
 });
-await step('a shared scene links a person too, as a looser step', async () => {
-  assert.deepEqual(await run(() => { const keep = [...S.links]; S.links.clear(); linkMemo = null; const p = findPath('p:humphrey bogart', 'alp'); keep.forEach(([i, l]) => S.links.set(i, l)); relink(); return p; }), [{from: 'p:humphrey bogart', to: 'alp', scene: 'noir'}]);
+await step('a shared scene links persons too, as a looser step', async () => {
+  assert.deepEqual(await run(() => { const keep = [...S.links]; S.links.clear(); linkMemo = null; const p = findPath(['p:humphrey bogart'], ['p:jean-luc godard']); keep.forEach(([i, l]) => S.links.set(i, l)); relink(); return p; }), [{from: 'p:humphrey bogart', to: 'p:jean-luc godard', scene: 'noir'}]);
 });
-await step('Focus works around a person', async () => {
-  await run(() => { select(null); setFocus('p:agnes varda'); }); assert.deepEqual(await run(() => nodes.map(n => n.id).sort()), ['cleo', 'faces']);
-  await run(() => setFocus('p:agnes varda', 2)); assert.ok(await run(() => folk.some(d => d.key === 'jr'))); assert.match(await page.locator('#focus').textContent(), /Around Agnes Varda/);
-  await run(() => endFocus());
+await step('Focus shows someone and whom they are tied to, one step further each time', async () => {
+  await run(() => { select(null); setFocus('p:jr'); }); assert.deepEqual(await folkNow(), ['Agnes Varda', 'JR']);
+  await page.locator('#focus').getByText('Further').click(); assert.ok((await folkNow()).includes('Jean-Luc Godard')); assert.match(await page.locator('#focus').textContent(), /Around JR/); await run(() => endFocus());
 });
 await step('filters and search fade persons along with their entries', async () => {
   const faded = () => run(() => [...document.querySelectorAll('#folk .pers.dim')].map(g => g.__data__.name).sort());
