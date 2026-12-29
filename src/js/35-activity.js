@@ -12,13 +12,13 @@ const typing1=id=>{if(!typedFrom.has('entries/'+id))typedFrom.set('entries/'+id,
 const hush=()=>{hushed=true;queueMicrotask(()=>{hushed=false})};
 function did(x){if(hushed||restoring||!ready)return;if(!batch){const b=batch={on:[],was:new Map};queueMicrotask(()=>{batch=null;commit(b)})}batch.on.push(x)}
 function track(c,id,now){
-  if(c==='activity'||c==='tray'||c==='views')return;const k=c+'/'+id,was=typedFrom.get(k)||S[c].get(id);typedFrom.delete(k);if(was===now||hushed||restoring)return;
-  const T={entries:'e',people:'p',scenes:'s',lists:'l',links:'c'}[c],say=(k,x)=>did({k,t:T,id,...x}),off=(k,x)=>say(k,{off:true,...x});
+  if(c==='activity'||c==='tray'||c==='views'||c==='pins')return;const k=c+'/'+id,was=typedFrom.get(k)||S[c].get(id);typedFrom.delete(k);if(was===now||hushed||restoring)return;
+  const T={entries:'e',people:'p',scenes:'s',lists:'l',links:'c',projects:'j'}[c],say=(k,x)=>did({k,t:T,id,...x}),off=(k,x)=>say(k,{off:true,...x});
   if(c==='links'){if(!now)off('link');else if(!was||now.group&&now.group!==was.group)say('link',{a:now.a,b:now.b,...(now.group?{g:now.group}:{}),n:nameAt(now.a),sn:nameAt(now.b)});return}
   if(!now){if(was&&T!=='p')say('del',{n:was.title||was.name||''});return}
   const n=now.title||now.name||'';if(T==='l'){const had=new Set((was?.items||[]).map(x=>x.id)),has=new Set((now.items||[]).map(x=>x.id));if(was){for(const i of has)if(!had.has(i))did({k:'list',t:'e',id:i,n:S.entries.get(i)?.title||'',s:id,sn:n});for(const i of had)if(!has.has(i))did({k:'list',t:'e',id:i,s:id,off:true})}}
   if(!was&&(T!=='p'||now.added))say('add',{n});
-  if(T==='s'||T==='l')return;
+  if(T==='s'||T==='l'||T==='j')return;
   if(was||T==='p'){const a=was?.scenes||[],b=now.scenes||[];for(const s of b)if(!a.includes(s))say('scene',{n,s,sn:S.scenes.get(s)?.name||''});for(const s of a)if(!b.includes(s))off('scene',{s})
     if(!+was?.fav&&+now.fav)say('fav',{n});else if(+was?.fav&&!+now.fav)off('fav')}
   if(T==='p'||!was)return;
@@ -61,7 +61,7 @@ function allLines(){
 /* What a line is about, as it is now, or by the name it had */
 function about(t,id,n){
   const gone={name:n||allLines().names.get(id)||'Untitled'};
-  if(t==='s'||t==='c'&&S.scenes.has(id))return S.scenes.has(id)?{name:S.scenes.get(id).name,go:()=>openBoard(id)}:gone;if(t==='l')return S.lists.has(id)?{name:S.lists.get(id).name||'Untitled list',go:()=>openList(id)}:gone;
+  if(t==='s'||t==='c'&&S.scenes.has(id))return S.scenes.has(id)?{name:S.scenes.get(id).name,go:()=>openBoard(id)}:gone;if(t==='j')return S.projects.has(id)?{name:S.projects.get(id).name||'Untitled project',go:()=>openProject(id)}:gone;if(t==='l')return S.lists.has(id)?{name:S.lists.get(id).name||'Untitled list',go:()=>openList(id)}:gone;
   const o=endOf(id);if(!o||!exists(o))return gone;return isPerson(o)?{name:titleOf(o),go:()=>openPerson(keyOf(o))}:{name:S.entries.get(id).title||'Untitled',go:()=>select('entry',id),e:S.entries.get(id)}}
 /* The ids in a line that the search and filters leave, or null when it's hidden. What isn't an entry has nothing to filter by */
 function lineHits(l){
@@ -71,7 +71,7 @@ function lineHits(l){
   if(l.k==='link')return ok(l.a,about('c',l.a,l.n).name)||ok(l.b,about('c',l.b,l.sn).name)?[l.id]:null;
   return ok(l.id,[about(l.t,l.id,l.n).name,l.sn].join(' '))?[l.id]:null}
 /* ---------- the page ---------- */
-const lineWord={e:'entry',p:'person',s:'scene',l:'list',c:'connection'};
+const lineWord={e:'entry',p:'person',s:'scene',l:'list',c:'connection',j:'project'};
 function lineRow(l,hits,home){
   if(l.ids&&hits.length===1&&(l.c===1||l.ids.length>1))l={...l,ids:null,early:false,id:hits[0],n:l.ns?.[l.ids.indexOf(hits[0])]}; /* narrowed down to one, so name it */
   const key=(home?'h':'')+l.i,link=x=>x.go?h('button',{class:'go','data-k':'ac'+key+x.name,onclick:x.go},x.name):h('b',{},x.name),many=!!l.ids,n=hits.length<(l.ids?.length||0)?hits.length:l.c;

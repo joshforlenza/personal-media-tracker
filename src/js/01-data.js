@@ -1,5 +1,5 @@
 /* ---------- data ---------- */
-let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map,people:new Map,activity:new Map};
+let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map,people:new Map,activity:new Map,projects:new Map,pins:new Map};
 let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='home',q='',mediums=new Set;
 const queue=new Map,running=new Set,uid=()=>crypto.randomUUID().slice(0,18);
 const pair=(a,b)=>[a,b].sort().join('~');
@@ -7,8 +7,8 @@ const pair=(a,b)=>[a,b].sort().join('~');
 const lost=new Map;let lostNote=false;
 function retryLost(){for(const[k,d]of lost)if(!queue.has(k))queue.set(k,d);lost.clear();pump()}
 function sayLost(){if(lost.size){lostNote=true;const n=[...lost.keys()].filter(k=>!k.startsWith('activity/')).length;note(`${n<2?'A change isn’t':n.toLocaleString()+' changes aren’t'} saved yet. Keep this page open.`,'Try again',retryLost)}else if(lostNote){lostNote=false;note()}}
-function put(c,id,data){track(c,id,data);if(c!=='activity')inScene=linkMemo=null;if(c==='people')peopleCache=null;S[c].set(id,data);if(!demo&&db){queue.set(c+'/'+id,data);pump(c+'/'+id)}}
-function drop(c,id){track(c,id,null);if(c!=='activity')inScene=linkMemo=null;if(c==='people')peopleCache=null;S[c].delete(id);if(!demo&&db){queue.set(c+'/'+id,null);pump(c+'/'+id)}}
+function put(c,id,data){track(c,id,data);if(c!=='activity')inScene=linkMemo=projMemo=null;if(c==='people')peopleCache=null;S[c].set(id,data);if(!demo&&db){queue.set(c+'/'+id,data);pump(c+'/'+id)}}
+function drop(c,id){track(c,id,null);if(c!=='activity')inScene=linkMemo=projMemo=null;if(c==='people')peopleCache=null;S[c].delete(id);if(!demo&&db){queue.set(c+'/'+id,null);pump(c+'/'+id)}}
 let failed=0;
 async function pump(k){
   if(k&&running.has(k))return;

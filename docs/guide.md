@@ -9,6 +9,7 @@ How the app works and how to do the common things. For installing it, see the [R
 - [The pages](#the-pages)
 - [Persons, groups and connections](#persons-groups-and-connections)
 - [Scenes and boards](#scenes-and-boards)
+- [Projects and pins](#projects-and-pins)
 - [Finding things: search, filters and views](#finding-things-search-filters-and-views)
 - [Changing many at once](#changing-many-at-once)
 - [Backing up and restoring](#backing-up-and-restoring)
@@ -26,8 +27,12 @@ How the app works and how to do the common things. For installing it, see the [R
 | **Tag** | A short word for anything else, such as a mood or “rewatch”. |
 | **Connection** | A link between two entries, two persons, or one of each, with a note saying how they relate. Two scenes can be connected too. |
 | **List** | A set you pick and put in order yourself. |
+| **Project** | A page for a question you're working on, with what belongs to it, your notes and a to-do list. |
+| **Pin** | Something on your mind now, kept at the top of Home. |
 | **View** | A saved set of filters, with its own map. |
 | **Tray** | Where imported entries wait until you add them. |
+
+**List, scene or project?** A list puts things in order, a scene says where they belong, and a project holds your thinking about them.
 
 **Scene, genre or tag?** If you'd want to see it as an area on the map or collect images for it, make it a scene. If it's a genre, use **+ Genre** on the entry. For anything else, use a tag.
 
@@ -70,6 +75,10 @@ Press **Start** in Up next. It moves to In progress on Home, and its plan is rem
 - **Like** says you enjoyed it, whatever its rating. Like as many as you want.
 - **Favorite** is for the few that matter most. Favorites have a row on Home, where you can drag them into order. Persons can be favorites too.
 
+### It's on my mind
+
+Press **Pin** on an entry, person, scene, connection or project. It stays at the top of Home until you unpin it, with a line for why it's there. If there's a question behind it, start a [project](#projects-and-pins).
+
 ### I want to know how two people connect
 
 Open a person, choose **+ Path from here** and pick someone else. The path goes through what they made together, connections you added and scenes they share. If nothing else leads there, it crosses between scenes you connected.
@@ -103,13 +112,15 @@ You can import a newer export later. Only what's new comes in.
 
 ## The pages
 
-**Home** shows what's in progress, what's planned for the next week, what you finished lately, your favorites and your latest activity. Searching here looks through everything, including the tray.
+**Home** shows what you've pinned, what's in progress, what's planned for the next week, what you finished lately, your favorites and your latest activity. Searching here looks through everything, including the tray.
 
 **Up next** holds everything you haven't started, with plans first. Plan, start or finish things from here.
 
 **Diary** lists everything you finished, a year at a time. Click a day, a note or **Edit** to change that time.
 
 ![The Diary](images/diary.png)
+
+**Projects** holds the questions you're working on. See [Projects and pins](#projects-and-pins).
 
 **Map** shows the people behind your entries. See [the next section](#persons-groups-and-connections).
 
@@ -180,11 +191,33 @@ Loose images, notes and links stay on the board and don't count as entries. Clic
 
 Deleting a scene keeps its entries, but its loose images, notes, links and connections go with it.
 
+## Projects and pins
+
+![A project](images/project.png)
+
+**Starting one.** Open **Projects**, type a name and press **Create project**. Under the name, write what you want to find out. A project is **Active**, **Paused** or **Done**.
+
+**What belongs to it.** Use **Add something from your library** to put in entries, persons, scenes and connections. If something isn't in your library yet, type its name to create it. Each has a line for why it matters here, which stays in the project and leaves the entry's own notes alone. You can also use **+ Project** on an entry or person, or add many entries at once from the Table.
+
+**Sections** divide a project any way you like. Name them, add more with **+ Section**, and drag things between them or use the arrows. Something can be in a project only once.
+
+**To-do** is for questions and tasks. Tick one off when it's settled, and click it to add an answer or a note.
+
+**Notes** are for passing thoughts. Each keeps its date, and can be about something in the project.
+
+**Might belong here** suggests things connected to what's in the project, by the same person or in the same scene, and says why. **Add** puts one in the last section, and × stops suggesting it. Nothing is added by itself.
+
+**Show on map** shows only the project's persons and how they're tied. A project is also in the view menu, so the Table, Diary and Stats can show just that. A scene in a project brings in everything in it.
+
+Deleting a project leaves everything in it in your library.
+
+**Pin, favorite or plan?** Pin what you're thinking about now, make a favorite of what you love, and plan what you want to get to.
+
 ## Finding things: search, filters and views
 
 **Search** looks through titles, names, notes and more. On Home it finds everything, and on other pages it narrows down what you see.
 
-**Filters** work on every page except Home and Persons. Within one group, such as Decade, an entry needs to match any of your choices. Across groups it has to match them all.
+**Filters** work on every page except Home, Projects and Persons. Searching on Projects looks through the project that's open, or through names and questions. Within one group, such as Decade, an entry needs to match any of your choices. Across groups it has to match them all.
 
 **Views** decide what most pages show. Choose one at the left of the filters:
 
@@ -194,13 +227,13 @@ Deleting a scene keeps its entries, but its loose images, notes, links and conne
 
 To make your own, set some filters, then use **Save as a view** in the Filters panel. New entries join it when they match, and it keeps its own map.
 
-Home, Up next, Scenes, Persons, Lists and Activity show everything they hold, whatever the view.
+Home, Up next, Projects, Scenes, Persons, Lists and Activity show everything they hold, whatever the view.
 
 **Genres and tags** can be renamed, merged or deleted under **Manage genres** and **Manage tags** in the Filters panel.
 
 ## Changing many at once
 
-Tick entries in the Table, or hold Shift and click persons on the map to select their entries, then choose **Edit**. You can set their status, medium, rating, year and dates, and add or remove persons, scenes, genres and tags.
+Tick entries in the Table, or hold Shift and click persons on the map to select their entries, then choose **Edit**. You can set their status, medium, rating, year and dates, add or remove persons, scenes, genres and tags, and add them to a list or project.
 
 To change everything that matches a filter, set it and choose **Edit all of these** in the Filters panel.
 

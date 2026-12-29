@@ -16,7 +16,7 @@ function setFavPerson(k,n){const id=recFor(k);put('people',id,withLove(S.people.
 const loveBtn=(k,t,on,fn,x={})=>h('button',{class:'love '+k,disabled:!ready,'aria-pressed':String(on),onclick:fn,...x},sign(k),t);
 function loveBox(id){
   const e=S.entries.get(id),go=x=>{setLove(id,x);refresh();renderPanel()};
-  return h('div',{class:'loves'},loveBtn('like','Like',!!e.liked,()=>go({liked:!S.entries.get(id).liked})),loveBtn('fav','Favorite',!!+e.fav,()=>go({fav:+S.entries.get(id).fav?0:nextFav()})))}
+  return h('div',{class:'loves'},loveBtn('like','Like',!!e.liked,()=>go({liked:!S.entries.get(id).liked})),loveBtn('fav','Favorite',!!+e.fav,()=>go({fav:+S.entries.get(id).fav?0:nextFav()})),pinBtn('e:'+id))}
 const favBtn=(k,redraw)=>loveBtn('fav','Favorite',favPerson(k),()=>{setFavPerson(k,favPerson(k)?0:nextFav());refresh();redraw()});
 function moveFav(key,to){ /* to: another key to take the place of, or a step */
   const l=favs(),i=l.findIndex(x=>x.key===key),j=typeof to==='number'?i+to:l.findIndex(x=>x.key===to);if(i<0||j<0||j>=l.length||i===j)return;

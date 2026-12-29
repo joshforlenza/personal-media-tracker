@@ -64,11 +64,11 @@ function tieOf(id){
 let sig='';
 function graph(){
   if(view!=='map'){behind=true;return}
-  const old=new Map(nodes.map(n=>[n.id,n])),F=focus&&exists(focus.id)?around():null,on=new Set(routeIds()),free=lens==='mine'||lens==='all';
+  const old=new Map(nodes.map(n=>[n.id,n])),F=focus&&exists(focus.id)?around():null,on=new Set(routeIds()),free=lens==='mine'||lens==='all',pj=projLens()?projSet().who:null;
   const seen=new Set;for(const[i,e]of S.entries)if(F||inView(i,e))seen.add(i);
   const scenes=new Map,count=(m,s)=>m.set(s,(m.get(s)||0)+1);
   nodes=[];for(const[key,p]of allPeople()){
-    const id='p:'+key,own=p.ids.filter(i=>seen.has(i));if(F?!F.has(id):!own.length&&!on.has(id)&&!(free&&(p.own||lens==='all'&&!p.ids.length)))continue;
+    const id='p:'+key,own=p.ids.filter(i=>seen.has(i));if(F?!F.has(id):!own.length&&!on.has(id)&&!pj?.has(id)&&!(free&&(p.own||lens==='all'&&!p.ids.length)))continue;
     const n=old.get(id)||{id},c=new Map;for(const i of own)for(const s of scenesOf(S.entries.get(i)))count(c,s);
     if(!old.has(id)&&pos[id])[n.x,n.y]=pos[id];const home=p.scenes[0]||(c.size?[...c].reduce((a,b)=>b[1]>a[1]?b:a)[0]:'');
     n.was=n.home;
