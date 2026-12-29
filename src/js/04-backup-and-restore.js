@@ -10,7 +10,7 @@ const linksOf=id=>[...S.links.values()].filter(l=>(l.a===id||l.b===id)&&S.entrie
 function asData(){savePos();const T=i=>S.entries.get(i)?.title||'';return{app:'media-index',version:1,exported:new Date().toISOString(),
   scenes:[...S.scenes].map(([id,s])=>({id,...s,...(parentOf(id)?{parentName:S.scenes.get(parentOf(id)).name}:{})})),
   entries:sorted().map(([id,e])=>({id,...e,sceneNames:scenesOf(e).map(i=>S.scenes.get(i).name)})),
-  connections:[...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).map(l=>({from:l.a,to:l.b,fromTitle:T(l.a),toTitle:T(l.b),note:l.note||''})),lists:[...S.lists].map(([id,l])=>({id,...l,items:inList(l).map(x=>({...x,title:S.entries.get(x.id).title}))})),tray:trayItems(),layout:pos}}
+  connections:[...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).map(l=>({from:l.a,to:l.b,fromTitle:T(l.a),toTitle:T(l.b),note:l.note||''})),lists:[...S.lists].map(([id,l])=>({id,...l,items:inList(l).map(x=>({...x,title:S.entries.get(x.id).title}))})),views:[...S.views].map(([id,v])=>({id,...v})),tray:trayItems(),layout:layouts.all,viewLayouts:Object.fromEntries(Object.entries(layouts).filter(([i])=>i!=='all'&&(BUILT[i]||S.views.has(i))))}}
 function asText(){const ind=(s,p)=>s.split('\n').map(x=>p+x).join('\n'),out=['Personal media tracker, '+today(),''];
   const tree=(i,d,seen)=>{if(seen.has(i))return;seen.add(i);const s=S.scenes.get(i);out.push('  '.repeat(d+1)+s.name+(s.notes?': '+s.notes.replace(/\s*\n\s*/g,' '):''));kidsOf(i).forEach(k=>tree(k,d+1,seen))};
   const seen=new Set;if(S.scenes.size){out.push('SCENES');[...S.scenes.keys()].filter(i=>!parentOf(i)).forEach(i=>tree(i,0,seen));out.push('')}
@@ -40,11 +40,12 @@ async function restore(replace){
     for(const f of Array.isArray(x.files)?x.files:[]){if(known.has(f.id)){files.push(f);continue}const z=byId.get(f.id);
       try{if(!z||!assets)throw 0;const b=new File([await z.async('blob')],f.name||'file',{type:f.type||''}),r=await assets.upload(b);files.push({id:r.id,name:f.name,type:f.type||r.contentType})}catch{miss++}}
     const{id,...e}=x;make.push([id,{...e,title:String(e.title||''),scenes:Array.isArray(e.scenes)?e.scenes:[],files}])}
-  if(replace){if(d.layout&&typeof d.layout==='object')pos=d.layout;const keep={entries:new Set(make.map(x=>x[0])),scenes:new Set(sc.map(x=>x.id)),links:new Set,tray:new Set,lists:new Set((d.lists||[]).filter(ok).map(x=>x.id))};for(const c of Object.keys(S))for(const id of[...S[c].keys()])if(!keep[c].has(id))drop(c,id)}
+  if(replace){if(d.layout&&typeof d.layout==='object'){layouts={...Object.fromEntries(Object.entries(d.viewLayouts||{}).filter(x=>x[1]&&typeof x[1]==='object')),all:d.layout};loadPos()}const keep={entries:new Set(make.map(x=>x[0])),scenes:new Set(sc.map(x=>x.id)),links:new Set,tray:new Set,lists:new Set((d.lists||[]).filter(ok).map(x=>x.id)),views:new Set((d.views||[]).filter(ok).map(x=>x.id))};for(const c of Object.keys(S))for(const id of[...S[c].keys()])if(!keep[c].has(id))drop(c,id)}
   for(const{id,parentName,...s}of sc)if(replace||!S.scenes.has(id))put('scenes',id,{...s,name:String(s.name||'Unnamed')});
   for(const[id,e]of make)put('entries',id,e);
   for(const l of d.connections||[])if(l&&S.entries.has(l.from)&&S.entries.has(l.to)&&l.from!==l.to&&!S.links.has(pair(l.from,l.to)))put('links',pair(l.from,l.to),{a:l.from,b:l.to,note:String(l.note||'')});
   for(const{id,...l}of(d.lists||[]).filter(ok))if(replace||!S.lists.has(id))put('lists',id,{...l,name:String(l.name||'Untitled list'),items:(Array.isArray(l.items)?l.items:[]).filter(ok).map(x=>({id:x.id,note:String(x.note||'')}))});
+  for(const{id,...v}of(d.views||[]).filter(ok))if(replace||!S.views.has(id))put('views',id,cleanView(v));
   const have=new Set([...trayItems().map(x=>x.id),...S.entries.keys()]);addTray((d.tray||[]).filter(x=>ok(x)&&x.title&&!have.has(x.id)));
   if(replace&&local){const used=new Set([...S.entries.values()].flatMap(e=>(e.files||[]).map(f=>f.id)));for(const id of known)if(!used.has(id))assets.delete(id).catch(()=>{})}
   $('#panel').inert=false;res=null;focus=null;curList=null;bars();clearFilters();bsel.clear();if(replace){nodes=[];hubs=[];framed=false;sig=''}refresh();select(null);fit();

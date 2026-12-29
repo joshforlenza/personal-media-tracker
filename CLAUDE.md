@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs` and `tests/home.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs` and `tests/views.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -12,11 +12,12 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 - `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code. `99-start.js` calls `boot()` and stays last
 
 ## Data
-`S` holds five Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
+`S` holds six Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id)
 - `links`: a, b, note. Key is `pair(a, b)`
 - `lists`: name, notes, ranked, look, items[{id,note}]
+- `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
 - `tray`: chunks of imported items waiting to be placed, `{items: []}`
 
 Rules that are easy to break:
@@ -27,6 +28,9 @@ Rules that are easy to break:
 - Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
+- `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
+- `nodes` holds only what the open view shows, plus whatever a path or Focus needs. Never treat it as every entry
+- `pos` is the open view's layout, from `layouts`. Everything keeps the old `positions` key and the `layout` field in backups
 - `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
 - A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
 - `node.ring`, `fill` and `out` are drawn only by `glyph()`
@@ -40,6 +44,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 ## Product decisions
 - Local-first, one person, no account. Hosting with sync is wanted later
 - No AI features: they were built and removed on purpose so the app stands alone
+- My map leaves out things not yet started. Anything added that the open view leaves out must say so (`sayLeftOut`, `leftOutText`)
 - Imports go to the tray, never straight to the map
 - Shapes show medium, fill level shows status, colour shows scene
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
@@ -55,11 +60,10 @@ The app was first called Media index. These still say `media-index` on purpose: 
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
-2. Saved views that each draw their own map, with things not yet started off the main map by default
-3. Scene boards: a scene as a grid of images, titles and notes. Then a quieter look with muted colours
-4. Tags, a month view for finished and planned things, a page for each person
-5. Connection types, public pages for a scene or list
-6. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+2. Scene boards: a scene as a grid of images, titles and notes. Then a quieter look with muted colours
+3. Tags, a month view for finished and planned things, a page for each person
+4. Connection types, public pages for a scene or list
+5. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 
 ## Privacy
 Never commit backups, exports or anything from the user's index.

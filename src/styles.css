@@ -189,3 +189,6 @@ main:has(#panel:not([hidden])) :is(#stats,#lists,#home){right:0;bottom:68%}#vBac
 @media (max-width:720px){.plan input,#home .find input{font-size:16px}}
 .pset{display:flex;gap:10px}.pset input{flex:1;min-width:0}.pset button{white-space:nowrap}
 #home .shelf{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:20px 14px;align-items:start}#home .artb{height:96px}#home .artb svg{height:96px;width:96px;margin:0 0 -11px -7px}
+#lens{height:30px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-weight:600;padding:0 6px;margin-right:4px;max-width:200px}
+.key #wantBtn{padding-left:9px;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:720px){#lens{font-size:16px;max-width:150px}}

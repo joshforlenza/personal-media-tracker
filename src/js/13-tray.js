@@ -23,11 +23,11 @@ function trayPanel(P,bar){
   const upd=()=>{const s=tsel.size;
     n.textContent=s?plural(s,'entry')+' selected':'';
     set(acts,s?null:h('p',{class:'help',style:'margin:0'},'Tick some entries, then choose the scene they belong in.'),
-      s?h('button',{class:'quiet',onclick:()=>{const ids=place([...tsel].map(id=>({id})));refresh();renderPanel();fit();toast(`Placed ${plural(ids.length,'entry')}.`,()=>unplace(ids))}},'Place without a scene'):null,
+      s?h('button',{class:'quiet',onclick:()=>{const ids=place([...tsel].map(id=>({id})));refresh();renderPanel();fit();toast(`Placed ${plural(ids.length,'entry')}.`+leftOutText(ids),()=>unplace(ids))}},'Place without a scene'):null,
       s?h('button',{class:'quiet',onclick:()=>{const g=takeTray([...tsel]);tsel.clear();refresh();renderPanel();toast(`Removed ${plural(g.length,'entry')} from the tray.`,()=>{addTray(g);refresh();if(sel?.t==='tray')renderPanel()})}},'Remove'):null);
     find.hidden=!s};
   const find=finder('Place in a scene, or name a new one',()=>[...S.scenes].map(([i,o])=>[o.name,sceneLabel(i)]),v=>go(v),v=>go(v));
-  const go=v=>{const ids=place([...tsel].map(id=>({id,scenes:[v]})));refresh();renderPanel();fit();toast(`Placed ${plural(ids.length,'entry')} in ${v}.`,()=>unplace(ids))};
+  const go=v=>{const ids=place([...tsel].map(id=>({id,scenes:[v]})));refresh();renderPanel();fit();toast(`Placed ${plural(ids.length,'entry')} in ${v}.`+leftOutText(ids),()=>unplace(ids))};
   const rows=()=>{const r=shown();set(box,h('div',{class:'bar'},h('button',{onclick:()=>{const on=r.every(x=>tsel.has(x.id));r.forEach(x=>on?tsel.delete(x.id):tsel.add(x.id));rows()}},r.length&&r.every(x=>tsel.has(x.id))?'Select none':`Select all ${r.length.toLocaleString()}`),n),
     ...r.slice(0,tshow).map(x=>check(tsel.has(x.id),v=>{v?tsel.add(x.id):tsel.delete(x.id);upd()},h('b',{},x.title),h('small',{},[by(x),STATUS[x.status]].filter(Boolean).join('. ')))),
     r.length>tshow?h('button',{class:'quiet',onclick:()=>{tshow+=300;rows()}},'Show more'):null,r.length?null:h('p',{class:'help'},'Nothing in the tray matches.'));upd()};

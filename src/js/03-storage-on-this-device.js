@@ -11,7 +11,7 @@ async function openLocal(){
   let t;if(ch)ch.onmessage=()=>{clearTimeout(t);t=setTimeout(async()=>{for(const[k,b]of await both('files'))if(!urls.has(k))addUrl(k,b);fire()},250)};
   const told=()=>ch?.postMessage(1);
   getBlob=f=>run('files','readonly',o=>o.get(f.id));local=true;navigator.storage?.persist?.().catch(()=>{});
-  return{db:{collection:c=>({onSnapshot:f=>{subs.push([c,f]);if(subs.length===5)fire()}}),doc:k=>({set:v=>run('docs','readwrite',o=>o.put(v,k)).then(told),delete:()=>run('docs','readwrite',o=>o.delete(k)).then(told)})},
+  return{db:{collection:c=>({onSnapshot:f=>{subs.push([c,f]);if(subs.length===Object.keys(S).length)fire()}}),doc:k=>({set:v=>run('docs','readwrite',o=>o.put(v,k)).then(told),delete:()=>run('docs','readwrite',o=>o.delete(k)).then(told)})},
     assets:{upload:async b=>{const id=crypto.randomUUID();await run('files','readwrite',o=>o.put(b,id));addUrl(id,b);told();return{id,contentType:b.type}},delete:async id=>{await run('files','readwrite',o=>o.delete(id));URL.revokeObjectURL(urls.get(id));urls.delete(id)}}};
 }
 

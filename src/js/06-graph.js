@@ -1,22 +1,29 @@
 /* ---------- graph ---------- */
 const svg=d3.select('#map'),world=d3.select('#world');let k=1,sim,nodes=[],hubs=[],edges=[],pos={},framed=false;
-try{pos=JSON.parse(localStorage.getItem('positions')||'{}')}catch{}
+/* Each view keeps its own positions. `pos` is the open view's; Everything keeps the original key */
+let lens='mine',layouts={all:{}};
+try{layouts={...JSON.parse(localStorage.getItem('viewPositions')||'{}'),all:JSON.parse(localStorage.getItem('positions')||'{}')};lens=localStorage.getItem('view')||'mine'}catch{}
+const loadPos=()=>{pos=layouts[lens]??=lens==='mine'?{...layouts.all}:{}};loadPos();
 const zoom=d3.zoom().scaleExtent([.15,4]).on('zoom',e=>{k=e.transform.k;world.attr('transform',e.transform);svg.classed('far',k<.55);sizeNames()});
 svg.call(zoom).on('dblclick.zoom',null).on('click',e=>{if(e.target===svg.node()){connecting?stopConnect():select(null)}});
 const scenesOf=e=>(e.scenes||[]).filter(s=>S.scenes.has(s));
 sim=d3.forceSimulation().force('charge',d3.forceManyBody().strength(d=>d.hub?-1500:-130).distanceMax(700))
  .force('link',d3.forceLink().id(d=>d.id).distance(d=>d.nest?170:d.hub?70:120).strength(d=>d.nest?.5:d.hub?.32:.05))
  .force('col',d3.forceCollide(d=>d.hub?0:42)).force('x',d3.forceX().strength(.035)).force('y',d3.forceY().strength(.05)).on('tick',draw).on('end',savePos).stop();
-let mypos=null;function savePos(){if(focus)return;pos=Object.fromEntries([...nodes,...hubs].filter(n=>n.x!=null).map(n=>[n.id,[Math.round(n.x),Math.round(n.y)]]));if(!demo)try{localStorage.setItem('positions',JSON.stringify(pos))}catch{}}
+let mine=null;function savePos(){if(focus||!nodes.length)return;
+  const here=i=>i.startsWith('h:')?S.scenes.has(i.slice(2)):S.entries.has(i);
+  pos=layouts[lens]={...Object.fromEntries(Object.entries(pos).filter(x=>here(x[0]))),...Object.fromEntries([...nodes,...hubs].filter(n=>n.x!=null).map(n=>[n.id,[Math.round(n.x),Math.round(n.y)]]))};
+  if(!demo)try{const{all,...rest}=layouts;lens==='all'?localStorage.setItem('positions',JSON.stringify(all)):localStorage.setItem('viewPositions',JSON.stringify(rest))}catch{}}
 let sig='';
 function graph(){
   const old=new Map([...nodes,...hubs].map(n=>[n.id,n]));
   const mk=(id,hub,near)=>{let n=old.get(id);if(!n){n={id,hub};const p=pos[id]||near&&[near.x+30*Math.random(),near.y+30];if(p){n.x=p[0];n.y=p[1]}}return n};
-  const F=focus&&S.entries.has(focus.id)?around():null,ent=[...S.entries].filter(([i])=>!F||F.has(i)),inF=F&&new Set(ent.flatMap(([,e])=>allScenes(e)));
-  hubs=[...S.scenes.keys()].filter(i=>!F||inF.has(i)).map(id=>mk('h:'+id,true));hubs.forEach(x=>{x.deep=lineage(x.id.slice(2)).length});hubs.sort((a,b)=>a.deep-b.deep);
+  const F=focus&&S.entries.has(focus.id)?around():null,on=new Set(route?[route.a,route.b,...routeIds()]:[]),ent=[...S.entries].filter(([i,e])=>F?F.has(i):on.has(i)||inView(i,e)),shown=new Set(ent.map(x=>x[0])),inF=F||lens!=='all'?new Set(ent.flatMap(([,e])=>allScenes(e))):null;
+  if(!F&&lens==='mine'){const used=new Set([...S.entries.values()].flatMap(allScenes));for(const i of S.scenes.keys())if(!used.has(i))inF.add(i)} /* a scene with nothing in it yet still shows */
+  hubs=[...S.scenes.keys()].filter(i=>!inF||inF.has(i)).map(id=>mk('h:'+id,true));hubs.forEach(x=>{x.deep=lineage(x.id.slice(2)).length});hubs.sort((a,b)=>a.deep-b.deep);
   const tall=new Map;for(const x of[...hubs].reverse()){const i=x.id.slice(2),p=parentOf(i);x.tall=tall.get(i)||0;if(p)tall.set(p,Math.max(tall.get(p)||0,x.tall+1))}const H=new Map(hubs.map(x=>[x.id,x]));
   nodes=ent.map(([id,e])=>{const f=H.get('h:'+scenesOf(e)[0]);const n=mk(id,false,f&&f.x!=null?f:null);n.e=e;return n});
-  edges=[...S.links].filter(([,l])=>S.entries.has(l.a)&&S.entries.has(l.b)&&(!F||F.has(l.a)&&F.has(l.b))).map(([id,l])=>({id,l,source:l.a,target:l.b}));
+  edges=[...S.links].filter(([,l])=>S.entries.has(l.a)&&S.entries.has(l.b)&&shown.has(l.a)&&shown.has(l.b)).map(([id,l])=>({id,l,source:l.a,target:l.b}));
   const mem=nodes.flatMap(n=>scenesOf(n.e).map(s=>({source:n.id,target:'h:'+s,hub:true})));
   for(const x of hubs){const p=parentOf(x.id.slice(2));if(p&&H.has('h:'+p))mem.push({source:x.id,target:'h:'+p,hub:true,nest:true})}
   const s2=JSON.stringify([nodes.map(n=>n.id),mem.map(m=>m.source+m.target),edges.map(e=>e.id),hubs.map(x=>x.id)]);
@@ -68,12 +75,13 @@ function draw(){
 }
 const placeLoose=()=>d3.select('#loose').selectAll('line').attr('x1',d=>d.source.x||0).attr('y1',d=>d.source.y||0).attr('x2',d=>d.target.x||0).attr('y2',d=>d.target.y||0);
 function sizeNames(){d3.select('#names').selectAll('text').attr('font-size',Math.min(64,Math.max(17,22/k))).attr('x',d=>d.lx||0).attr('y',d=>d.ly||0)}
-function hit(id,e){
+const hit=(id,e)=>inView(id,e)&&passes(id,e);
+function passes(id,e){
   if(!e||mediums.size&&!mediums.has(med(e)))return false;
   for(const k in flt)if(flt[k].size&&!GROUPS[k][1](id,e).some(v=>flt[k].has(v)))return false;
   return!q||textHit(e)}
-function textHit(e){
-  return[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name)].join(' ').toLowerCase().includes(q);
+function textHit(e,t=q){
+  return[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name)].join(' ').toLowerCase().includes(t);
 }
 function mark(){
   timeMark();
@@ -81,8 +89,8 @@ function mark(){
   if(id)for(const e of edges){const a=e.l.a,b=e.l.b;if(a===id)near.add(b);if(b===id)near.add(a)}
   const steps=!connecting&&route?.steps||null,via=steps&&new Set(routeIds()),used=steps&&new Set(steps.map(s=>s.link||'h:'+s.scene)); /* a path outshines filters and scenes */
   const inS=!steps&&sel?.t==='scene'?sel.id:null;
-  d3.select('#nodes').selectAll('g.node').classed('sel',d=>d.id===id||bsel.has(d.id)).classed('via',d=>!!via?.has(d.id)).classed('dim',d=>via?!via.has(d.id)&&d.id!==id:!hit(d.id,d.e)||(inS&&!allScenes(d.e).includes(inS)));
-  const ok=new Set(nodes.filter(d=>hit(d.id,d.e)).map(d=>d.id)),lit=new Set(nodes.filter(d=>ok.has(d.id)).flatMap(d=>allScenes(d.e).map(s=>'h:'+s))),inner=inS&&new Set(within(inS)),fade=d=>used?!used.has(d.id):inS?!inner.has(d.id.slice(2)):(nFilters()||q)&&!lit.has(d.id);
+  d3.select('#nodes').selectAll('g.node').classed('sel',d=>d.id===id||bsel.has(d.id)).classed('via',d=>!!via?.has(d.id)).classed('dim',d=>via?!via.has(d.id)&&d.id!==id:!passes(d.id,d.e)||(inS&&!allScenes(d.e).includes(inS)));
+  const ok=new Set(nodes.filter(d=>passes(d.id,d.e)).map(d=>d.id)),lit=new Set(nodes.filter(d=>ok.has(d.id)).flatMap(d=>allScenes(d.e).map(s=>'h:'+s))),inner=inS&&new Set(within(inS)),fade=d=>used?!used.has(d.id):inS?!inner.has(d.id.slice(2)):(nFilters()||q)&&!lit.has(d.id);
   const on=d=>used?used.has(d.id):id&&(d.l.a===id||d.l.b===id);
   d3.select('#edges').selectAll('line').attr('class',d=>'edge'+(on(d)?' on':'')+((used?!on(d):!ok.has(d.l.a)||!ok.has(d.l.b))?' dim':''));
   const at=new Map(nodes.map(n=>[n.id,n]));
