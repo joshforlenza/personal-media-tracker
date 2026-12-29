@@ -115,7 +115,7 @@ await step('each view keeps its own layout, and the choice, after a reload', asy
   await choose('All noir'); await move(-300, 40);
   assert.deepEqual(await page.evaluate(() => [layouts.all.Seen, layouts[lens].Seen]), [[900, 900], [-300, 40]]);
   await page.waitForFunction(() => !queue.size && !running.size && !timers.size);
-  await page.reload(); await page.waitForFunction(() => ready && nodes.length);
+  await page.reload(); await page.waitForFunction(() => ready); await page.click('#vMap'); await page.waitForFunction(() => nodes.length);
   assert.equal(await page.evaluate(() => lensName()), 'All noir');
   const [x, y] = await at(); assert.ok(Math.hypot(x + 300, y - 40) < 60, `${x},${y}`);
   assert.deepEqual(await page.evaluate(() => layouts.all.Seen), [900, 900]);

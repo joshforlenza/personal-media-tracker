@@ -7,7 +7,7 @@ function toList(lid,ids){const l=S.lists.get(lid),n=ids.filter(i=>!l.items.some(
 const listOpts=()=>[...S.lists].map(([i,l])=>[i,l.name||'Untitled list']);
 function listFinder(ids,done){return finder('Add to a list, or name a new one',listOpts,i=>{const n=toList(i,ids);toast(n?`Added to ${S.lists.get(i).name}.`:'Already in that list.');done()},v=>{newList(v,ids);toast(`Created ${v}.`);done()})}
 function openList(i){select(null);curList=i;setView('lists')}
-function art(e){const f=(e.files||[]).find(f=>(f.type||'').startsWith('image/'));if(f&&fileUrl(f.id))return h('img',{src:fileUrl(f.id),alt:'',loading:'lazy',draggable:false});
+function art(e){const f=(e.files||[]).find(f=>(f.type||'').startsWith('image/'));if(f&&hasFile(f.id))return withFile(h('img',{alt:'',loading:'lazy',draggable:false}),'src',f.id);
   const s=d3.create('svg').attr('viewBox','-26 -26 52 52').attr('aria-hidden','true'),g=s.append('g').attr('class','node');g.append('path').attr('class','ring');g.append('g').attr('class','fill');g.append('path').attr('class','out');glyph(g,{...e,status:'done'},g.node());return s.node()}
 function listsView(force){
   if(view!=='lists')return;const L=$('#lists');if(!force&&L.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;

@@ -92,7 +92,7 @@ section h3{font-size:15px;margin:0 0 8px;font-weight:700}
 .swatches{display:flex;gap:8px;margin:10px 0}
 .swatches button{width:28px;height:28px;border-radius:50%;background:var(--c)}
 .swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
-#list{position:absolute;inset:50px 0 0;overflow:auto;padding:0 var(--edge) 60px}.tcard{background:var(--surface);--well:var(--ground);border-radius:var(--r3);overflow-x:auto}
+#list{overflow-anchor:none;position:absolute;inset:50px 0 0;overflow:auto;padding:0 var(--edge) 60px}.tcard{background:var(--surface);--well:var(--ground);border-radius:var(--r3);overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:640px}th:first-child,td:first-child{padding-left:20px}
 th{text-align:left;font-size:13px;font-weight:500;color:var(--soft);padding:14px 14px 8px 0}
 td{padding:10px 14px 10px 0;border-top:1px solid var(--hair);vertical-align:top}

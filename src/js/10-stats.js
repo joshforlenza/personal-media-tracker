@@ -29,9 +29,9 @@ function statsView(){
   const time=one?columns('Through the year',d3.range(12).map(m=>({label:new Date(2000,m,1).toLocaleDateString([],{month:innerWidth<=720?'narrow':'short'}),title:new Date(stYear,m,1).toLocaleDateString([],{month:'long',year:'numeric'}),list:ev.filter(x=>x.m===m)})),noM?`${noM.toLocaleString()} more ${noM===1?'has':'have'} a year but no month.`:''):
     columns('Year by year',d3.range(years.at(-1),years[0]+1).slice(-40).map(y=>({label:years.length>12?'’'+String(y).slice(2):String(y),title:String(y),list:ev.filter(x=>x.y===y)})));
   const sc=x=>allScenes(x.e),gs=group(ev,sc),name=i=>S.scenes.get(i).name,color=i=>col(S.scenes.get(i).color);
-  const rated=ev.filter(x=>x.rating),rg=group(rated,x=>[x.rating]),best=[];for(const x of[...rated].sort((a,b)=>b.rating-a.rating||b.t-a.t))if(!best.some(y=>y.id===x.id))best.push(x);
+  const rated=ev.filter(x=>x.rating),rg=group(rated,x=>[x.rating]),best=[];for(const x of[...rated].sort((a,b)=>b.rating-a.rating||b.t-a.t)){if(best.length>=6)break;if(!best.some(y=>y.id===x.id))best.push(x)}
   const old=ev.filter(x=>relAt(x.e)!=null).sort((a,b)=>relAt(a.e)-relAt(b.e))[0];
-  const firsts=one&&all.some(x=>x.y<stYear)?[...gs.keys()].filter(i=>!all.some(x=>x.y<stYear&&sc(x).includes(i))):[];
+  const before=new Set(one?all.filter(x=>x.y<stYear).flatMap(sc):[]),firsts=one&&all.some(x=>x.y<stYear)?[...gs.keys()].filter(i=>!before.has(i)):[];
   const gp=group(prev,sc),shift=prev.length?[...new Set([...gs.keys(),...gp.keys()])].map(i=>({i,a:(gp.get(i)||[]).length,b:(gs.get(i)||[]).length})).filter(x=>x.a!==x.b).sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a)).slice(0,8):[];
   const pick1=(e,id,extra)=>h('button',{class:'cov',onclick:()=>select('entry',id)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},extra));
   set(W,h('div',{class:'page'},bar,lead,sub?h('p',{class:'help lead2'},sub):null,nFilters()||q||S.views.has(lens)||lens==='want'?h('p',{class:'help'},nFilters()||q?'Counting only what matches your search and filters.':`Counting only what’s in “${lensName()}”.`):null,time,

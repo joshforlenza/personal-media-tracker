@@ -47,13 +47,13 @@ function homeView(force){
   const fin=(id,e,p)=>btn(p+'fin'+id,'Finished today',()=>finishToday(id),'quiet',{'aria-label':'Finished today: '+(e.title||'Untitled')});
   let body;
   if(q){
-    const E=all.filter(([,e])=>textHit(e)).sort((a,b)=>(a[1].title||'').localeCompare(b[1].title||'')),T=trayItems().filter(x=>matches(x.title,x.creator,x.year,x.source,STATUS[x.status]));
+    const E=all.filter(([,e])=>textHit(e)).sort(byTitle),T=trayItems().filter(x=>matches(x.title,x.creator,x.year,x.source,STATUS[x.status]));
     const who=[...allPeople()].filter(([k])=>k.includes(personKey(q))).sort((a,b)=>b[1].ids.length-a[1].ids.length||a[1].name.localeCompare(b[1].name));
     body=[who.length?h('section',{},h('h2',{},'Persons'),...some('qp',who,5,([k,x])=>h('div',{class:'hrow'},h('div',{},h('button',{class:'go','data-k':'who'+k,onclick:()=>openPerson(k)},x.name),h('small',{},plural(x.ids.length,'entry')))))):null,h('section',{},h('h2',{},'In your index'),...(E.length?some('qe',E,40,([id,e])=>row(id,e,[MEDIA[med(e)][0],STATUS[e.status]].join(', '),[])):[h('p',{class:'help'},'Nothing here matches.')])),
       T.length?h('section',{},h('h2',{},'In your tray'),...some('qt',T,40,x=>h('div',{class:'hrow'},h('div',{},h('b',{},x.title),h('small',{},[by(x),STATUS[x.status]].filter(Boolean).join('. '))),h('div',{class:'hacts'},btn('add'+x.id,'Add to index',()=>{const ids=place([{id:x.id}]);refresh();homeView(true);select('entry',ids[0]);toast(`Added “${x.title}”.`,()=>{select(null);unplace(ids);homeView(true)})}))))):null];
   }else{
     const prog=all.filter(([,e])=>e.status==='progress').sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)),plans=all.filter(([,e])=>planOf(e)).map(([id,e])=>({id,e,d:planOf(e)})).sort((a,b)=>planSpan(a.d)[0].localeCompare(planSpan(b.d)[0])||(a.e.title||'').localeCompare(b.e.title||''));
-    const recent=all.filter(([,e])=>e.finished&&finAt(e)!=null).sort((a,b)=>finAt(b[1])-finAt(a[1])||(a[1].title||'').localeCompare(b[1].title||'')).slice(0,6);
+    const recent=all.filter(([,e])=>e.finished&&finAt(e)!=null).map(x=>[x[0],x[1],finAt(x[1])]).sort((a,b)=>b[2]-a[2]||byTitle(a,b)).slice(0,6);
     const item=({id,e,d})=>{const r=row(id,e,planGroup(d)===0?'Planned for '+(FIN.exec(d)[3]?finText({finished:d}):planText(d).replace('Sometime in ','')):planGroup(d)===1?'':planText(d),[fin(id,e,'p'),btn('mv'+id,'Move',()=>{planning=planning?.id===id&&!planning.add?null:{id};homeView(true);H.querySelector('.plan input')?.focus()},'quiet',{'aria-label':'Move '+(e.title||'Untitled')}),btn('rm'+id,'×',()=>{planning={id};planNew('')},'x',{'aria-label':'Remove the plan for '+(e.title||'Untitled')})]);
       if(planning?.id===id&&!planning.add)r.append(planPicker(d,planNew));return r};
     const name=!planning||planning.id&&!planning.add?'':planning.title||named(planning.tray?trayItems().find(x=>x.id===planning.tray)||{}:S.entries.get(planning.id)||{});

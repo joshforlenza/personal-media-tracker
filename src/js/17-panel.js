@@ -7,7 +7,7 @@ function finder(label,options,choose,create,own){ /* own: what was typed comes b
   inp.onfocus=()=>{if(!refocusing)show()};inp.oninput=show;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('button')?.click()}else if(e.key==='ArrowDown'){e.preventDefault();box.querySelector('button')?.focus()}};
   const w=h('div',{class:'find'},inp,box);w.addEventListener('focusout',()=>setTimeout(()=>{if(!w.contains(document.activeElement))box.hidden=true},150));return w}
 function field(c,id,key,tag='input',extra={}){const o=S[c].get(id);const el=h(tag,{...extra,disabled:!ready});el.value=o[key]??'';
-  el.oninput=()=>{S[c].set(id,{...S[c].get(id),[key]:el.value});if(key==='creator')peopleCache=null;later(c,id);graph();list()};return el}
+  el.oninput=()=>{S[c].set(id,{...S[c].get(id),[key]:el.value});if(key==='creator')peopleCache=null;if(c==='scenes')textMemo=new WeakMap;later(c,id);graph();list()};return el}
 const lab=(t,el)=>h('label',{},h('span',{},t),el);
 function options(c,id,key,opts){const s=h('select',{disabled:!ready},...opts.map(([v,t])=>h('option',{value:v},t)));s.value=S[c].get(id)[key]||opts[0][0];s.onchange=()=>{const o=S[c].get(id),clear=key==='status'&&s.value==='done'&&o.planned;put(c,id,{...o,[key]:s.value,...(clear?{planned:''}:{})});refresh();if(clear)renderPanel()};return s}
 const set=(p,...k)=>p.replaceChildren(...k.filter(x=>x!=null));
@@ -67,9 +67,9 @@ function renderPanel(){
       part('list','List',listsOf(id).length,()=>box('list','Lists',h('div',{class:'chips'},...listsOf(id).map(([i,l])=>h('span',{class:'chip',style:'--c:var(--loose)'},h('button',{onclick:()=>openList(i)},l.name||'Untitled list'),h('button',{class:'x',disabled:!ready,'aria-label':'Take off '+l.name,onclick:()=>{put('lists',i,{...l,items:l.items.filter(x=>x.id!==id)});refresh();renderPanel()}},'×')))),listFinder([id],()=>{refresh();renderPanel()}))),
       S.entries.size>1?part('path','Path to another entry',false,()=>box('path','Path to another entry',h('button',{class:'plus',style:'margin-bottom:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map'),
         finder('Find a path to…',()=>[...S.entries].filter(([i])=>i!==id).map(([i,x])=>[i,x.title||'Untitled']),i=>startRoute(id,i)))):null,
-      (e.files||[]).length?h('section',{},h('h3',{},'Images and files'),h('div',{class:'files'},...e.files.map(f=>{const src=fileUrl(f.id),t=f.type||'';
+      (e.files||[]).length?h('section',{},h('h3',{},'Images and files'),h('div',{class:'files'},...e.files.map(f=>{const t=f.type||'';
           const rm=h('button',{onclick:()=>{if(rm.dataset.sure){assets?.delete(f.id).catch(()=>{});edit({files:S.entries.get(id).files.filter(x=>x.id!==f.id)})}else{rm.dataset.sure=1;rm.textContent='Remove for good?'}}},'Remove');
-          return h('div',{class:'file'},t.startsWith('image/')?h('img',{src,alt:f.name}):t.startsWith('video/')?h('video',{src,controls:true}):h('a',{class:'doc',href:src,target:'_blank',rel:'noopener'},f.name),isImage(f)&&f!==coverOf(e)?h('button',{disabled:!ready,onclick:()=>edit({files:[f,...S.entries.get(id).files.filter(x=>x.id!==f.id)]})},'Use as cover'):null,assets?rm:null)}))):null,
+          return h('div',{class:'file'},t.startsWith('image/')?withFile(h('img',{alt:f.name}),'src',f.id):t.startsWith('video/')?withFile(h('video',{controls:true}),'src',f.id):withFile(h('a',{class:'doc',target:'_blank',rel:'noopener'},f.name),'href',f.id),isImage(f)&&f!==coverOf(e)?h('button',{disabled:!ready,onclick:()=>edit({files:[f,...S.entries.get(id).files.filter(x=>x.id!==f.id)]})},'Use as cover'):null,assets?rm:null)}))):null,
       h('div',{class:'chips adds more'},...row,small('+ Image or file',()=>pick('')),pickFile),
       ready?h('button',{class:'del',onclick:()=>delEntry(id)},'Delete entry'):null)));
   P.scrollTop=top}

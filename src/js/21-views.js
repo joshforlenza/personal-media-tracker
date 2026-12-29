@@ -31,8 +31,8 @@ function saveView(name){
   const id=uid();put('views',id,{name,...v,createdAt:Date.now()});loadFilters({});setLens(id);toast(`Saved “${name}”.`)}
 function editView(id){viewEdit=id;loadFilters(S.views.get(id));setLens('all',true)}
 function stopEdit(save){const id=viewEdit;if(save&&S.views.has(id)){if(!nFilters()&&!q)return toast('Choose some filters first, or type a search.');put('views',id,{...S.views.get(id),...currentFilters()})}loadFilters({});setLens(id)}
-function delView(id){flush();const v=S.views.get(id),was=demo,at=layouts[id];setLens(demo?'all':'mine');drop('views',id);delete layouts[id];refresh();if(sel?.t==='filter')renderPanel();
-  toast(`Deleted “${v.name||'Untitled view'}”. Its entries are still here.`,()=>{if(was!==demo)return;put('views',id,v);if(at)layouts[id]=at;setLens(id)})}
+function delView(id){flush();const v=S.views.get(id),was=demo,at=layouts[id];setLens(demo?'all':'mine');drop('views',id);delete layouts[id];if(!demo)keepLayout(id);refresh();if(sel?.t==='filter')renderPanel();
+  toast(`Deleted “${v.name||'Untitled view'}”. Its entries are still here.`,()=>{if(was!==demo)return;put('views',id,v);if(at){layouts[id]=at;if(!demo)keepLayout(id)}setLens(id)})}
 let menuSig='';
 function lensMenu(){
   const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),now=JSON.stringify(own);

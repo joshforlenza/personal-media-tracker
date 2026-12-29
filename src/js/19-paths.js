@@ -23,8 +23,9 @@ const titleOf=i=>S.entries.get(i)?.title||'Untitled';
 const stepText=s=>s.scene?'Both in '+(S.scenes.get(s.scene)?.name||'the same scene'):S.links.get(s.link)?.note?.trim()||'No note yet';
 function startRoute(a,b){
   if(focus)endFocus();route={a,b,steps:findPath(a,b)};
-  if([a,b,...routeIds()].some(i=>!nodes.some(n=>n.id===i))){graph();sim.alpha(.6);sim.tick(80);sim.alpha(.05);draw()} /* bring in what the open view leaves out, and settle before fitting */
-  setView('map');select('path','now');fitRoute()}
+  const had=new Set(behind?[]:nodes.map(n=>n.id));setView('map');
+  if([a,b,...routeIds()].some(i=>!had.has(i))){graph();if(!isBig()){sim.alpha(.6);sim.tick(80);sim.alpha(.05)}draw()} /* bring in what the open view leaves out, and settle before fitting */
+  select('path','now');fitRoute()}
 /* Fits the path into the part of the map that the bars and the panel leave free */
 function fitRoute(){
   const ids=new Set(route.steps?routeIds():[route.a,route.b]),n=nodes.filter(x=>ids.has(x.id));if(!n.length||view!=='map')return;

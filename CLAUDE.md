@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs` and `tests/frame.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -34,14 +34,19 @@ Rules that are easy to break:
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
 - `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
 - `nodes` holds only what the open view shows, plus whatever a path or Focus needs. Never treat it as every entry
-- `pos` is the open view's layout, from `layouts`. Everything keeps the old `positions` key and the `layout` field in backups
+- The map works only while it's open. `graph()` on another page just sets `behind`, and `openMap` catches up, so `nodes` is out of date elsewhere: call `setView('map')` before reading it
+- `pos` is the open view's layout, from `layouts`. They are saved by `keepLayout`: next to the entries, as `layouts/<view>` documents, or in localStorage in the Claude-hosted copy. Everything is `all` there and the `layout` field in backups
+- Above `BIG` entries the map is placed by `placeBig` in one go and nothing moves by itself
+- Long tables (over 400 rows, `bigTable`) and crowded timelines (over 1,500 points) draw only what's near the screen, so don't look for a row or point in the page: use the data
+- Show stored files with `withFile`, which reads them when needed. `hasFile` says whether one exists
+- Work done once per refresh and remembered (`textMemo`, `inScene`, `tagCache`, `peopleCache`) is emptied by `relink()`. Avoid loops over all entries inside a loop over entries or scenes
 - Stored files belong to entries (`files`) or to scenes (`clips`). Anything that saves, restores or deletes files must handle both
 - An entry's cover is its first image (`coverOf`); choosing a cover moves it to the front
 - `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
 - A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
 - Scene names on the map are placed by `sizeNames`, which moves a name up when it would cover another
 - A save that fails goes to `lost`, which is tried again and must be treated like `queue`: never overwrite those keys from storage
-- Files are stored as Blobs, or as `{bytes, type}` where the browser refuses (Safari's private windows). Read them only through `getBlob` and `fileUrl`
+- Files are stored as Blobs, or as `{bytes, type}` where the browser refuses (Safari's private windows). Read them only through `getBlob` and `withFile`
 - Focus is kept by `26-focus.js`, which watches for the focused element going away. New pages need adding to `BOXES`, and to `pageOf` if they show different things
 - `setView` also shows the Library row and remembers its last page (`LIB`, `libLast`, saved in localStorage as `library`)
 - The full entry page is the panel with the class `full` and `wide` set, not a page of its own. `coverRest` puts what's behind it out of reach
@@ -82,7 +87,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Letterboxd exports have no directors, so those films are on no one's page until By is filled in
 - Letterboxd lists, likes and tags are skipped without saying so
 - Tested in Chromium, Firefox and WebKit (Safari's engine), but not in Safari itself, on a real phone, or with a screen reader
-- Tried with about 1,600 entries on the map and 2,900 in the tray; at 4,500 on the map, the first layout takes about 2 seconds
+- Tried with 30,000 made-up entries and 500 scenes (`tests/speed.mjs`): every page but the map stays quick. The map opens in about 2 seconds, takes about half a second per change, and can't be read at that size yet
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel

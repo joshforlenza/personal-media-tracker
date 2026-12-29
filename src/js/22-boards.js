@@ -9,10 +9,12 @@ const setScene=(id,x)=>put('scenes',id,{...S.scenes.get(id),...x});
 const dropFiles=fs=>{if(assets)fs.forEach(f=>assets.delete(f.id).catch(()=>{}))};
 const clipFiles=s=>clipsOf(s).filter(c=>c.file).map(c=>c.file);
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return u||''}};
+let inScene=null; /* scene id to the ids of its entries. Emptied by relink(), and by put() and drop() */
+function membersOf(id){if(!inScene){inScene=new Map;for(const[i,e]of S.entries)for(const s of new Set(e.scenes||[]))inScene.has(s)?inScene.get(s).push(i):inScene.set(s,[i])}return(inScene.get(id)||[]).filter(i=>S.entries.has(i))}
 function blocks(id){
   const s=S.scenes.get(id),at=new Map((s.order||[]).map((k,i)=>[k,i])),all=[...kidsOf(id).map(k=>({key:'s:'+k,id:k,scene:S.scenes.get(k),t:Infinity,name:S.scenes.get(k).name})),
-    ...[...S.entries].filter(([,e])=>(e.scenes||[]).includes(id)).map(([i,e])=>({key:'e:'+i,id:i,e,t:e.createdAt||0,name:e.title||''})),...clipsOf(s).map(c=>({key:'c:'+c.id,id:c.id,clip:c,t:c.createdAt||0,name:c.text||c.url||c.file?.name||''}))];
-  return all.sort((a,b)=>{const x=at.get(a.key)??-1,y=at.get(b.key)??-1;return x-y||(a.t===b.t?a.name.localeCompare(b.name):b.t-a.t)})}
+    ...membersOf(id).map(i=>[i,S.entries.get(i)]).map(([i,e])=>({key:'e:'+i,id:i,e,t:e.createdAt||0,name:e.title||''})),...clipsOf(s).map(c=>({key:'c:'+c.id,id:c.id,clip:c,t:c.createdAt||0,name:c.text||c.url||c.file?.name||''}))];
+  return all.sort((a,b)=>{const x=at.get(a.key)??-1,y=at.get(b.key)??-1;return x-y||(a.t===b.t?byText(a.name,b.name):b.t-a.t)})}
 const blockHas=(b,t)=>b.e?textHit(b.e,t):[b.name,b.clip?.url,b.clip?.file?.name].join(' ').toLowerCase().includes(t);
 function openBoard(id){flush();if(sel)select(null);curBoard=id;boardAll=false;setView('scenes');$('#boards').scrollTop=0}
 function moveBlock(key,to){ /* to: another key to take the place of, or a step */
@@ -36,18 +38,18 @@ function clipToEntry(key){
   setScene(s,{clips:clipsOf(S.scenes.get(s)).filter(x=>x.id!==c),...(order?{order:order.map(k=>k==='c:'+c?'e:'+id:k)}:{})});refresh();select('entry',id);
   toast('Turned into an entry.',()=>{if(was!==demo||!S.entries.has(id))return;drop('entries',id);for(const[i,l]of[...S.links])if(l.a===id||l.b===id)drop('links',i);if(sel?.id===id)select(null);backIn(s,clip,order)})}
 function clipPanel(P,bar){
-  const{s,c,clip}=clipAt(sel.id);if(!clip)return;const f=clip.file,src=f&&fileUrl(f.id),safe=/^https?:\/\//i.test(clip.url||'');
+  const{s,c,clip}=clipAt(sel.id);if(!clip)return;const f=clip.file,safe=/^https?:\/\//i.test(clip.url||'');
   const ta=h('textarea',{class:'notes',value:clip.text||'','aria-label':clip.kind==='note'?'Note':'Caption',placeholder:clip.kind==='note'?'':'Add a caption',disabled:!ready,oninput:()=>{setClip(s,c,{text:ta.value});boardsView()}});
   const url=clip.kind==='link'?h('input',{type:'url',value:clip.url||'','aria-label':'Link',disabled:!ready,oninput:()=>{setClip(s,c,{url:url.value.trim()});boardsView()}}):null;
   set(P,bar,h('h2',{class:'big'},clip.kind==='note'?'Note':clip.kind==='link'?'Link':isImage(f)?'Image':'File'),h('p',{class:'help'},`On the board for ${S.scenes.get(s).name}. It isn’t an entry, so it doesn’t appear on the map.`),
-    f?isImage(f)?h('img',{src,alt:clip.text||f.name,style:'max-width:100%;display:block;margin-bottom:12px'}):h('a',{class:'link',href:src,target:'_blank',rel:'noopener'},f.name):null,url,safe?h('a',{class:'link',href:clip.url,target:'_blank',rel:'noopener noreferrer'},'Open link'):null,h('div',{style:'margin-top:12px'},ta),
+    f?isImage(f)?withFile(h('img',{alt:clip.text||f.name,style:'max-width:100%;display:block;margin-bottom:12px'}),'src',f.id):withFile(h('a',{class:'link',target:'_blank',rel:'noopener'},f.name),'href',f.id):null,url,safe?h('a',{class:'link',href:clip.url,target:'_blank',rel:'noopener noreferrer'},'Open link'):null,h('div',{style:'margin-top:12px'},ta),
     h('div',{class:'acts',style:'margin-top:14px'},h('button',{class:'quiet',disabled:!ready,onclick:()=>clipToEntry(sel.id)},'Turn into an entry')),ready?h('button',{class:'del',onclick:()=>dropClip(sel.id)},'Remove from the board'):null)}
 /* ---------- the page ---------- */
 const cut=(t,n)=>{t=(t||'').trim();return t.length>n?t.slice(0,n-1)+'…':t};
 function picture(b){
-  const im=(f,alt)=>h('img',{src:fileUrl(f.id),alt,loading:'lazy',draggable:false}),card=(...k)=>h('div',{class:'pic words'},...k.filter(Boolean));
+  const im=(f,alt)=>withFile(h('img',{alt,loading:'lazy',draggable:false}),'src',f.id),card=(...k)=>h('div',{class:'pic words'},...k.filter(Boolean));
   if(b.scene)return card(h('b',{style:`color:${col(b.scene.color)}`},b.scene.name),h('small',{},plural(blocks(b.id).length,'block')));
-  if(b.e){const f=coverOf(b.e);return f&&fileUrl(f.id)?h('div',{class:'pic'},im(f,'')):card(h('b',{},b.e.title||'Untitled'),b.e.notes?h('p',{},cut(b.e.notes,180)):null)}
+  if(b.e){const f=coverOf(b.e);return f&&hasFile(f.id)?h('div',{class:'pic'},im(f,'')):card(h('b',{},b.e.title||'Untitled'),b.e.notes?h('p',{},cut(b.e.notes,180)):null)}
   const c=b.clip;if(c.kind==='file')return isImage(c.file)?h('div',{class:'pic'},im(c.file,c.text||c.file.name)):card(h('b',{},c.file.name));
   if(c.kind==='link')return card(h('b',{},c.text?cut(c.text,120):cut(c.url,120)),h('small',{},hostOf(c.url)));
   return card(h('p',{class:'say'},cut(c.text,420)))}
@@ -68,7 +70,7 @@ function scenesPage(B){
   const byName=[...S.scenes.keys()].sort((a,b)=>S.scenes.get(a).name.localeCompare(S.scenes.get(b).name));byName.filter(i=>!parentOf(i)).forEach(i=>walk(i,0));byName.forEach(i=>walk(i,0));
   const list=q?rows.filter(([i])=>S.scenes.get(i).name.toLowerCase().includes(q)):rows;
   set(B,h('div',{class:'page'},h('div',{class:'newl'},nm,h('button',{class:'solid',disabled:!ready,onclick:mk},'Create scene')),list.length?null:h('p',{class:'help',style:'max-width:460px'},q?'No scenes match.':'A scene, genre or movement gathers related things. Each one has a board for its entries, images, notes and links.'),
-    ...list.map(([i,d])=>{const s=S.scenes.get(i),bs=blocks(i),pics=[];for(const b of bs){if(pics.length>=(innerWidth<=720?5:9))break;if(b.e)pics.push(art(b.e));else if(b.clip?.kind==='file'&&isImage(b.clip.file))pics.push(h('img',{src:fileUrl(b.clip.file.id),alt:'',loading:'lazy'}))}
+    ...list.map(([i,d])=>{const s=S.scenes.get(i),bs=blocks(i),pics=[];for(const b of bs){if(pics.length>=(innerWidth<=720?5:9))break;if(b.e)pics.push(art(b.e));else if(b.clip?.kind==='file'&&isImage(b.clip.file))pics.push(withFile(h('img',{alt:'',loading:'lazy'}),'src',b.clip.file.id))}
       return h('button',{class:'lcard',style:d&&!q?`margin-left:${Math.min(d,4)*22}px;width:calc(100% - ${Math.min(d,4)*22}px)`:'',onclick:()=>openBoard(i)},pics.length?h('span',{class:'strip'},...pics):null,h('b',{style:`color:${col(s.color)}`},s.name),h('small',{},plural(bs.length,'block')))})))}
 function boardsView(force){
   if(view!=='scenes')return;const B=$('#boards'),on=document.activeElement;if(!force&&B.contains(on)&&/INPUT|TEXTAREA/.test(on.tagName))return;
