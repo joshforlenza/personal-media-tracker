@@ -145,10 +145,12 @@ function glyph(n,e,el){
       else c.forEach((x,i)=>f.append('rect').attr('x',-25+i*w).attr('y',top).attr('width',w).attr('height',45).style('fill',x));}
 }
 const hit=(id,e)=>inView(id,e)&&passes(id,e);
-function passes(id,e){
+const passes=(id,e)=>sifts(id,e)&&(!q||textHit(e));
+/* the filters without the search */
+function sifts(id,e){
   if(!e||mediums.size&&!inMedia(m=>mediums.has(m),med(e)))return false;
   for(const k in flt)if(flt[k].size&&!GROUPS[k][1](id,e).some(v=>flt[k].has(v)))return false;
-  return!q||textHit(e)}
+  return true}
 let textMemo=new WeakMap; /* what a search looks through, by entry. Emptied by relink() and when a scene is renamed; an edited entry is a new object */
 function textHit(e,t=q){
   let x=textMemo.get(e);if(x===undefined)textMemo.set(e,x=[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name),...tagsOf(e)].join(' ').toLowerCase());

@@ -158,7 +158,7 @@ clipPath path{visibility:visible}.many .arc:not(.on){stroke-opacity:0}
 #time .node text{text-anchor:start;font-size:12.5px;stroke:none}#time .node.faint{opacity:.28}
 .fillin{display:grid;grid-template-columns:1fr 116px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--hair)}.fillin b{font-weight:600;overflow-wrap:anywhere}
 @media (max-width:720px){main:has(#panel:not([hidden])) #timeWrap{right:0;bottom:68%}main:has(#panel:not([hidden])) .tbar{display:none}.seg button{padding:0 5px;font-size:14px}claude-header{gap:6px}.nm{font-size:13px}}
-#stats,#lists{position:absolute;overflow:auto;background:var(--ground)}#stats{inset:48px 0 0}#lists{inset:0;z-index:1}
+#stats,#lists{position:absolute;overflow:auto;background:var(--ground)}#stats{inset:48px 0 0}#lists{inset:48px 0 0}
 main:has(#panel:not([hidden])) :is(#stats,#next,#diary,#cal,#lists,#home,#boards,#people){right:calc(var(--pw) + 12px)}
 .page{padding:8px var(--edge) 60px}#lists .page{padding-top:24px}
 #stats select{height:36px;border:0;border-radius:var(--pill);background-color:var(--well);padding:0 28px 0 14px;font-weight:600}
@@ -201,7 +201,7 @@ main:has(#panel:not([hidden])) :is(#stats,#next,#diary,#cal,#lists,#home,#boards
 .key :is(#wantBtn,#noneBtn){padding-left:9px;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:720px){#lens{font-size:16px;max-width:150px}}
 .phone{display:none}@media (max-width:720px){.phone{display:block}}
-#boards{position:absolute;inset:0;overflow:auto;background:var(--ground);z-index:1}#boards .page{padding-top:24px;padding-bottom:150px}#boards .ltitle{margin:0 0 6px}
+#boards{position:absolute;inset:48px 0 0;overflow:auto;background:var(--ground)}#boards.sifted .nudge{display:none}#boards .page{padding-top:24px;padding-bottom:150px}#boards .ltitle{margin:0 0 6px}
 .badd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 32px;margin-bottom:24px}.badd .find{flex:1;min-width:0}.badd textarea,.badd input{width:100%;border:0;border-radius:18px;background:var(--well);padding:7px 16px;resize:none;field-sizing:content;max-height:160px}
 #boards .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:22px 18px;align-items:start}#boards .more{margin-top:18px}
 .blk{min-width:0;position:relative}.blk .open{cursor:pointer}.blk .open{border-radius:var(--r2)}.blk .open:hover .pic{box-shadow:var(--lift)}.blk .cap{display:block;font-weight:600;line-height:1.25;margin-top:7px;overflow-wrap:anywhere}.blk .open>small{margin-top:4px}

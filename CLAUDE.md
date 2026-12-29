@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -30,7 +30,8 @@ Rules that are easy to break:
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
 - Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
-- Up next (`33-up-next.js`) holds `isNext`: not started, or with a plan. It ignores the open view, so on it use `here` and `shown` (`14-filters.js`) in place of `inView` and `hit`. Start clears the plan, as finishing does
+- `sifts` is the filters without the search, and `passes` both. On the overviews of Scenes and Lists (`onIndex`) the search looks through names, so entries are matched with `sifts`. These pages set the bar's count themselves with `sayCount`, and `sayHidden` tells when something just added is filtered out
+- Up next (`33-up-next.js`) holds `isNext`: not started, or with a plan. It ignores the open view, as do Scenes and Lists (`ownSet`): there use `hereFn` and `shownNow` (`14-filters.js`) in place of `inView` and `hit`. Start clears the plan, as finishing does
 - The Diary (`32-diary-page.js`) draws `diaryItems`, one line per dated time, a year at a time (`diAt`). Rows are made in blocks as they come near the screen. `openLog()` logs something, `openLog(id)` another time, `openLog(id, i)` edits the one at `i` in its log. `editTime` looks that time up again before saving, since another tab may have moved it
 - `tby` is Timeline's choice: `release` or `finished`. Calendar (the view `cal`, in `24-month.js`) is a page of its own: `monthView` draws it from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
@@ -85,7 +86,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - An entry's rating follows the latest time that was rated (`rateAfter`), but one given by hand stays when a later time has none
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
-- Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view
+- Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view. Filters do apply to boards and lists: clippings, which have nothing to filter by, are hidden and counted, and nothing can be reordered while part of it is hidden
 - Imports go to the tray, never straight to the map
 - The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
 - The app says Persons, not People
