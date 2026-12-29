@@ -109,7 +109,7 @@ await step('layouts saved by an earlier version move over', async () => {
     await small.reload(); await small.waitForFunction(() => ready);
     assert.deepEqual(await run(() => [layouts.all['p:person 1'], layouts.mine['p:person 1'], localStorage.positions ?? null, localStorage.viewPositions ?? null]), [[11, 22], [33, 44], null, null]);
   }
-  assert.deepEqual(await run(() => [layoutOf('all') !== null, layoutOf('mine')]), [true, null]); // one from before the map showed only persons is started afresh
+  assert.deepEqual(await run(() => [layoutOf('all') !== null, layoutOf('mine')]), [false, null]); // from before there were zones, so both are started afresh
   assert.equal(await run(() => S.entries.size), 30); // layouts aren't mistaken for entries
 });
 await step('images are read when something shows them', async () => {

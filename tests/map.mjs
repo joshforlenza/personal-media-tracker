@@ -39,7 +39,7 @@ await step('every person in the view is a named circle, and entries are not on t
 await step('circles grow with entries and with connections', async () => {
   assert.ok(await size('Brian Eno') > await size('Cluster')); assert.ok(await size('Cluster') > await size('Kraftwerk')); // one entry each, but Cluster is connected
   const was = await size('Can'); await run(() => { put('entries', 'can2', {title: 'Future Days', creator: 'Can', medium: 'music', status: 'done', scenes: ['kr'], files: []}); refresh(); }); const two = await size('Can'); assert.ok(two > was);
-  await run(() => { connect('p:can', 'p:kraftwerk'); }); assert.ok(await size('Can') > two); assert.equal(+await who('Can').locator('circle').getAttribute('r'), await size('Can'));
+  await run(() => { connect('p:can', 'p:kraftwerk'); }); assert.ok(await size('Can') > two); assert.equal(+await who('Can').locator('.who').getAttribute('r'), await size('Can'));
   await run(() => { drop('entries', 'can2'); [...S.links].filter(([, l]) => S.people.has(l.a)).forEach(([i]) => drop('links', i)); refresh(); }); assert.equal(await size('Can'), was);
 });
 await step('something made together is a thicker line than a connection', async () => {
@@ -101,7 +101,7 @@ await step('opening a scene brings out its persons', async () => {
   await page.locator('#names text', {hasText: 'Krautrock'}).click(); assert.deepEqual(await run(() => [sel.t, nodes.filter(d => !/dim/.test(look.who(d))).map(d => d.name).sort()]), ['scene', ['Can', 'Cluster', 'Kraftwerk']]); await run(() => select(null));
 });
 await step('dragging moves only that person, and is kept through a reload', async () => {
-  const was = await places(), b = await who('Kraftwerk').locator('circle').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const was = await places(), b = await who('Kraftwerk').locator('.who').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 40, y + 30, {steps: 3}); await page.mouse.move(x + 90, y + 60, {steps: 3}); await page.mouse.up(); const now = await places();
   assert.ok(far(was['p:kraftwerk'], now['p:kraftwerk']) > 40); for (const i in was) if (i !== 'p:kraftwerk') assert.ok(far(was[i], now[i]) < 3, i);
   await page.waitForFunction(i => new Promise(y => { const q = indexedDB.open('media-index'); q.onsuccess = () => { const g = q.result.transaction('docs').objectStore('docs').get('layouts/' + lens); g.onsuccess = () => { q.result.close(); y(JSON.stringify(g.result?.[i]) === JSON.stringify(layouts[lens][i])); }; }; }), 'p:kraftwerk'); await page.reload(); await page.waitForFunction(() => ready); await page.click('#vMap'); const again = await places(); for (const i in now) assert.ok(far(now[i], again[i]) < 12, i + ' ' + now[i] + ' ' + again[i]);
@@ -138,7 +138,7 @@ await step('a large map opens as an overview with scenes and the main persons na
   assert.ok(await big.evaluate(() => nodes.every(n => Number.isFinite(n.x) && Number.isFinite(n.y))));
 });
 await step('there, anyone can be clicked, and is brought close enough to read', async () => {
-  const [x, y, key] = await big.evaluate(() => { const top = new Set([...document.querySelectorAll('#folk .pers')].map(g => g.__data__)), t = d3.zoomTransform(svg.node()), b = svg.node().getBoundingClientRect(), at = n => [t.applyX(n.x) + b.x, t.applyY(n.y) + b.y], n = nodes.find(n => !top.has(n) && document.elementFromPoint(...at(n)) === svg.node()); return [...at(n), n.key]; });
+  const [x, y, key] = await big.evaluate(() => { const top = new Set([...document.querySelectorAll('#folk .pers')].map(g => g.__data__)), t = d3.zoomTransform(svg.node()), b = svg.node().getBoundingClientRect(), at = n => [t.applyX(n.x) + b.x, t.applyY(n.y) + b.y], n = nodes.find(n => !top.has(n) && document.elementFromPoint(...at(n))?.matches('#map, .zone')); return [...at(n), n.key]; });
   await big.mouse.click(x, y); assert.equal(await big.evaluate(() => sel.id), key); assert.deepEqual(await big.evaluate(() => [overview, k > .5, document.querySelectorAll('#fan .node').length > 0]), [false, true, true]);
 });
 await step('opening a scene goes to its persons, and only what is on screen is drawn', async () => {
