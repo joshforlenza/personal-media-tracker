@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs` and `tests/month.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs` and `tests/people.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -12,12 +12,13 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 - `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code. `99-start.js` calls `boot()` and stays last
 
 ## Data
-`S` holds six Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
+`S` holds seven Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:` or `c:` and an id]
 - `links`: a, b, note. Key is `pair(a, b)`
 - `lists`: name, notes, ranked, look, items[{id,note}]
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
+- `people`: name, notes. Only for people you wrote notes on; everyone else comes from `creator`
 - `tray`: chunks of imported items waiting to be placed, `{items: []}`
 
 Rules that are easy to break:
@@ -30,6 +31,7 @@ Rules that are easy to break:
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
 - Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
 - `tby` is Timeline's choice: `release`, `finished` or `month`. `monthView` draws the last from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
+- `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
 - `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
 - `nodes` holds only what the open view shows, plus whatever a path or Focus needs. Never treat it as every entry
 - `pos` is the open view's layout, from `layouts`. Everything keeps the old `positions` key and the `layout` field in backups
@@ -53,6 +55,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - A scene says where something belongs (colour, board, place on the map); a tag says anything else and has none of those
 - A view that filters by a deleted tag turns empty, like one whose scene is gone
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
+- Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view
 - Imports go to the tray, never straight to the map
 - Shapes show medium, fill level shows status, colour shows scene
@@ -64,15 +67,15 @@ The app was first called Media index. These still say `media-index` on purpose: 
 
 ## Known gaps
 - Letterboxd was checked against a real export of about 4,500 films (December 2026). The other importers were tested only with made-up files in each service's format
+- Letterboxd exports have no directors, so those films are on no one's page until By is filled in
 - Letterboxd lists, likes and tags are skipped without saying so
 - Tested only in Chromium, not Safari or Firefox
 - Tried with about 1,600 entries on the map and 2,900 in the tray; at 4,500 on the map, the first layout takes about 2 seconds
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
-2. A page for each person
-3. Connection types, public pages for a scene or list
-4. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+2. Connection types, public pages for a scene or list
+3. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 
 ## Privacy
 Never commit backups, exports or anything from the user's index.

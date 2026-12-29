@@ -7,7 +7,7 @@ function finder(label,options,choose,create,own){ /* own: what was typed comes b
   inp.onfocus=inp.oninput=show;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('button')?.click()}else if(e.key==='ArrowDown'){e.preventDefault();box.querySelector('button')?.focus()}};
   const w=h('div',{class:'find'},inp,box);w.addEventListener('focusout',()=>setTimeout(()=>{if(!w.contains(document.activeElement))box.hidden=true},150));return w}
 function field(c,id,key,tag='input',extra={}){const o=S[c].get(id);const el=h(tag,{...extra,disabled:!ready});el.value=o[key]??'';
-  el.oninput=()=>{S[c].set(id,{...S[c].get(id),[key]:el.value});later(c,id);graph();list()};return el}
+  el.oninput=()=>{S[c].set(id,{...S[c].get(id),[key]:el.value});if(key==='creator')peopleCache=null;later(c,id);graph();list()};return el}
 const lab=(t,el)=>h('label',{},h('span',{},t),el);
 function options(c,id,key,opts){const s=h('select',{disabled:!ready},...opts.map(([v,t])=>h('option',{value:v},t)));s.value=S[c].get(id)[key]||opts[0][0];s.onchange=()=>{const o=S[c].get(id),clear=key==='status'&&s.value==='done'&&o.planned;put(c,id,{...o,[key]:s.value,...(clear?{planned:''}:{})});refresh();if(clear)renderPanel()};return s}
 const set=(p,...k)=>p.replaceChildren(...k.filter(x=>x!=null));
@@ -34,8 +34,9 @@ function renderPanel(){
   const url=field('entries',id,'url','input',{type:'url',placeholder:'https://'}),safe=/^https:\/\//i.test(e.url||'');
   const pickFile=h('input',{type:'file',multiple:true,hidden:true,onchange:x=>attach(id,[...x.target.files])});
   if(ls.length&&!(focus?.id===id))bar.firstChild.replaceWith(h('button',{onclick:()=>setFocus(id)},'Focus on this'));
+  const who=byField(id);
   set(P,bar,field('entries',id,'title','textarea',{class:'title',rows:1,placeholder:'Title','aria-label':'Title'}),
-    h('div',{class:'two'},lab('By',field('entries',id,'creator')),lab('Year',field('entries',id,'year','input',{inputMode:'numeric'})),
+    h('div',{class:'two'},h('div',{},lab('By',who.el),who.links),lab('Year',field('entries',id,'year','input',{inputMode:'numeric'})),
       lab('Medium',options('entries',id,'medium',Object.entries(MEDIA).map(([v,m])=>[v,m[0]]).reverse())),lab('Status',options('entries',id,'status',Object.entries(STATUS)))),
     h('div',{class:'two'},lab('Rating',options('entries',id,'rating',[['','None'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])])),lab('Link',url)),safe?h('a',{class:'link',href:e.url,target:'_blank',rel:'noopener noreferrer'},'Open link'):null,
     planBox(id),diaryBox(id),

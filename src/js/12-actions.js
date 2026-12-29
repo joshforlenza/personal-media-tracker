@@ -4,7 +4,7 @@ function select(t,id){flush();if(connecting)stopConnect();sel=t?{t,id}:null;$('#
 function connect(a,b){const id=pair(a,b);if(S.links.has(id))return toast('Those two are already connected.');put('links',id,{a,b,note:''});refresh();renderPanel()}
 function startConnect(kind='link'){setView('map');connecting=kind;mark();if(innerWidth<=720){$('#panel').hidden=true;fit()}note(kind==='path'?'Choose where the path ends.':'Choose the entry to connect to.','Cancel',stopConnect)}
 function stopConnect(){connecting=false;mark();$('#panel').hidden=!sel;demo?demoNote():note()}
-function newEntry(x){const id=uid(),e={title:'',medium:'other',status:'want',scenes:sel?.t==='scene'?[sel.id]:view==='scenes'&&curBoard?[curBoard]:[],files:[],createdAt:Date.now(),...x};put('entries',id,e);if(view==='lists'&&curList&&S.lists.has(curList))toList(curList,[id]);refresh();select('entry',id);sayLeftOut([id]);return id}
+function newEntry(x){const id=uid(),e={title:'',medium:'other',status:'want',scenes:sel?.t==='scene'?[sel.id]:view==='scenes'&&curBoard?[curBoard]:[],files:[],createdAt:Date.now(),...(view==='people'&&curPerson!==null?{creator:curName}:{}),...x};put('entries',id,e);if(view==='lists'&&curList&&S.lists.has(curList))toList(curList,[id]);refresh();select('entry',id);sayLeftOut([id]);return id}
 $('#add').onsubmit=e=>{e.preventDefault();const v=$('#addIn').value.trim();if(!v)return;$('#addIn').value='';
   let u=null;try{u=/^https?:\/\//i.test(v)?new URL(v):null}catch{}
   newEntry(u?{title:decodeURIComponentSafe(u),url:v,medium:'article'}:{title:v})};

@@ -1,5 +1,5 @@
 /* ---------- data ---------- */
-let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map};
+let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map,people:new Map};
 let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='home',q='',mediums=new Set;
 const queue=new Map,running=new Set,uid=()=>crypto.randomUUID().slice(0,18);
 const pair=(a,b)=>[a,b].sort().join('~');

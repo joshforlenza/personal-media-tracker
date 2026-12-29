@@ -6,13 +6,13 @@ const GROUPS={
  tag:['Tags',(id,e)=>{const t=tagKeys(e);return t.length?t:['']},v=>v===''?'No tags':tagName(v)],
  decade:['Decade',(id,e)=>[DEC(e)],v=>v],
  rating:['Rating',(id,e)=>[+e.rating?String(Math.floor(+e.rating)):'-'],v=>v==='-'?'Not rated':v==='0'?'Under 1':v==='5'?'5':`${v} to ${v}.5`],
- creator:['By',(id,e)=>e.creator?[e.creator]:[],v=>v],
+ creator:['People',(id,e)=>{const p=personKeys(e);return p.length?p:['']},v=>v===''?'No one named':personName(v)],
  finished:['Finished in',(id,e)=>[...new Set(dates(e).map(d=>d.slice(0,4)))],v=>v],
  list:['In a list',(id,e)=>listsOf(id).map(x=>x[0]),v=>S.lists.get(v)?.name||'Untitled list'],
  source:['Added from',(id,e)=>[e.source||'-'],v=>v==='-'?'Added by hand':v],
  has:['Details',(id,e)=>[linked.has(id)?'c':'nc',...(e.notes?['n']:[]),...((e.files||[]).length?['f']:[]),...(e.url?['u']:[])],v=>({c:'Connected',nc:'Not connected',n:'Has notes',f:'Has images or files',u:'Has a link'})[v],()=>['c','nc','n','f','u']]};
 let linked=new Set;const flt=Object.fromEntries(Object.keys(GROUPS).map(k=>[k,new Set]));
-const relink=()=>{tagCache=null;linked=new Set([...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).flatMap(l=>[l.a,l.b]))};
+const relink=()=>{tagCache=peopleCache=null;linked=new Set([...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).flatMap(l=>[l.a,l.b]))};
 const nFilters=()=>mediums.size+Object.values(flt).reduce((a,x)=>a+x.size,0);
 function clearFilters(){mediums.clear();Object.values(flt).forEach(x=>x.clear());for(const b of $('#key').querySelectorAll('[data-m]'))b.setAttribute('aria-pressed','false')}
 function applyFilters(){

@@ -8,6 +8,8 @@ Tags are short words for anything a scene doesn't say, such as a mood or a reaso
 
 Timeline also has a month calendar of what you finished and what you've planned. Drag a plan to move it.
 
+Everyone named in By has a page with their work, related people and your notes. Put a semicolon between several names.
+
 Every scene has a board: a grid of its entries with loose images, notes and links.
 
 Pages: Map, Scenes, Table, Timeline, Stats, Lists. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two entries lead to each other, through their connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.

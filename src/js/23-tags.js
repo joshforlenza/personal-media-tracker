@@ -22,7 +22,7 @@ function tagBox(id){
 function showTag(k){
   if(viewEdit)flt.tag.add(k);else{clearFilters();q='';$('#search').value='';flt.tag.add(k)}
   select(null);if(![...S.entries].some(([i,e])=>inView(i,e)&&tagKeys(e).includes(k)))setLens('all',!!viewEdit);
-  if(['home','scenes','lists'].includes(view))setView('list');applyFilters();if(view==='map')fit()}
+  if(['home','scenes','lists','people'].includes(view))setView('list');applyFilters();if(view==='map')fit()}
 /* ---------- renaming, merging and deleting ---------- */
 /* to: the new name, or null to delete. A view keeps a deleted tag in its filters, so it turns empty rather than showing everything */
 function changeTag(k,to){

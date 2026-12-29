@@ -47,14 +47,14 @@ const cut=(t,n)=>{t=(t||'').trim();return t.length>n?t.slice(0,n-1)+'…':t};
 function picture(b){
   const im=(f,alt)=>h('img',{src:fileUrl(f.id),alt,loading:'lazy',draggable:false}),card=(...k)=>h('div',{class:'pic words'},...k.filter(Boolean));
   if(b.scene)return card(h('b',{style:`color:${col(b.scene.color)}`},b.scene.name),h('small',{},plural(blocks(b.id).length,'block')));
-  if(b.e){const f=coverOf(b.e);return f&&fileUrl(f.id)?h('div',{class:'pic'},im(f,'')):card(h('b',{},b.e.title||'Untitled'),b.e.creator?h('small',{},b.e.creator):null,b.e.notes?h('p',{},cut(b.e.notes,180)):null)}
+  if(b.e){const f=coverOf(b.e);return f&&fileUrl(f.id)?h('div',{class:'pic'},im(f,'')):card(h('b',{},b.e.title||'Untitled'),b.e.notes?h('p',{},cut(b.e.notes,180)):null)}
   const c=b.clip;if(c.kind==='file')return isImage(c.file)?h('div',{class:'pic'},im(c.file,c.text||c.file.name)):card(h('b',{},c.file.name));
   if(c.kind==='link')return card(h('b',{},c.text?cut(c.text,120):cut(c.url,120)),h('small',{},hostOf(c.url)));
   return card(h('p',{class:'say'},cut(c.text,420)))}
 function blockEl(b){
   const cover=b.e&&coverOf(b.e),name=b.e?b.e.title||'Untitled':b.scene?b.scene.name:cut(b.name,60)||'Clipping',under=b.e?[b.e.status!=='done'?STATUS[b.e.status||'want']:'',MEDIA[med(b.e)][0],b.e.year].filter(Boolean).join(', '):b.scene?'Inside this one':b.clip.kind==='file'&&isImage(b.clip.file)?cut(b.clip.text,90):'';
   const go=()=>b.scene?openBoard(b.id):select(b.e?'entry':'clip',b.e?b.id:curBoard+'/'+b.id);
-  const el=h('div',{class:'blk'},h('div',{class:'open',tabindex:0,role:'button','aria-label':name,onclick:go,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},picture(b),cover?h('b',{class:'cap'},name):null,under?h('small',{},under):null),
+  const el=h('div',{class:'blk'},h('div',{class:'open',tabindex:0,role:'button','aria-label':name,onclick:go,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},picture(b),cover?h('b',{class:'cap'},name):null,under?h('small',{},under):null),b.e&&peopleOf(b.e).length?h('div',{class:'byl'},...personLinks(b.e)):null,
     h('div',{class:'nudge'},...[[-1,'←','earlier'],[1,'→','later']].map(([d,t,w])=>h('button',{disabled:!ready,'aria-label':`Move ${name} ${w}`,onclick:()=>{moveBlock(b.key,d);blockEls.get(b.key)?.el.querySelectorAll('.nudge button')[d<0?0:1].focus()}},t))));
   el.draggable=ready;
   el.addEventListener('dragstart',e=>{dragKey=b.key;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');el.classList.add('moving')});
