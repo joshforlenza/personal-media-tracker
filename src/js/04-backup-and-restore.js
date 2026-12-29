@@ -58,7 +58,7 @@ async function restoreAll(replace){
   /* persons come before connections, which may point to them. Someone already here under the same name keeps their record */
   const samePerson=new Map;for(const{id,...p}of(d.people||[]).filter(ok))if(p.name){const had=!replace&&[...S.people].find(([i,x])=>i===id||personKey(x.name)===personKey(p.name)),sc=(Array.isArray(p.scenes)?p.scenes:[]).filter(i=>typeof i==='string');
     if(had){samePerson.set(id,had[0]);const x=had[1],all=[...new Set([...(x.scenes||[]),...sc])];if(p.added&&!x.added||+p.fav&&!+x.fav||all.length>(x.scenes||[]).length)put('people',had[0],{...x,...(all.length?{scenes:all}:{}),...(p.added?{added:true}:{}),...(+p.fav&&!+x.fav?{fav:+p.fav}:{})})}
-    else put('people',id,{name:String(p.name),notes:String(p.notes||''),...(sc.length?{scenes:sc}:{}),...(p.added?{added:true}:{}),...(+p.fav?{fav:+p.fav}:{}),...(+p.createdAt?{createdAt:+p.createdAt}:{})})}
+    else put('people',id,{name:String(p.name),notes:String(p.notes||''),...mentKept(p.ment),...(sc.length?{scenes:sc}:{}),...(p.added?{added:true}:{}),...(+p.fav?{fav:+p.fav}:{}),...(+p.createdAt?{createdAt:+p.createdAt}:{})})}
   for(const l of d.connections||[]){if(!l)continue;const a=samePerson.get(l.from)||l.from,b=samePerson.get(l.to)||l.to,A=endOf(a),B=endOf(b);if(S.scenes.has(a)&&S.scenes.has(b)&&a!==b){if(!S.links.has(pair(a,b)))put('links',pair(a,b),{a,b,note:String(l.note||'')});continue}if(A&&B&&A!==B&&!S.links.has(pair(a,b))){const g=samePerson.get(l.group)||l.group;put('links',pair(a,b),{a,b,note:String(l.note||''),...(g&&(g===a||g===b)&&isPerson(A)&&isPerson(B)?{group:g}:{})})}}
   for(const{id,...l}of(d.lists||[]).filter(ok))if(replace||!S.lists.has(id))put('lists',id,{...l,name:String(l.name||'Untitled list'),items:(Array.isArray(l.items)?l.items:[]).filter(ok).map(x=>({id:x.id,note:String(x.note||'')}))});
   for(const{id,...v}of(d.views||[]).filter(ok))if(replace||!S.views.has(id))put('views',id,cleanView(v));
@@ -67,6 +67,7 @@ async function restoreAll(replace){
   for(const{id,...j}of(d.projects||[]).filter(ok))if(replace||!S.projects.has(id)){const x=cleanProj(j);put('projects',id,{...x,sections:x.sections.map(s=>({...s,items:s.items.map(y=>({...y,ref:refNow(y.ref)}))})),...(x.thoughts?{thoughts:x.thoughts.map(y=>({...y,ref:refNow(y.ref)}))}:{}),no:x.no.map(refNow)})}
   for(const{id,...n}of(d.jots||[]).filter(ok))if(replace||!S.jots.has(id)){const x=cleanJot(n);put('jots',id,x.from?x:{...x,about:x.about.map(refNow)})}
   for(const{id,...p}of(d.pins||[]).filter(ok)){const ref=refNow(p.ref);if(/^[epscjn]:./.test(ref)&&!pinned(ref))put('pins',pinId(ref),{ref,note:String(p.note||''),at:+p.at||Date.now()})}
+  swapMents(new Map([...samePerson].filter(([a,b])=>a!==b).map(([a,b])=>['p:'+a,'p:'+b])),put);
   const have=new Set([...trayItems().map(x=>x.id),...S.entries.keys()]);addTray((d.tray||[]).filter(x=>ok(x)&&x.title&&!have.has(x.id)));
   restoreActs((Array.isArray(d.activity)?d.activity:[]).filter(ok),replace);restoring=false;if(make.length)did({k:'restore',t:'e',id:uid(),c:make.length});
   if(replace&&local){const used=inUse();for(const id of known)if(!used.has(id))assets.delete(id).catch(()=>{})}

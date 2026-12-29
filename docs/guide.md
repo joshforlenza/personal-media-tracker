@@ -215,6 +215,12 @@ Click a text to change it. The pin keeps one on Home. If you close the window be
 
 Deleting an entry deletes its quotes, but keeps thoughts about it.
 
+**Mentions.** Type **@** and the start of a name to link to an entry, person, scene or project. Choose from the list with the arrow keys and Enter, or keep typing to ignore it. The name becomes a link when you click away, and clicking the text around it edits it again. This works in thoughts, comments on quotes, Diary notes, to-dos, and the notes of entries, persons and scenes.
+
+Whatever you mention gets **Mentioned in** on its page, with the sentence its name is in. A mention doesn't show on the map. If it should, **Connect** there turns a mention between two entries or persons into a connection.
+
+Links keep working when you rename something or merge two persons, though your text stays as you wrote it. If you delete something, its name stays as plain text.
+
 **Which kind of note?** An entry's own **Notes** are your overall view of it. A note in the Diary belongs to one time you finished it. Thoughts are for everything that comes up along the way.
 
 ## Projects and pins
@@ -234,6 +240,13 @@ Deleting an entry deletes its quotes, but keeps thoughts about it.
 **Might belong here** suggests things connected to what's in the project, by the same person or in the same scene, and quotes from its entries. It says why for each. **Add** puts one in the last section, and × stops suggesting it. Nothing is added by itself.
 
 **Show on map** shows only the project's persons and how they're tied. A project is also in the view menu, so the Table, Diary and Stats can show just that. A scene in a project brings in everything in it.
+
+**Export** saves the project as a document to read, print or share: your question, the sections with your lines on why things matter, and a list of the works in it. Thoughts and quotes, the to-do list and images are included unless you untick them. Quotes from the project's entries are included even if you didn't add them to it, but the entries' own notes never are.
+
+- **Web page** is one file that opens in any browser. Print it from there to get a PDF.
+- **Markdown** is plain text with headings and links, for a notes or writing app.
+
+An export can't be restored, so it doesn't replace a [backup](#backing-up-and-restoring).
 
 Deleting a project leaves everything in it in your library.
 

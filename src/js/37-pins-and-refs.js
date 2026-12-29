@@ -27,9 +27,10 @@ function swapRefs(m){
     const kept=new Set;save('projects',i,{...j,sections:j.sections.map(s=>({...s,items:s.items.map(x=>to(x.ref)).filter(r=>!kept.has(r)&&kept.add(r)).map(r=>seen.get(r))})),no:[...new Set((j.no||[]).map(to))]})}
   for(const[i,n]of[...S.jots])if(n.about?.some(r=>m.has(r)))save('jots',i,{...n,about:[...new Set(n.about.map(to))]});
   for(const[i,p]of[...S.pins])if(m.has(p.ref)){const r=to(p.ref),had=S.pins.get(pinId(r));save('pins',i,null);if(had)save('pins',pinId(r),{...had,note:[...new Set([had.note,p.note].filter(n=>n?.trim()))].join('; ')});else{back.push(['pins',pinId(r),null]);put('pins',pinId(r),{...p,ref:r})}}
+  swapMents(m,save);
   return()=>{for(const[c,i,d]of back.reverse())d?put(c,i,d):drop(c,i)}}
 /* whether a project, a pin or a thought needs this person's record */
-const refUsed=r=>S.pins.has(pinId(r))||[...S.projects.values()].some(j=>projItems(j).some(x=>x.ref===r))||[...S.jots.values()].some(n=>n.about?.includes(r));
+const refUsed=r=>S.pins.has(pinId(r))||[...S.projects.values()].some(j=>projItems(j).some(x=>x.ref===r))||[...S.jots.values()].some(n=>n.about?.includes(r))||mentIndex().has(r);
 
 /* ---------- pins: what's on your mind now, on top of Home ---------- */
 SIGN.pin='<path d="M9 3.500h6M10 3.500v6l-3.500 4.500h11L14 9.500v-6M12 14v6.500"/>';SIGN.proj='<path d="M3.500 7.500a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>';SIGN.knot='<circle cx="6" cy="17" r="2.800"/><circle cx="18" cy="7" r="2.800"/><path d="M8.300 15.200l7.400-6.400"/>';
