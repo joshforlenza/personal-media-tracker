@@ -43,7 +43,7 @@ await step('Persons lists each person once, whatever the spelling, and keeps nam
 });
 await step('a page shows their work in order, a summary, scenes and related people', async () => {
   await go('agnes varda');
-  assert.deepEqual(await people.locator('.cov b').allTextContents(), ['Cleo', 'Happiness', 'Vagabond', 'Faces']);
+  assert.deepEqual(await people.locator('.cov b').allTextContents(), ['Cleo', 'Vagabond', 'Faces', 'Happiness']);
   const text = await people.textContent();
   assert.match(text, /4 entries, 3 finished, 4.5 average rating, first finished in 2019\./);
   assert.match(text, /1965, Want to get to/); assert.match(text, /New Wave 1/);

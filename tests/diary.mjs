@@ -42,7 +42,7 @@ await step('it finds finished entries that still need a date', async () => {
   await panel.getByText('Close').click(); assert.match(await diary.textContent(), /1 finished entry without a date/); assert.ok((await diary.locator('.dyears').textContent()).includes('2026 1'));
 });
 await step('Calendar opens the month, at the year being read', async () => {
-  await year('2027'); await diary.getByText('Calendar').click(); assert.deepEqual(await run(() => [view, tby, mAt]), ['time', 'month', '2027-12']); await page.click('#vDiary'); await year('2028'); await diary.getByText('Calendar').click(); assert.equal(await run(() => mAt), '2028-03'); await page.click('#vDiary');
+  await year('2027'); await diary.getByText('Calendar').click(); assert.deepEqual(await run(() => [view, mAt]), ['cal', '2027-12']); await page.click('#vDiary'); await year('2028'); await diary.getByText('Calendar').click(); assert.equal(await run(() => mAt), '2028-03'); await page.click('#vDiary');
 });
 await step('logging again keeps earlier times, marks it finished and clears the plan', async () => {
   await diary.getByText('Log something').click(); await box.getByLabel('What did you finish?').fill('Thri'); await box.locator('.opts button').first().click(); assert.match(await box.textContent(), /You finished this 3 times before, last on 2 Mar 2028\./);

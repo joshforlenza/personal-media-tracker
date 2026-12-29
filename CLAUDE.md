@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -30,8 +30,9 @@ Rules that are easy to break:
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
 - Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
+- Up next (`33-up-next.js`) holds `isNext`: not started, or with a plan. It ignores the open view, so on it use `here` and `shown` (`14-filters.js`) in place of `inView` and `hit`. Start clears the plan, as finishing does
 - The Diary (`32-diary-page.js`) draws `diaryItems`, one line per dated time, a year at a time (`diAt`). Rows are made in blocks as they come near the screen. `openLog()` logs something, `openLog(id)` another time, `openLog(id, i)` edits the one at `i` in its log. `editTime` looks that time up again before saving, since another tab may have moved it
-- `tby` is Timeline's choice: `release`, `finished` or `month`. `monthView` draws the last from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
+- `tby` is Timeline's choice: `release` or `finished`. Calendar (the view `cal`, in `24-month.js`) is a page of its own: `monthView` draws it from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
 - On the map, in paths and in Focus a person's id is `p:` and their key (`personKey`), while `links` hold the id of their record. Read connections through `ends()` or `endLinks(id)`, never `S.links` directly, and anything that may be a person through `thing`, `exists` and `openThing`. `recFor` makes the record when one is needed. A new name means a new id: `rekey` changes what refers to it
 - The map shows only persons. `nodes` are the persons with an entry in the open view or something of their own (added, in a scene, connected); `own` holds their entries in the view and `all` every one. Entries are never points: find an entry's makers with `makersOf`
@@ -79,7 +80,8 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - My map leaves out things not yet started. Anything added that the open view leaves out must say so (`sayLeftOut`, `leftOutText`)
 - A scene says where something belongs (colour, board, place on the map); a tag says anything else and has none of those
 - A view that filters by a deleted tag turns empty, like one whose scene is gone
-- The Diary covers every medium. Likes and separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Timeline's month
+- What's ahead and what's behind are kept apart: Up next has what isn't started, the Diary what's finished, and Home only the coming week. Unstarted things look different everywhere: `art` draws them hollow, boards outline them, and an image gets a label (`wantTag`). Pass `art(e, true)` where a line stands for a finished time
+- The Diary covers every medium. Likes and separate review pages were left out: a time's note holds a review of any length. Its Calendar button opens Calendar
 - An entry's rating follows the latest time that was rated (`rateAfter`), but one given by hand stays when a later time has none
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
@@ -94,7 +96,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Deleting a person takes their name off their entries, which stay
 - Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. Zones never overlap to share someone; dots say where else they belong. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
-- Five main pages: Home, Diary, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Import and Backup are under “…”, and Backup also on Home and the welcome screen
+- Six main pages: Home, Up next, Diary, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview and Timeline (`STAT`). Import and Backup are under “…”, and Backup also on Home and the welcome screen
 - An entry reads as a page and is edited in place, beside the map or filling the window
 - Adding happens in a window opened from Add, and goes to the open board, scene, list or person
 - The design is for the web. Phones are set aside for now: keep them working, but don't hold the web design back for them

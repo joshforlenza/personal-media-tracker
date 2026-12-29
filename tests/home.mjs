@@ -42,8 +42,7 @@ await step('plans fall into the right groups', async () => {
   assert.deepEqual(await group('Earlier'), ['Old year', 'Late']);
   assert.deepEqual(await group('Today'), ['Now']);
   assert.deepEqual(await group('In the next week'), ['Soon']);
-  assert.deepEqual(await group('Later'), ['Far', 'Month', 'Year']);
-  assert.match(await home.textContent(), /Sometime in/);
+  assert.deepEqual(await group('Later'), []); assert.match(await home.textContent(), /See all \d+ in Up next/); // the rest waits there
   assert.deepEqual(await page.locator('#home .cov b').allTextContents(), ['Seen later', 'Seen']);
   assert.equal(await page.locator('#key').isVisible(), false);
 });
@@ -61,10 +60,12 @@ await step('moving, a bad date, and removing', async () => {
   assert.match(await home.textContent(), /Use a year/);
   await box.fill('2090-04'); await home.getByText('Set date').click();
   assert.equal(await page.evaluate(() => S.entries.get('Late').planned), '2090-04');
-  await page.getByLabel('Remove the plan for Late').click();
+  assert.deepEqual(await group('Earlier'), ['Old year']); await page.click('#vNext'); // too far off for Home
+  await page.locator('#next').getByLabel('Remove the plan for Late').click();
   assert.equal(await page.evaluate(() => S.entries.get('Late').planned), '');
   await page.click('#toast >> text=Undo');
   assert.equal(await page.evaluate(() => S.entries.get('Late').planned), '2090-04');
+  await page.click('#vHome');
 });
 await step('planning from the tray, a new title, and cancelling', async () => {
   const find = home.getByLabel('Plan something');

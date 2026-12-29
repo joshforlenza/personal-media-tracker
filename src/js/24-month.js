@@ -1,5 +1,5 @@
 
-/* ---------- month: what you finished and planned, as a calendar. The third choice in Timeline ---------- */
+/* ---------- month: what you finished and planned, as a calendar ---------- */
 let mAt=null,mDay=null,mFocus=null,mDrag=null; /* the open month (2026-12), the open day on a phone, the day the arrow keys are on, the plan being dragged */
 const two=n=>String(n).padStart(2,'0'),mDate=(d,day=1)=>{const[y,m,x]=d.split('-').map(Number),t=new Date(2000,0,1);t.setFullYear(y,m-1,x||day);return t};
 const isoDay=t=>`${String(t.getFullYear()).padStart(4,'0')}-${two(t.getMonth()+1)}-${two(t.getDate())}`;
@@ -19,7 +19,7 @@ function movePlan(id,d){
   const e=S.entries.get(id),old=e?.planned,was=demo;if(!e||!planOf(e)||old===d||d<today())return;flush();setPlan(id,d);
   toast(`Moved “${e.title||'Untitled'}” to ${finText({finished:d})}.`,()=>{if(was===demo&&S.entries.has(id))setPlan(id,old)})}
 function monthItem(x){
-  const t=x.e.title||'Untitled',b=h('button',{class:'mi'+(x.planned?' planned':'')+(sel?.t==='entry'&&sel.id===x.id?' on':''),'data-k':(x.planned?'p':'f')+x.id+(x.d||x.m),'aria-label':t+(x.planned?', planned':', finished'),title:t,onclick:ev=>{ev.stopPropagation();pick(x.id)}},h('span',{class:'mart'},art(x.e)),h('span',{},t,x.planned?h('small',{},'Planned'):null));
+  const t=x.e.title||'Untitled',b=h('button',{class:'mi'+(x.planned?' planned':'')+(sel?.t==='entry'&&sel.id===x.id?' on':''),'data-k':(x.planned?'p':'f')+x.id+(x.d||x.m),'aria-label':t+(x.planned?', planned':', finished'),title:t,onclick:ev=>{ev.stopPropagation();pick(x.id)}},h('span',{class:'mart'},art(x.e,!x.planned)),h('span',{},t,x.planned?h('small',{},'Planned'):null));
   if(x.planned&&ready){b.draggable=true;b.addEventListener('dragstart',ev=>{mDrag=x.id;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain','');b.classList.add('moving');setTimeout(()=>{if(mDrag)$('#main').classList.add('planning')})});b.addEventListener('dragend',()=>{mDrag=null;b.classList.remove('moving');$('#main').classList.remove('planning')})}
   return b}
 /* One day's list, and a way to plan for it. In the panel, or under the grid on a phone */
@@ -29,12 +29,12 @@ function dayBody(d,again){
     ...l.map(x=>h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',x.id)},x.e.title||'Untitled'),h('span',{class:'x'},x.planned?'Planned':'Finished')),h('small',{},[x.e.creator,MEDIA[med(x.e)][0]].filter(Boolean).join(', ')))),
     d<today()?null:h('div',{class:'dplan'},planFinder(plan))]}
 function dayPanel(P,bar){set(P,bar,...dayBody(sel.id,()=>renderPanel()))}
-function openDay(d){mFocus=d;if(innerWidth<=720){mDay=mDay===d?null:d;if(sel)select(null);monthView(true);$('#time .dlist')?.scrollIntoView({block:'nearest'})}else select('day',d)}
-function goDay(d){mAt=d.slice(0,7);mFocus=d;monthView(true);$('#time').querySelector(`[data-k="d${d}"]`)?.focus()}
+function openDay(d){mFocus=d;if(innerWidth<=720){mDay=mDay===d?null:d;if(sel)select(null);monthView(true);$('#cal .dlist')?.scrollIntoView({block:'nearest'})}else select('day',d)}
+function goDay(d){mAt=d.slice(0,7);mFocus=d;monthView(true);$('#cal').querySelector(`[data-k="d${d}"]`)?.focus()}
 function goMonth(m){mAt=m;mDay=null;mFocus=null;monthView(true)}
-function showMonth(){mAt=mDay=mFocus=null;setBy('month');setView('time')}
+function showMonth(){mAt=mDay=mFocus=null;setView('cal')}
 function monthView(force){
-  if(view!=='time'||tby!=='month')return;const box=$('#time'),on=document.activeElement,had=box.contains(on);if(!force&&had&&on.tagName==='INPUT')return;
+  if(view!=='cal')return;const box=$('#cal'),on=document.activeElement,had=box.contains(on);if(!force&&had&&on.tagName==='INPUT')return;
   const key=had&&on.dataset.k,top=box.scrollTop,t=today(),now=t.slice(0,7),m=mAt??=now,small=box.clientWidth<640,phone=innerWidth<=720;
   const all=monthItems(),mine=all.filter(x=>x.m===m),loose=mine.filter(x=>!x.d),year=all.filter(x=>!x.m&&x.y===m.slice(0,4)),by=d3.group(mine.filter(x=>x.d),x=>x.d),n=mLen(m),first=(mDate(m).getDay()-weekStart()+7)%7;
   if(mDay?.slice(0,7)!==m)mDay=null;if(mFocus?.slice(0,7)!==m)mFocus=m===now?t:m+'-01';
@@ -47,7 +47,7 @@ function monthView(force){
     if(d>=t){cell.addEventListener('dragover',ev=>{if(mDrag){ev.preventDefault();ev.stopPropagation();cell.classList.add('drop')}});cell.addEventListener('dragleave',ev=>{if(!cell.contains(ev.relatedTarget))cell.classList.remove('drop')});cell.addEventListener('drop',ev=>{cell.classList.remove('drop');if(!mDrag)return;ev.preventDefault();ev.stopPropagation();const id=mDrag;mDrag=null;$('#main').classList.remove('planning');movePlan(id,d)})}
     return cell};
   const wk=d3.range(7).map(i=>new Date(2023,0,1+weekStart()+i).toLocaleDateString([],{weekday:small?'narrow':'short'})); /* 1 January 2023 was a Sunday */
-  const un=undated().length;$('#tUn').hidden=!un;$('#tUn').textContent=`${plural(un,'finished entry')} without a date`;
+  const un=undated(false).length;
   const root=h('div',{class:'cal'+(small?' small':''),onkeydown:ev=>{
       if(ev.target.classList.contains('num'))mFocus=ev.target.dataset.k.slice(1);
       if(ev.key==='PageUp'||ev.key==='PageDown'){ev.preventDefault();const x=mStep(m,ev.key==='PageUp'?-1:1);return goDay(x+'-'+two(Math.min(+mFocus.slice(8),mLen(x))))}
@@ -56,7 +56,7 @@ function monthView(force){
     loose.length?h('section',{class:'loose','aria-label':'Sometime this month'},h('h3',{},'Sometime this month'),h('div',{},...loose.slice(0,12).map(monthItem),loose.length>12?h('button',{class:'mini',onclick:()=>openDrill('Sometime in '+mName(m),loose)},`${loose.length-12} more`):null)):null,
     h('div',{class:'days'},...wk.map(w=>h('span',{class:'wk','aria-hidden':'true'},w)),...d3.range(first).map(()=>h('span',{})),...d3.range(1,n+1).map(day)),
     phone&&mDay?h('section',{class:'dlist'},...dayBody(mDay,()=>monthView(true)).filter(Boolean)):null,
-    year.length?h('button',{class:'link2','data-k':'year',onclick:()=>openDrill('Dated only '+m.slice(0,4),year)},`${plural(new Set(year.map(x=>x.id)).size,'entry')} dated only ${m.slice(0,4)}`):null);
-  TL=null;set(box,root);box.scrollTop=top;if(key)[...box.querySelectorAll('[data-k]')].find(x=>x.dataset.k===key)?.focus({preventScroll:true});
+    year.length?h('button',{class:'link2','data-k':'year',onclick:()=>openDrill('Dated only '+m.slice(0,4),year)},`${plural(new Set(year.map(x=>x.id)).size,'entry')} dated only ${m.slice(0,4)}`):null,
+    un?h('button',{class:'link2','data-k':'un',onclick:()=>select('undated','finished')},`${plural(un,'finished entry')} without a date`):null);
+  set(box,root);box.scrollTop=top;if(key)[...box.querySelectorAll('[data-k]')].find(x=>x.dataset.k===key)?.focus({preventScroll:true});
   if(sel?.t==='day'&&!($('#panel').contains(on)&&on.tagName==='INPUT'))renderPanel()}
-$('#tMon').onclick=()=>setBy('month');

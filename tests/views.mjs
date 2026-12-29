@@ -48,7 +48,7 @@ await step('table, timeline and stats follow the view', async () => {
   await page.click('#vStats'); assert.match(await page.textContent('#stats'), /Nothing in this view has a date here yet/);
   await choose('My map');
   assert.match(await page.textContent('#stats'), /finished 1 film/);
-  await page.click('#vLib'); await page.click('#vTime'); assert.equal(await page.locator('#time g.node').count(), 1);
+  await page.click('#vStats'); await page.click('#vTime'); assert.equal(await page.locator('#time g.node').count(), 1);
   await page.click('#vMap');
 });
 await step('adding something the view leaves out says so', async () => {

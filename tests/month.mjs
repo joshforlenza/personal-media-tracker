@@ -27,8 +27,8 @@ const seed = p => p.evaluate(() => {
 });
 const page = await open();
 await seed(page);
-const time = page.locator('#time'), panel = page.locator('#panel');
-const day = (d, p = page) => p.locator('#time .day', {has: p.locator(`[data-k="d${d}"]`)});
+const time = page.locator('#cal'), panel = page.locator('#panel');
+const day = (d, p = page) => p.locator('#cal .day', {has: p.locator(`[data-k="d${d}"]`)});
 const on = async (d, p = page) => (await day(d, p).locator('.mi').evaluateAll(l => l.map(b => b.getAttribute('aria-label'))));
 const planned = (id, p = page) => p.evaluate(id => S.entries.get(id).planned || '', id);
 const undo = () => page.click('#toast >> text=Undo');
@@ -36,8 +36,7 @@ const go = m => page.evaluate(m => goMonth(m), m);
 
 await step('Home links to this month, with each finish on its own day', async () => {
   await page.locator('#home').getByText('See the month').click();
-  assert.equal(await page.getAttribute('#tMon', 'aria-pressed'), 'true');
-  assert.equal(await page.locator('#tZoom').isVisible(), false);
+  assert.equal(await page.getAttribute('#vCal', 'aria-pressed'), 'true');
   assert.deepEqual(await on('2028-03-02'), ['Twice, finished']);
   assert.deepEqual(await on('2028-03-09'), ['Twice, finished']);
   assert.match(await time.locator('.mhead').textContent(), /9 finished, 2 planned/);
@@ -51,7 +50,7 @@ await step('loose dates sit above the grid, and year-only ones in a list', async
 });
 await step('weeks start on the right day, and February has its leap day', async () => {
   assert.equal(await time.locator('.wk').first().textContent(), 'Mon');
-  const column = await page.evaluate(() => { const c = [...document.querySelectorAll('#time .days > *')]; return c.findIndex(x => x.querySelector?.('.num')) % 7; });
+  const column = await page.evaluate(() => { const c = [...document.querySelectorAll('#cal .days > *')]; return c.findIndex(x => x.querySelector?.('.num')) % 7; });
   assert.equal(column, 2); // 1 March 2028 is a Wednesday
   await time.getByLabel('Previous month').click();
   assert.equal(await time.locator('.day').count(), 29);
@@ -60,7 +59,7 @@ await step('weeks start on the right day, and February has its leap day', async 
   await go('2027-02'); assert.equal(await time.locator('.day').count(), 28);
   await time.getByText('Today', {exact: true}).click();
   const us = await open({locale: 'en-US'}); await seed(us); await us.evaluate(() => showMonth());
-  assert.equal(await us.locator('#time .wk').first().textContent(), 'Sun');
+  assert.equal(await us.locator('#cal .wk').first().textContent(), 'Sun');
 });
 await step('the month list jumps to months with something in them', async () => {
   const jump = time.getByLabel('Month', {exact: true});
@@ -111,7 +110,7 @@ await step('a plan can be dragged forward but not into the past, and finished th
   await day('2028-03-02').locator('.mi').dragTo(day('2028-03-25'));
   assert.deepEqual(await page.evaluate(() => dates(S.entries.get('Twice')).sort()), ['2027-12-31', '2028-03-02', '2028-3-9']);
   // The last week can be scrolled into full view
-  assert.equal(await page.evaluate(() => { const b = $('#time'); b.scrollTop = 1e6; const c = document.querySelector('[data-k="d2028-03-30"]').closest('.day').getBoundingClientRect(), a = b.getBoundingClientRect(); b.scrollTop = 0; return c.bottom <= a.bottom; }), true);
+  assert.equal(await page.evaluate(() => { const b = $('#cal'); b.scrollTop = 1e6; const c = document.querySelector('[data-k="d2028-03-30"]').closest('.day').getBoundingClientRect(), a = b.getBoundingClientRect(); b.scrollTop = 0; return c.bottom <= a.bottom; }), true);
   await time.locator('.loose .planned').dragTo(day('2028-03-16'));
   assert.equal(await planned('Someday'), '2028-03-16');
   assert.equal(await page.evaluate(() => $('#main').classList.contains('planning')), false);
@@ -128,18 +127,17 @@ await step('the keyboard moves by day, week and month', async () => {
   await page.keyboard.press('Enter'); assert.match(await panel.textContent(), /29 February 2028/);
   await panel.getByText('Close').click();
 });
-await step('the choice is remembered, and the other two still work', async () => {
+await step('Library remembers it, and Timeline still works', async () => {
   await page.waitForFunction(() => !queue.size && !running.size); await page.reload(); await page.waitForFunction(() => ready);
-  await page.click('#vLib'); await page.click('#vTime');
-  assert.equal(await time.locator('.cal').count(), 1);
-  await page.click('#tFin');
-  assert.equal(await time.locator('.cal').count(), 0); assert.ok(await time.locator('g.node').count() > 5); assert.equal(await page.locator('#tZoom').isVisible(), true);
+  await page.click('#vLib'); assert.equal(await time.locator('.cal').count(), 1);
+  await page.click('#vStats'); await page.click('#vTime'); await page.click('#tFin');
+  assert.equal(await time.isVisible(), false); assert.ok(await page.locator('#time g.node').count() > 5); assert.equal(await page.locator('#tZoom').isVisible(), true);
 });
 await step('on a phone, a day opens under the grid', async () => {
   const phone = await open({viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true});
   await seed(phone); await phone.evaluate(() => showMonth());
-  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth && $('#time').scrollWidth <= $('#time').clientWidth), true);
-  assert.equal(await phone.locator('#time .day .mi').count(), 0);
+  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth && $('#cal').scrollWidth <= $('#cal').clientWidth), true);
+  assert.equal(await phone.locator('#cal .day .mi').count(), 0);
   assert.match(await day('2028-03-05', phone).textContent(), /\+2/);
   await phone.locator('[data-k="d2028-03-20"]').click();
   assert.match(await phone.textContent('.dlist'), /Plan/);

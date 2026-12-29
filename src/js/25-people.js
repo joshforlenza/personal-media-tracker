@@ -139,12 +139,13 @@ function personPage(W,k){
   const back=h('button',{class:'back',onclick:()=>openPerson(null)},'All persons');
   if(!p)return set(W,h('div',{class:'page'},back,h('h2',{class:'ltitle'},name),h('p',{class:'help'},'There is no one here by that name now.')));
   const ti=personTitle(k,name,'ltitle');
-  const show=ids.filter(i=>!q||textHit(S.entries.get(i))),by=d3.group(show,i=>med(S.entries.get(i))),yr1=i=>relAt(S.entries.get(i))??1e5;
+  const show=ids.filter(i=>!q||textHit(S.entries.get(i))),todo=show.filter(i=>!started(S.entries.get(i))).sort((a,b)=>byTitle([0,S.entries.get(a)],[0,S.entries.get(b)])),by=d3.group(show.filter(i=>started(S.entries.get(i))),i=>med(S.entries.get(i))),yr1=i=>relAt(S.entries.get(i))??1e5;
   const sc=d3.rollups(es.flatMap(scenesOf),v=>v.length,x=>x).sort((a,b)=>b[1]-a[1]),rel=related(k,ids);
-  const cov=i=>{const e=S.entries.get(i);return h('button',{class:'cov',onclick:()=>select('entry',i)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},[e.year,e.status!=='done'?STATUS[e.status||'want']:''].filter(Boolean).join(', ')))};
+  const cov=i=>{const e=S.entries.get(i);return h('button',{class:'cov',onclick:()=>select('entry',i)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},[e.year,stText(e)].filter(Boolean).join(', ')))};
   set(W,h('div',{class:'page'},back,h('h2',{class:'vh'},'Person'),ti,h('p',{class:'help'},(isGroup('p:'+k)?'Group. ':'')+personSum(es)),
     h('div',{class:'tbar',style:'padding:0 0 6px'},ids.length||p.own?h('button',{class:'link2',onclick:()=>personOnMap(k)},'Show on map'):null),
     ...MORDER.filter(m=>by.has(m)).map(m=>h('section',{class:'sblock'},h('h3',{},MEDIA[m][0]),h('div',{class:'shelf'},...by.get(m).sort((a,b)=>yr1(a)-yr1(b)||(S.entries.get(a).title||'').localeCompare(S.entries.get(b).title||'')).map(cov)))),
+    todo.length?h('section',{class:'sblock'},h('h3',{},'Not started yet'),h('div',{class:'shelf'},...todo.map(cov))):null,
     h('div',{class:'sblock'},...memberBox('p:'+k,()=>peopleView(true))),
     q&&ids.length&&!show.length?h('p',{class:'help'},'Nothing by them matches.'):null,
     ...bandWork(k).map(([g,x])=>[g,x.filter(i=>!q||textHit(S.entries.get(i)))]).filter(x=>x[1].length).map(([g,x])=>h('section',{class:'sblock'},h('h3',{},'With ',h('button',{class:'plink',onclick:()=>openPerson(keyOf(g))},titleOf(g))),h('div',{class:'shelf'},...x.sort((a,b)=>yr1(a)-yr1(b)).slice(0,40).map(cov)))),
