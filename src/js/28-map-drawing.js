@@ -4,7 +4,7 @@
    person is still a circle, but painted together, and only the largest have a name */
 let near=null,look={},overview=false,hov=null,dirty=true,nameK=0,hovDue=0;
 const MANY=1200,hue=d=>d.home&&S.scenes.has(d.home)?col(S.scenes.get(d.home).color):'var(--loose)',nameOf=d=>S.scenes.get(d.scene)?.name||'';
-function draw(){near=d3.quadtree(nodes,n=>n.x,n=>n.y);spreadOut();dirty=true;mark()}
+function draw(){near=d3.quadtree(nodes,n=>n.x,n=>n.y);drawZones();spreadOut();dirty=true;mark()}
 
 /* What stands out: the path, the open scene, tie or entry, or the open person and whom they're connected to. Pointing at someone previews the last */
 function readLook(){
@@ -43,22 +43,27 @@ function placeNames(){
   const most=Math.max(1,...hubs.map(d=>by.get(d.scene).length));
   for(const d of[...hubs].sort((a,b)=>(b.scene===look.inS)-(a.scene===look.inS)||by.get(b.scene).length-by.get(a.scene).length)){
     const m=by.get(d.scene);d.shown=false;if(!m.length)continue;
-    const fs=Math.max(17,(hubs.length>30||overview?12+10*Math.sqrt(m.length/most):19)/k),w=textWidth(nameOf(d),600)*fs/2+fs*.2,up=fs*.85,down=fs*.3,cx=d3.mean(m,n=>n.x),x0=d3.min(m,n=>n.x-n.r),x1=d3.max(m,n=>n.x+n.r),W=x1-x0,spots=[];d.fs=fs;
-    for(const f of[0,-.25,.25,-.42,.42]){const x=cx+f*W,l=m.filter(n=>Math.abs(n.x-x)<w+n.r),a=l.length?l:m;spots.push([x,d3.min(a,n=>n.y-n.r)-14-down]);spots.push([x,d3.max(a,n=>n.y+n.r)+up+13/k+8])}
-    if(m.length>8||overview)spots.push([cx,d3.mean(m,n=>n.y)]);
-    let best=null;const mine=new Set(m);spots.forEach(([x,y],i)=>{const b=[x-w,y-up,x+w,y+down];if(put.hit(b))return;let cost=i*.2-(d.spot===i?.7:0);
-      if(overview){if(i>9)cost+=1.5}else near.visit((q,a,t,c,z)=>{if(!q.length)do{const n=q.data;if(n.x>b[0]-n.r-4&&n.x<b[2]+n.r+4&&n.y>b[1]-n.r-18/k&&n.y<b[3]+n.r+4)cost+=mine.has(n)?1.4:2}while(q=q.next);return a>b[2]+120||c<b[0]-120||t>b[3]+120||z<b[1]-120});
+    const fs=Math.max(15,(hubs.length>30||overview?12+10*Math.sqrt(m.length/most):18)/k),w=textWidth(nameOf(d),600)*fs/2+fs*.2,up=fs*.85,down=fs*.3,cx=d3.mean(m,n=>n.px),x0=d3.min(m,n=>n.px-n.r),x1=d3.max(m,n=>n.px+n.r),W=x1-x0,spots=[];d.fs=fs;
+    for(const f of[0,-.12,.12,-.25,.25,-.36,.36,-.46,.46]){const x=cx+f*W,l=m.filter(n=>Math.abs(n.px-x)<w+n.r),a=l.length?l:m;const e=d.zone&&edgeAt(d,x);if(e){spots.push([x,e[0]+fs*.3]);spots.push([x,e[1]+fs*.3])}else{spots.push([x,d3.min(a,n=>n.py-n.r)-14-down]);spots.push([x,d3.max(a,n=>n.py+n.r)+up+13/k+8])}}
+    if(overview)spots.push([cx,d3.mean(m,n=>n.py)]);
+    let best=null;const mine=new Set(m);spots.forEach(([x,y],i)=>{const b=[x-w,y-up,x+w,y+down];if(put.hit(b))return;let cost=i*.12-(d.spot===i?.7:0);
+      if(overview){if(i>17)cost+=1.5}else near.visit((q,a,t,c,z)=>{if(!q.length)do{const n=q.data;if(n.px>b[0]-n.r-4&&n.px<b[2]+n.r+4&&n.py>b[1]-n.r-18/k&&n.py<b[3]+n.r+4)cost+=mine.has(n)?1.4:2}while(q=q.next);return!fan&&(a>b[2]+120||c<b[0]-120||t>b[3]+120||z<b[1]-120)});
       if(!best||cost<best.cost)best={x,y,i,b,cost}});
     d.shown=!!best&&(hubs.length<=12||d.scene===look.inS||overview||best.cost<4);if(d.shown){d.lx=best.x;d.ly=best.y;d.spot=best.i;d.box=best.b;put.add(best.b)}}}
+/* A scene's name carries everyone in it, with the scenes inside. What it lands on makes room */
+function carry(names){
+  names.call(d3.drag().filter(e=>!e.ctrlKey&&!e.button&&!connecting).on('start',(e,d)=>{d.took=nodes.filter(n=>n.up.includes(d.scene));d.moved=false})
+    .on('drag',(e,d)=>{if(!d.moved){d.moved=true;sim.stop();moving=false}for(const n of d.took){n.x+=e.dx;n.y+=e.dy}drawSoon()})
+    .on('end',(e,d)=>{if(!d.moved)return;stay();if(isBig()){}else if(calm)settle(.3,90);else{moving=true;sim.alpha(.35).restart()}draw();savePos()}))}
 /* Persons' names keep their size on screen: inside the circle if it's large enough, otherwise under or over it, the largest persons first */
 function placePersons(list){
   const taken=boxes(120/k),round=boxes(120/k);for(const n of list)round.add([n.px-n.r,n.py-n.r,n.px+n.r,n.py+n.r],n.id);
-  if(fan&&fan.t>.5)for(const b of fanBoxes())taken.add(b);if(!fan)for(const d of hubs)if(d.shown)taken.add(d.box,'h');
+  if(fan&&fan.t>.5)for(const b of fanBoxes())taken.add(b);for(const d of hubs)if(d.shown)taken.add(d.box,'h');
   const must=n=>n.id===look.id||n.id===hov||n===fan?.d||!!look.via?.has(n.id),rank=n=>(must(n)?1e7:0)+(look.lift?.has(n.id)?1e6:0)-(/ dim| faint/.test(n.cls)?1e6:0)+n.w+(n.named?.5:0);
   let place=0;for(const n of[...list].sort((a,b)=>rank(b)-rank(a))){
     const force=must(n)||!!look.lift?.has(n.id),cap=force?60:28,s=n.name.length>cap?n.name.slice(0,cap-1)+'…':n.name,fs=n.fs=(12+Math.min(7,Math.max(0,n.r-16)*.13))/k,w=textWidth(s,600)*fs/2;n.label=s;n.named=true;
     if(w<n.r-3){n.ty=fs*.35;continue}
-    const spots=[n.r+fs*1.08,-n.r-fs*.45],box=y=>[n.px-w-2,n.py+y-fs*.8,n.px+w+2,n.py+y+fs*.25],own=box(fs*.35),big=n.r*k>7&&!taken.hit(own,'h')&&(place++<40||!round.hit(own,n.id)),y=spots.find(y=>!taken.hit(box(y))&&!round.hit(box(y),n.id))??(big?fs*.35:undefined); /* a crowded one has its name across its own circle */
+    const spots=[n.r+fs*1.08,-n.r-fs*.45],box=y=>[n.px-w-2,n.py+y-fs*.8,n.px+w+2,n.py+y+fs*.25],own=box(fs*.35),big=n.r*k>7&&!taken.hit(own)&&(place++<40||!round.hit(own,n.id)),y=spots.find(y=>!taken.hit(box(y))&&!round.hit(box(y),n.id))??(big?fs*.35:undefined); /* a crowded one has its name across its own circle */
     if(y==null&&!force){n.named=false;continue}n.ty=y??spots[0];taken.add(box(n.ty))}}
 
 function wire(g){
@@ -72,19 +77,21 @@ function paint(){
   const t=d3.zoomTransform(svg.node()),{width,height}=svg.node().getBoundingClientRect(),m=140,x0=t.invertX(-m),x1=t.invertX(width+m),y0=t.invertY(-m),y1=t.invertY(height+m),lots=nodes.length>400;
   const vis=lots?nodes.filter(n=>n.px>x0&&n.px<x1&&n.py>y0&&n.py<y1):nodes,was=overview;overview=vis.length>MANY;svg.classed('overview',overview).style('--eo',Math.min(1,(260/Math.max(1,edges.length))**.38));
   const keep=n=>n.id===look.id||n.id===hov||n===fan?.d||look.via?.has(n.id)||look.lift?.has(n.id),top=overview?new Set([...vis].sort((a,b)=>b.w-a.w).slice(0,150)):null,who=overview?nodes.filter(n=>top.has(n)||keep(n)):lots?[...new Set([...vis,...nodes.filter(keep)])]:nodes;
-  if(overview!==was)dirty=true;if(dirty||Math.abs(Math.log(k/nameK))>.1){placeNames();dirty=false}
-  for(const n of who)n.cls=look.who(n);placePersons(who);
+  stretchZones();if(overview!==was)dirty=true;if(dirty||Math.abs(Math.log(k/nameK))>.1){placeNames();dirty=false}
+  paintZones();for(const n of who)n.cls=look.who(n);placePersons(who);
   const drawn=new Set(who.map(n=>n.id)),lines=edges.filter(e=>overview?look.on(e):!lots||look.on(e)||drawn.has(e.a)||drawn.has(e.b)),pos1=s=>s.attr('x1',e=>e.source.px).attr('y1',e=>e.source.py).attr('x2',e=>e.target.px).attr('y2',e=>e.target.py);
   pos1(d3.select('#edges').selectAll('line').data(lines,e=>e.id).join('line').attr('class',look.edge));
   /* wider lines on top, to click on */
   pos1(d3.select('#hits').selectAll('line').data(overview?[]:lines,e=>e.id).join(en=>en.append('line').on('click',(ev,e)=>{if(!connecting)select('tie',e.id)}))).attr('stroke-width',14/k);
   const byId=look.steps&&new Map(nodes.map(n=>[n.id,n])),loose=(look.steps||[]).filter(s=>s.scene).map(s=>({source:byId.get(s.from),target:byId.get(s.to)})).filter(s=>s.source&&s.target);
   pos1(d3.select('#loose').selectAll('line').data(loose).join('line').attr('class','edge on loose'));
-  const names=d3.select('#names').selectAll('text').data(hubs.filter(d=>d.shown),d=>d.id).join(en=>en.append('text').on('click',(e,d)=>openScene(d)).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openScene(d)}}));
+  const names=d3.select('#names').selectAll('text').data(hubs.filter(d=>d.shown),d=>d.id).join(en=>en.append('text').on('click',(e,d)=>openScene(d)).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openScene(d)}}).call(carry));
   names.attr('class',look.scene).style('fill',d=>col(S.scenes.get(d.scene)?.color)).attr('font-size',d=>d.fs).attr('x',d=>d.lx).attr('y',d=>d.ly).attr('tabindex',0).attr('role','button').text(nameOf);
-  d3.select('#folk').selectAll('g.pers').data(who,d=>d.id).join(en=>{const g=en.append('g').attr('tabindex',0).attr('role','button');g.append('circle');wire(g);return g})
+  d3.select('#folk').selectAll('g.pers').data(who,d=>d.id).join(en=>{const g=en.append('g').attr('tabindex',0).attr('role','button');g.append('circle').attr('class','who');wire(g);return g})
     .attr('class',d=>d.cls).attr('transform',d=>`translate(${d.px},${d.py})`).each(function(d){
-      const c=this.firstChild,s=`${d.name}, person, ${plural(d.own.length,'entry')}`;if(this._s!==s){this._s=s;this.setAttribute('aria-label',s)}c.setAttribute('r',d.r);c.style.setProperty('--c',hue(d))});
+      const c=this.firstChild,s=`${d.name}, person, ${plural(d.own.length,'entry')}`+(d.also.length?', also in '+d.also.map(i=>S.scenes.get(i).name).join(', '):'');if(this._s!==s){this._s=s;this.setAttribute('aria-label',s)}c.setAttribute('r',d.r);c.style.setProperty('--c',hue(d));
+      /* a dot for each other scene, up to three */
+      const q=Math.min(5,d.r*.3),dots=d.also.slice(0,3),key=q+dots.map(i=>i+S.scenes.get(i)?.color).join();if(this._d!==key){this._d=key;d3.select(this).selectAll('.also').data(dots).join('circle').attr('class','also').attr('r',q).attr('cx',(i,j)=>d.r*Math.cos(-.75+j*2.5*q/d.r)).attr('cy',(i,j)=>d.r*Math.sin(-.75+j*2.5*q/d.r)).style('--c',i=>col(S.scenes.get(i)?.color))}});
   /* names are over every circle */
   d3.select('#labels').selectAll('text').data(who.filter(d=>d.named),d=>d.id).join('text').attr('class',d=>d.cls.replace('pers','pname')).attr('x',d=>d.px).attr('y',d=>d.py+d.ty).style('font-size',d=>d.fs+'px').text(d=>d.label);
   drawFan()}
@@ -111,7 +118,7 @@ function showTie(id){
 /* Brings a person, or whoever made an entry, into view with everything around them, and close enough to read */
 function reveal(id){
   if(view==='time')return timeReveal(id);if(view!=='map'||behind)return;const n=fan?.d||makersOf([id])[0];if(!n)return;
-  const{w,h}=room(),t=d3.zoomTransform(svg.node()),W=fan?fan.W:80,H=fan?fan.H:80,mid=h<400?h*.6:(h+30)/2,own=[n.x-W,n.y-H,n.x+W,n.y+H],all=[...own],now=fan?.t,scale=b=>Math.min(1.3,(w-30)/(b[2]-b[0]),(h-110)/(b[3]-b[1]));
+  const{w,h}=room(),t=d3.zoomTransform(svg.node()),L=fan?fan.L:80,W=fan?fan.W:80,H=fan?fan.H:80,mid=h<400?h*.6:(h+30)/2,own=[n.x-L,n.y-H,n.x+W,n.y+H],all=[...own],now=fan?.t,scale=b=>Math.min(1.3,(w-30)/(b[2]-b[0]),(h-110)/(b[3]-b[1]));
   if(fan){fan.t=1;spreadOut()}for(const o of nodes)if(look.lift?.has(o.id)){all[0]=Math.min(all[0],o.px-o.r-34);all[1]=Math.min(all[1],o.py-o.r-10);all[2]=Math.max(all[2],o.px+o.r+34);all[3]=Math.max(all[3],o.py+o.r+22)}if(fan){fan.t=now;spreadOut()}
   /* everyone connected too, unless that would make it too small to read */
   const b=scale(all)>.8?all:own,s=Math.min(scale(b),Math.max(t.k,.85)),x0=t.applyX(b[0]),x1=t.applyX(b[2]),y0=t.applyY(b[1]),y1=t.applyY(b[3]);if(t.k>.6&&x0>0&&x1<w&&y0>45&&y1<h-10)return;

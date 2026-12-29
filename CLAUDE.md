@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -35,13 +35,15 @@ Rules that are easy to break:
 - On the map, in paths and in Focus a person's id is `p:` and their key (`personKey`), while `links` hold the id of their record. Read connections through `ends()` or `endLinks(id)`, never `S.links` directly, and anything that may be a person through `thing`, `exists` and `openThing`. `recFor` makes the record when one is needed. A new name means a new id: `rekey` changes what refers to it
 - The map shows only persons. `nodes` are the persons with an entry in the open view or something of their own (added, in a scene, connected); `own` holds their entries in the view and `all` every one. Entries are never points: find an entry's makers with `makersOf`
 - `edges` are ties between two persons, from `tiesOf`: `works` they made together and `links` between them or their entries. They are worked out, never saved. A tie's id is `tieId(a, b)`, and `tieOf(id)` reads one from the whole index. More than 12 names on one entry are tied only to the first
-- `hubs` are the scenes persons belong to. They only have a name on the map, no position
+- `hubs` are the scenes persons belong to. Each with persons of its own or inside it has a zone and a name on its edge, and no position of its own
+- A person stands in `home`, their main scene: the first one given to them, otherwise the one most of their entries are in. `up` is that scene and those around it, and `also` the others, shown as dots (up to three)
+- Zones are in `30-zones.js`. `drawZones` works them out from `up`, never from `in`, so they don't overlap; `toZone` keeps persons of different scenes far enough apart, and `rejoin` mends split ones after a fresh arrangement. An inner zone is always inside the outer one because `pad` grows outwards: keep that if you change the field
 - `radius` turns a person's entries and connected persons into the size of their circle
 - Opening a person sets `fan`, their entries around them, and others make room. That changes only `px`, `py` (where things are drawn), never `x`, `y` (where they are). Save, drag and arrange with `x`, `y`; draw with `px`, `py`
 - `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
 - `nodes` holds only who the open view shows, plus whoever a path or Focus needs. Never treat it as everyone
 - The map works only while it's open. `graph()` on another page just sets `behind`, and `openMap` catches up, so `nodes` is out of date elsewhere: call `setView('map')` before reading it
-- `pos` is the open view's layout, from `layouts`, keyed by person. They are saved by `keepLayout`: next to the entries, as `layouts/<view>` documents, or in localStorage in the Claude-hosted copy. Everything is `all` there and the `layout` field in backups. Layouts from before the map showed only persons hold other keys and are ignored (`layoutOf`)
+- `pos` is the open view's layout, from `layouts`, keyed by person. They are saved by `keepLayout`: next to the entries, as `layouts/<view>` documents, or in localStorage in the Claude-hosted copy. Everything is `all` there and the `layout` field in backups. The key `#` marks a layout with room for zones; one without it is ignored (`layoutOf`)
 - New maps start from `spread`. Above `BIG` persons that is the whole arrangement and nothing moves by itself
 - Long tables (over 400 rows, `bigTable`) and crowded timelines (over 1,500 points) draw only what's near the screen, so don't look for a row or point in the page: use the data
 - Show stored files with `withFile`, which reads them when needed. `hasFile` says whether one exists
@@ -84,7 +86,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - An entry with several persons ties them together. `whoChips` adds and removes them one at a time
 - Entries without a person aren't on the map. It says how many (`#noneBtn`), and adding one says so
 - Deleting a person takes their name off their entries, which stay
-- Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
+- Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. Zones never overlap to share someone; dots say where else they belong. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
 - Four main pages: Home, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Import and Backup are under “…”, and Backup also on Home and the welcome screen
 - An entry reads as a page and is edited in place, beside the map or filling the window
