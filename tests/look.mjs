@@ -1,0 +1,71 @@
+// Checks the look stays usable: readable text, scene names that don't collide, nothing hidden behind the panel.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
+const browser = await chromium.launch();
+const errors = [];
+const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
+const open = async (options = {}) => {
+  const page = await (await browser.newContext({offline: true, reducedMotion: 'reduce', viewport: {width: 1280, height: 800}, ...options})).newPage();
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => ready);
+  await page.click('#demoBtn');
+  await page.evaluate(() => note());
+  return page;
+};
+const collisions = page => page.evaluate(() => {
+  const b = [...document.querySelectorAll('#names text')].map(t => ({t: t.textContent, r: t.getBoundingClientRect()})), out = [];
+  b.forEach((x, i) => b.slice(i + 1).forEach(y => { const w = Math.min(x.r.right, y.r.right) - Math.max(x.r.left, y.r.left), h = Math.min(x.r.bottom, y.r.bottom) - Math.max(x.r.top, y.r.top); if (w > 1 && h > x.r.height * .35) out.push(x.t + ' / ' + y.t); }));
+  return out;
+});
+for (const colorScheme of ['light', 'dark']) await step(`text is readable in ${colorScheme} mode`, async () => {
+  const page = await open({colorScheme});
+  const low = await page.evaluate(() => {
+    const c = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    const lum = v => { c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); c.fillRect(0, 0, 1, 1); const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const out = [];
+    for (const t of ['--ink', '--soft']) for (const on of ['--ground', '--surface']) { const [a, b] = [lum(t), lum(on)].sort((x, y) => y - x), r = (a + .05) / (b + .05); if (r < 4.5) out.push([t, on, r]); }
+    return out;
+  });
+  assert.deepEqual(low, []);
+  assert.equal(await page.evaluate(() => { const e = document.querySelector('#search'); return getComputedStyle(e, '::placeholder').color === getComputedStyle(document.querySelector('#vStats')).color; }), true);
+});
+const page = await open();
+await step('scene names on the map do not cover each other', async () => {
+  await page.click('#vMap');
+  for (const scale of [.4, .7, 1, 2]) { await page.evaluate(s => svg.call(zoom.scaleTo, s), scale); assert.deepEqual(await collisions(page), [], 'at ' + scale); }
+  const ms = await page.evaluate(() => {
+    for (let i = 0; i < 40; i++) { S.scenes.set('x' + i, {name: 'Movement ' + i, color: i % 8}); S.entries.set('y' + i, {title: 'Work ' + i, medium: 'film', status: 'done', scenes: ['x' + i], files: []}); }
+    refresh(); fit(0); const t = performance.now(); sizeNames(); return Math.round(performance.now() - t);
+  });
+  assert.deepEqual(await collisions(page), []);
+  assert.ok(ms < 30, ms + ' ms');
+});
+await step('the add bar stays clear of an open panel', async () => {
+  for (const width of [1280, 1024, 768]) {
+    await page.setViewportSize({width, height: 800});
+    await page.evaluate(() => select('entry', 'bla'));
+    const [bar, panel] = await Promise.all(['#add', '#panel'].map(s => page.locator(s).boundingBox()));
+    assert.ok(bar.x >= 0 && bar.x + bar.width <= panel.x, 'at ' + width);
+  }
+});
+await step('keyboard focus is still outlined', async () => {
+  await page.evaluate(() => select(null));
+  await page.focus('#search'); await page.keyboard.press('Shift+Tab');
+  const o = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, parseFloat(s.outlineWidth)]; });
+  assert.deepEqual(o, ['solid', 2]);
+});
+await step('nothing spills over on a phone', async () => {
+  const phone = await open({viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true});
+  for (const v of ['home', 'map', 'scenes', 'list', 'time', 'stats', 'lists']) {
+    await phone.evaluate(v => setView(v), v);
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.seg').scrollWidth <= document.querySelector('.seg').clientWidth), true, v);
+  }
+  await phone.evaluate(() => { setView('map'); select('entry', 'bla'); });
+  assert.equal(await phone.evaluate(() => { const p = document.querySelector('#panel'); return p.scrollWidth <= p.clientWidth; }), true);
+});
+await browser.close();
+assert.deepEqual(errors, []);
+console.log('All look checks passed.');

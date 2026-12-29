@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs` and `tests/boards.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs` and `tests/look.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -35,6 +35,7 @@ Rules that are easy to break:
 - An entry's cover is its first image (`coverOf`); choosing a cover moves it to the front
 - `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
 - A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
+- Scene names on the map are placed by `sizeNames`, which moves a name up when it would cover another
 - `node.ring`, `fill` and `out` are drawn only by `glyph()`
 
 ## Storage
@@ -53,6 +54,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
 - On phones Tray, Import and Backup are reached from Home; Backup also from the welcome screen when the index is empty
 - Destructive actions offer undo; replacing everything from a backup asks twice
+- The look is soft: pages on `--ground`, cards on `--surface`, few outlines. Round with `--r`, `--r2`, `--r3` or `--pill`, raise with `--lift`, and fill fields and quiet buttons with `--well`, which flips on cards. The colours were kept on purpose
 - Interface text is plain and short, sentence case
 
 ## Known gaps
@@ -63,10 +65,9 @@ The app was first called Media index. These still say `media-index` on purpose: 
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
-2. A quieter look: muted colours, fewer lines, more space
-3. Tags, a month view for finished and planned things, a page for each person
-4. Connection types, public pages for a scene or list
-5. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+2. Tags, a month view for finished and planned things, a page for each person
+3. Connection types, public pages for a scene or list
+4. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 
 ## Privacy
 Never commit backups, exports or anything from the user's index.
