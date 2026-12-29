@@ -28,7 +28,7 @@ function track(c,id,now){
   if(fin)say('finish',{n,...(fresh?{x:fresh}:{})});else if(fresh)say('finish',{fix:fresh});else if(B.length<A.length||old==='done'&&st!=='done')off('finish');
   if(st!==old&&!fin){if(st==='progress')say('start',{n});else if(old==='progress')off('start')}
   if(String(now.rating||'')!==String(was.rating||''))+now.rating?say('rate',{n,x:String(now.rating)}):off('rate')}
-const nameAt=i=>S.entries.get(i)?.title||S.people.get(i)?.name||'';
+const nameAt=i=>S.entries.get(i)?.title||S.people.get(i)?.name||S.scenes.get(i)?.name||'';
 /* ---------- saving ---------- */
 const lineKey=x=>[x.k,x.t,x.id,x.s||''].join('|'),dayLines=d=>[...S.activity].filter(([i])=>i===d||i.startsWith(d+'.')).flatMap(([,v])=>v.items||[]);
 /* lines: a Map of id to the line, or null to take it away */
@@ -61,7 +61,7 @@ function allLines(){
 /* What a line is about, as it is now, or by the name it had */
 function about(t,id,n){
   const gone={name:n||allLines().names.get(id)||'Untitled'};
-  if(t==='s')return S.scenes.has(id)?{name:S.scenes.get(id).name,go:()=>openBoard(id)}:gone;if(t==='l')return S.lists.has(id)?{name:S.lists.get(id).name||'Untitled list',go:()=>openList(id)}:gone;
+  if(t==='s'||t==='c'&&S.scenes.has(id))return S.scenes.has(id)?{name:S.scenes.get(id).name,go:()=>openBoard(id)}:gone;if(t==='l')return S.lists.has(id)?{name:S.lists.get(id).name||'Untitled list',go:()=>openList(id)}:gone;
   const o=endOf(id);if(!o||!exists(o))return gone;return isPerson(o)?{name:titleOf(o),go:()=>openPerson(keyOf(o))}:{name:S.entries.get(id).title||'Untitled',go:()=>select('entry',id),e:S.entries.get(id)}}
 /* The ids in a line that the search and filters leave, or null when it's hidden. What isn't an entry has nothing to filter by */
 function lineHits(l){

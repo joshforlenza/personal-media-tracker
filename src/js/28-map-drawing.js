@@ -8,15 +8,18 @@ function draw(){near=d3.quadtree(nodes,n=>n.x,n=>n.y);drawZones();spreadOut();di
 
 /* What stands out: the path, the open scene, tie or entry, or the open person and whom they're connected to. Pointing at someone previews the last */
 function readLook(){
-  const steps=!connecting&&route?.steps||null,via=steps&&new Set(routeIds()),used=steps&&new Set(steps.map(s=>s.tie||'h:'+s.scene)); /* a path outshines filters and scenes */
+  const steps=!connecting&&route?.steps||null,via=steps&&new Set(routeIds()),used=steps&&new Set(steps.flatMap(s=>s.tie?[s.tie]:[...(s.over||[s.scene]).map(x=>'h:'+x),...(s.ties||[])])); /* a path outshines filters and scenes */
   const id=sel?.t==='person'?'p:'+sel.id:null,inS=!steps&&sel?.t==='scene'?sel.id:null,tie=!steps&&sel?.t==='tie'?sel.id:null,ent=!steps&&!connecting&&sel?.t==='entry'?sel.id:null,base=steps||connecting||inS||tie||ent?null:id||hov;
   const about=e=>tie?e.id===tie:ent?e.works.includes(ent)||e.links.some(l=>l.a===ent||l.b===ent):base?e.a===base||e.b===base:false,mark1=new Set(base||tie||ent?edges.filter(about).map(e=>e.id):[]);
   let lift=null;if(base||tie||ent){lift=new Set(base?[base]:ent?personKeys(S.entries.get(ent)||{}).map(k=>'p:'+k):[]);for(const e of edges)if(mark1.has(e.id))lift.add(e.a).add(e.b);if(!nodes.some(n=>lift.has(n.id))||base&&lift.size<2&&!id)lift=null}
+  /* an open scene shows whom it's connected to; an open connection, both its scenes */
+  const st=!steps&&sel?.t==='stie'?sceneTie(sel.id):null,mates=new Set(st?[st.a,st.b].flatMap(within):inS?tiesFrom(inS).flatMap(x=>within(x.o)):[]);if(st)lift=new Set(nodes.filter(n=>n.in.has(st.a)||n.in.has(st.b)).map(n=>n.id));
   const inner=inS&&new Set(within(inS)),dim=d=>via?!via.has(d.id)&&d.id!==id:!!look.lit&&!look.lit.has(d.id)||!!inS&&!d.in.has(inS),on=e=>used?used.has(e.id):mark1.has(e.id);
   look={lit:look.lit,id,steps,via,used,inS,base,lift,on,dim,
     who:d=>'pers'+(d.id===id||bsel.size&&d.own.some(i=>bsel.has(i))?' sel':'')+(via?.has(d.id)?' via':'')+(dim(d)?' dim':lift&&!lift.has(d.id)&&d.id!==hov?' faint':''),
     edge:e=>'edge'+(e.works.length?' joint':'')+(on(e)?' on':'')+((used?!on(e):dim(e.source)||dim(e.target))?' dim':lift&&!on(e)?' faint':''),
-    scene:d=>'sname'+((used?!used.has(d.id):inner?!inner.has(d.scene):!!look.litIn&&!look.litIn.has(d.scene))?' dim':lift||fan?' faint':''),litIn:look.litIn}}
+    stie:x=>(used?used.has(x.id):st?x.id===st.id:inS&&(x.a===inS||x.b===inS))?' on':used||inS||look.litIn&&!(look.litIn.has(x.a)&&look.litIn.has(x.b))?' dim':lift||fan?' faint':'',
+    scene:d=>'sname'+((used?!used.has(d.id):inner?!inner.has(d.scene)&&!mates.has(d.scene):!!look.litIn&&!look.litIn.has(d.scene))?' dim':(lift||fan)&&!mates.has(d.scene)?' faint':''),litIn:look.litIn}}
 function mark(){
   timeMark();if(view!=='map'||behind)return;
   const some=nFilters()||q,lit=some?nodes.filter(d=>d.own.some(i=>passes(i,S.entries.get(i)))||!nFilters()&&d.key.includes(personKey(q))):null;
@@ -78,7 +81,7 @@ function paint(){
   const vis=lots?nodes.filter(n=>n.px>x0&&n.px<x1&&n.py>y0&&n.py<y1):nodes,was=overview;overview=vis.length>MANY;svg.classed('overview',overview).style('--eo',Math.min(1,(260/Math.max(1,edges.length))**.38));
   const keep=n=>n.id===look.id||n.id===hov||n===fan?.d||look.via?.has(n.id)||look.lift?.has(n.id),top=overview?new Set([...vis].sort((a,b)=>b.w-a.w).slice(0,150)):null,who=overview?nodes.filter(n=>top.has(n)||keep(n)):lots?[...new Set([...vis,...nodes.filter(keep)])]:nodes;
   stretchZones();if(overview!==was)dirty=true;if(dirty||Math.abs(Math.log(k/nameK))>.1){placeNames();dirty=false}
-  paintZones();for(const n of who)n.cls=look.who(n);placePersons(who);
+  paintZones();paintTies();for(const n of who)n.cls=look.who(n);placePersons(who);
   const drawn=new Set(who.map(n=>n.id)),lines=edges.filter(e=>overview?look.on(e):!lots||look.on(e)||drawn.has(e.a)||drawn.has(e.b)),pos1=s=>s.attr('x1',e=>e.source.px).attr('y1',e=>e.source.py).attr('x2',e=>e.target.px).attr('y2',e=>e.target.py);
   const bonds=lines.filter(e=>e.group);d3.select('#bonds').selectAll('path').data(bonds,e=>e.id).join('path').attr('class',e=>look.edge(e).replace('edge','bond')).style('--c',e=>hue(e.group===e.a?e.source:e.target)).attr('d',e=>e.group===e.a?bondPath(e.target,e.source):bondPath(e.source,e.target));
   pos1(d3.select('#edges').selectAll('line').data(lines.filter(e=>!e.group||e.works.length),e=>e.id).join('line').attr('class',look.edge));

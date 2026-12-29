@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/scenelinks.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -15,7 +15,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 `S` holds eight Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], genres[words], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, liked, fav, createdAt
 - `scenes`: name, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
-- `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
+- `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`, or both are ids of scenes
 - `lists`: name, notes, ranked, look, items[{id,note}]
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
 - `people`: name, notes, scenes[], fav, added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
@@ -41,6 +41,7 @@ Rules that are easy to break:
 - `tby` is Timeline's choice: `release` or `finished`. Calendar (the view `cal`, in `24-month.js`) is a page of its own: `monthView` draws it from `monthItems`, which reads `dates` and `planOf`; a day its month doesn't have (31 February) counts for the month
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
 - On the map, in paths and in Focus a person's id is `p:` and their key (`personKey`), while `links` hold the id of their record. Read connections through `ends()` or `endLinks(id)`, never `S.links` directly, and anything that may be a person through `thing`, `exists` and `openThing`. `recFor` makes the record when one is needed. A new name means a new id: `rekey` changes what refers to it
+- Connections between scenes (`36-scene-connections.js`) are in `links` too, but `ends()` leaves them out. Read them through `sceneTies()` and `tiesFrom(scene)`, which skip one between a scene and a scene around it. On the map they're `#sties`, drawn from zone to zone, so both scenes need a person standing in them
 - The map shows only persons. `nodes` are the persons with an entry in the open view or something of their own (added, in a scene, connected); `own` holds their entries in the view and `all` every one. Entries are never points: find an entry's makers with `makersOf`
 - A group is a person with members, and nothing marks it otherwise. Read memberships through `bandsOf(id)` (`in` and `of`) and `groupEnd(x)`, make them with `join(member, group)`, and leave them out where ordinary connections are listed. Two persons have one connection, so joining turns an existing one into a membership. Merging and restoring must follow `group` as they do `a` and `b`
 - A member without a scene of their own stands in their group's (`home` is borrowed in `graph`, not saved). `toGroups` puts members beside their group before a fresh arrangement settles
@@ -60,7 +61,7 @@ Rules that are easy to break:
 - Work done once per refresh and remembered (`textMemo`, `inScene`, `tagCache`, `peopleCache`) is emptied by `relink()`. Avoid loops over all entries inside a loop over entries or scenes
 - Stored files belong to entries (`files`) or to scenes (`clips`). Anything that saves, restores or deletes files must handle both
 - An entry's cover is its first image (`coverOf`); choosing a cover moves it to the front
-- `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. It runs from person to person; an entry stands for whoever made it. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
+- `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. It runs from person to person; an entry stands for whoever made it. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes. Crossing to a connected scene counts as two looser steps more; such a step has `over` and `ties`
 - A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
 - The map is drawn in `28-map-drawing.js`, and what opens on it in `29-opening-a-person.js`: `draw()` when points move, `mark()` when what stands out changes, `paint()` when the view of it moves. Setting `dirty` makes `paint` place the scene names again (`placeNames`); persons' names are placed on every paint (`placePersons`)
 - With more than 1,200 persons on screen the map is an overview (`overview`): only the main ones are elements in the page, the rest are drawn together in `#dots`, and `dotAt` finds one under the pointer. Look things up in `nodes`, not in the page

@@ -24,7 +24,7 @@ How the app works and how to do the common things. For installing it, see the [R
 | **Scene** | Where things belong: a movement, a place and time, a theme. It has a color and a board, and can sit inside a larger scene. |
 | **Genre** | What sort of thing an entry is, such as drama or ambient. An entry can have several. |
 | **Tag** | A short word for anything else, such as a mood or “rewatch”. |
-| **Connection** | A link between two entries, two persons, or one of each, with a note saying how they relate. |
+| **Connection** | A link between two entries, two persons, or one of each, with a note saying how they relate. Two scenes can be connected too. |
 | **List** | A set you pick and put in order yourself. |
 | **View** | A saved set of filters, with its own map. |
 | **Tray** | Where imported entries wait until you add them. |
@@ -72,7 +72,7 @@ Press **Start** in Up next. It moves to In progress on Home, and its plan is rem
 
 ### I want to know how two people connect
 
-Open a person, choose **+ Path from here** and pick someone else. The path goes through what they made together, connections you added and scenes they share.
+Open a person, choose **+ Path from here** and pick someone else. The path goes through what they made together, connections you added and scenes they share. If nothing else leads there, it crosses between scenes you connected.
 
 ### I want a list of the best of the year
 
@@ -146,6 +146,7 @@ The shape next to an entry shows its medium. It's hollow when you haven't starte
 
 - Each circle is a person. It's larger with more entries and connections, and takes the color of their main scene.
 - Each soft area is a scene. A scene inside another is an area inside an area.
+- A dotted line between two areas means you connected those scenes. Click it to read or change the note.
 - Someone in several scenes stands in one, with a small dot for each of the others.
 - A thick line joins persons who made something together. A thin line is any other connection. Click a line to see what it is.
 - A second ring marks a group. The shape joining it to a member is wide at the group and narrows towards the member.
@@ -175,7 +176,9 @@ Loose images, notes and links stay on the board and don't count as entries. Clic
 
 **Details** on a board is where you change its name and color, or put it inside a larger scene with **Part of**. Filtering by a larger scene includes everything inside it.
 
-Deleting a scene keeps its entries, but its loose images, notes and links go with it.
+**Connecting scenes.** Under **Connected to** in a scene's details, choose another scene and write how they relate. The connection shows on both boards and on the map, and **Tidy map** puts connected scenes closer together. A scene can't be connected to one it's inside, since that already says how they belong together.
+
+Deleting a scene keeps its entries, but its loose images, notes, links and connections go with it.
 
 ## Finding things: search, filters and views
 

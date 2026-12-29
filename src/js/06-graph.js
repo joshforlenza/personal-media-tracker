@@ -112,7 +112,7 @@ function spread(){
   for(const s of kids.get('')||[])packs.push(pack(s));for(const p of packs)p.r+=nodes.length>MANY?30:16;
   const seatIn=(p,x,y)=>{for(const o of p.c){const X=x+o.x-p.ex,Y=y+o.y-p.ey;if(o.n){o.n.x=X;o.n.y=Y}else seatIn(o,X,Y)}};
   const H=new Map(packs.map(p=>[p.id,p])),both=new Map,tie=(a,b,n)=>{if(a!==b&&H.has(a)&&H.has(b)){const i=a<b?a+'\n'+b:b+'\n'+a;both.set(i,(both.get(i)||0)+n)}};
-  for(const e of edges)tie(top(e.source.home),top(e.target.home),1);for(const n of nodes)for(const s of n.in)if(s!==n.home)tie(top(n.home),top(s),1);
+  for(const e of edges)tie(top(e.source.home),top(e.target.home),1);for(const n of nodes)for(const s of n.in)if(s!==n.home)tie(top(n.home),top(s),1);for(const x of sceneTies())tie(top(x.a),top(x.b),8); /* connected scenes sit close */
   const near=[...both].sort((a,b)=>b[1]-a[1]).slice(0,packs.length*3).map(([i,n])=>({source:i.split('\n')[0],target:i.split('\n')[1],n}));
   packs.sort((a,b)=>b.r-a.r);d3.forceSimulation(packs).force('near',d3.forceLink(near).id(d=>d.id).distance(l=>l.source.r+l.target.r).strength(l=>Math.min(.4,.08+l.n*.04))).force('apart',d3.forceCollide(d=>d.r).iterations(3)).force('x',d3.forceX().strength(.025)).force('y',d3.forceY().strength(.12)).stop().tick(200);
   const mid=(a,b)=>packs.length?(d3.min(packs,p=>p[a]-p.r)+d3.max(packs,p=>p[a]+p.r))/2:0,mx=mid('x'),my=mid('y');

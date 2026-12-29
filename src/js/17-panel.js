@@ -17,7 +17,7 @@ function renderPanel(){
   if(sel.t==='day'){dayPanel(P,bar);P.scrollTop=top;return}if(WORDS[sel.t]){wordsPanel(P,bar,sel.t);P.scrollTop=top;return}
   if(sel.t==='filter'){filterPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='tray'){trayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='import'){importPanel(P,bar);return}
-  if(sel.t==='tie'){tiePanel(P,bar);P.scrollTop=top;return}if(sel.t==='person'){personPanel(P,bar);P.scrollTop=top;return}
+  if(sel.t==='stie'){sceneTiePanel(P,bar);P.scrollTop=top;return}if(sel.t==='tie'){tiePanel(P,bar);P.scrollTop=top;return}if(sel.t==='person'){personPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='scene'){const s=S.scenes.get(id);if(!s)return;const m=[...S.entries].filter(([,e])=>allScenes(e).includes(id)).sort((a,b)=>(a[1].year||9999)-(b[1].year||9999)),who=[...allPeople()].filter(([,p])=>allScenes(p).includes(id)).sort((a,b)=>byText(a[1].name,b[1].name));
     if(view!=='scenes'||curBoard!==id)bar.firstChild.replaceWith(h('button',{onclick:()=>openBoard(id)},'Open board'));
     set(P,bar,h('h2',{class:'vh'},'Scene details'),field('scenes',id,'name','textarea',{class:'title',rows:1,'aria-label':'Name'}),
@@ -26,6 +26,7 @@ function renderPanel(){
       h('section',{},h('h3',{},'Notes'),field('scenes',id,'notes','textarea',{class:'notes','aria-label':'Notes'})),
       h('section',{},h('h3',{},'Scenes inside this one'),...kidsOf(id).map(k=>h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('scene',k)},S.scenes.get(k).name),h('button',{class:'x',disabled:!ready,'aria-label':'Move '+S.scenes.get(k).name+' out',onclick:()=>{put('scenes',k,{...S.scenes.get(k),parent:''});refresh();renderPanel()}},'×')))),
         finder('Add a scene inside, or name a new one',()=>[...S.scenes.keys()].filter(i=>!lineage(id).includes(i)&&parentOf(i)!==id).map(i=>[i,sceneLabel(i)]),k=>{put('scenes',k,{...S.scenes.get(k),parent:id});refresh();renderPanel()},v=>{const k=sceneNamed(v);if(lineage(id).includes(k))return toast('That scene already contains this one.');put('scenes',k,{...S.scenes.get(k),parent:id});refresh();renderPanel()})),
+      sceneConns(id),
       h('section',{},h('h3',{},m.length===1?'1 entry':m.length+' entries'),...m.map(([i,e])=>h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[(e.scenes||[]).includes(id)?'':scenesOf(e).filter(s=>lineage(s).includes(id)).map(s=>S.scenes.get(s).name)[0],e.year].filter(Boolean).join(', '))))),
         finder('Add an entry',()=>[...S.entries].filter(([,e])=>!(e.scenes||[]).includes(id)).map(([i,e])=>[i,e.title||'Untitled']),i=>{const e=S.entries.get(i);put('entries',i,{...e,scenes:[...(e.scenes||[]),id]});refresh();renderPanel()},v=>{newEntry({title:v})})),
       h('section',{},h('h3',{},'Persons in this scene'),...who.map(([k,p])=>h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('person',k)},p.name),p.scenes.includes(id)?h('button',{class:'x',disabled:!ready,'aria-label':'Take '+p.name+' out',onclick:()=>{setPerson(k,{scenes:p.scenes.filter(x=>x!==id)});refresh();renderPanel()}},'×'):h('span',{class:'x'},p.scenes.map(s=>S.scenes.get(s).name)[0])))),

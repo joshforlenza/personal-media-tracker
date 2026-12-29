@@ -86,18 +86,18 @@ function boardsView(force){
   const els=list.map(b=>{const sig=JSON.stringify([id,ready,b.e||b.clip||b.who&&[b.name,b.who.ids.length]||[b.scene.name,b.scene.color,blocks(b.id).length]]);let x=blockEls.get(b.key);if(!x||x.sig!==sig)blockEls.set(b.key,x={sig,el:blockEl(b)});x.el.draggable=ready&&!q&&!by;return x.el});sayCount(hits.length,all.length,'block');B.classList.toggle('sifted',!!(q||by));
   const keep=new Set(list.map(b=>b.key));for(const k of[...blockEls.keys()])if(!keep.has(k))blockEls.delete(k);
   let grid=B.querySelector('.grid');
-  if(B.dataset.id!==id||!grid||B.dataset.head!==headSig(s)){B.dataset.id=id;B.dataset.head=headSig(s);
+  if(B.dataset.id!==id||!grid||B.dataset.head!==headSig(s,id)){B.dataset.id=id;B.dataset.head=headSig(s,id);
     const ta=h('textarea',{rows:1,placeholder:'Write a note or paste a link','aria-label':'Write a note or paste a link',disabled:!ready,onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();write()}}}),write=()=>{addText(id,ta.value);ta.value='';ta.focus()},file=h('input',{type:'file',multiple:true,hidden:true,onchange:()=>addFiles(id,[...file.files])});
     const show=()=>{if(![...S.entries].some(([i,e])=>inView(i,e)&&allScenes(e).includes(id))&&lens!=='all')setLens('all');setView('map');select('scene',id);fitTo([...S.entries].filter(([,e])=>allScenes(e).includes(id)).map(x=>x[0]))};
     set(B,h('div',{class:'page wide'},h('button',{class:'back',onclick:()=>{const p=parentOf(id);flush();select(null);curBoard=p;boardsView(true);B.scrollTop=0}},parentOf(id)?'Back to '+S.scenes.get(parentOf(id)).name:'All scenes'),
-      h('h2',{class:'ltitle',style:`color:${col(s.color)}`},s.name),s.notes?h('p',{class:'help',style:'max-width:640px;white-space:pre-line'},s.notes):null,
+      h('h2',{class:'ltitle',style:`color:${col(s.color)}`},s.name),s.notes?h('p',{class:'help',style:'max-width:640px;white-space:pre-line'},s.notes):null,boardTies(id),
       h('div',{class:'tbar',style:'padding:0 0 14px'},h('button',{class:'link2',onclick:()=>select('scene',id)},'Details'),h('button',{class:'link2',onclick:show},'Show on map')),
       h('div',{class:'badd'},h('div',{class:'pset'},ta,h('button',{class:'quiet',disabled:!ready,onclick:write},'Add')),h('div',{class:'pset'},finder('Add an entry',()=>[...S.entries].filter(([,e])=>!(e.scenes||[]).includes(id)).map(([i,e])=>[i,named(e)]),i=>{const e=S.entries.get(i);put('entries',i,{...e,scenes:[...(e.scenes||[]),id]});const f=B.querySelector('.badd .find input');f.value='';f.blur();refresh();boardsView(true);sayHidden([i])},v=>newEntry({title:v})),h('button',{class:'quiet',disabled:!ready,onclick:()=>file.click()},'Add images'),file)),
       grid=h('div',{class:'grid'}),h('div',{class:'more'})))}
   if(grid.children.length!==els.length||els.some((x,i)=>grid.children[i]!==x))grid.replaceChildren(...els);
   set(B.querySelector('.more'),hits.length?null:h('p',{class:'help'},all.length?'Nothing on this board matches.':'Nothing here yet. Drop or paste images, write a note, or add an entry.'),hits.length>list.length?h('button',{class:'quiet',onclick:()=>{boardAll=true;boardsView(true)}},`Show all ${hits.length.toLocaleString()}`):null,gone?h('p',{class:'help'},`${plural(gone,'clipping')} ${gone===1?'is':'are'} hidden while filters are on.`):null);
   B.scrollTop=top}
-const headSig=s=>JSON.stringify([ready,s.name,s.color,s.notes,s.parent,s.parent&&S.scenes.get(s.parent)?.name]);
+const headSig=(s,id)=>JSON.stringify([ready,tiesFrom(id).map(x=>[x.o,sceneName(x.o),S.scenes.get(x.o).color,x.l.note]),s.name,s.color,s.notes,s.parent,s.parent&&S.scenes.get(s.parent)?.name]);
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'');
 addEventListener('paste',e=>{if(view!=='scenes'||!curBoard||!ready)return;const f=[...(e.clipboardData?.files||[])];if(f.length){if(sel?.t!=='entry'){e.preventDefault();addFiles(curBoard,f)}return}
   if(typing(e))return;const t=e.clipboardData?.getData('text/plain')||'';if(t.trim()){e.preventDefault();addText(curBoard,t)}});
