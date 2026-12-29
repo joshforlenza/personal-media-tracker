@@ -142,13 +142,19 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Letterboxd exports have no directors, so those films are on no one's page and not on the map until By is filled in
 - Letterboxd lists and tags are skipped without saying so. Likes come along, also for films already here when an export is imported again; that was tested only with a made-up file
 - Tested in Chromium, Firefox and WebKit (Safari's engine), but not in Safari itself, on a real phone, or with a screen reader
-- Tried with 30,000 made-up entries, 13,000 persons and 300 scenes: every page stays quick (`tests/speed.mjs`). The map opens in under half a second and takes under 0.2 seconds per change
+- Tried with 30,000 made-up entries, 13,000 persons and 300 scenes: every page stays quick (`tests/speed.mjs`). The map opens in under half a second and takes under 0.2 seconds per change; Islands takes about 1.2 seconds the first time
+- Dragging a scene across another on the map can split the one underneath, in both layouts. Tidy map mends it
+- On Islands, a few hundred persons in many shared scenes make a crowded middle
+- A scene's **Persons in this scene** lists only those put there by hand, though a person shows the scenes of their entries: a large scene could list hundreds
 
 ## Next ideas
-1. Research, later: the project's map in its export, exporting a list or scene, text from photos of pages
-2. Paths, later: saved paths, alternative routes, editing notes from the path panel
-3. Connection types, public pages for a scene or list
-4. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+New features are set aside while the app is in use (since 29 December 2026). Ask before picking one up.
+
+1. Wander, designed and agreed but not built: “Wander from here” on a person or entry, and from anywhere on the map. A panel offers up to five ways on, each with its reason (a connection's note, work made together, a group, a mention, a shared scene, project, list or genre). Recorded relations come before looser ones, one leads to another field when there is one, and nobody on the trail is offered again. The trail is drawn on the map. A loose step can be made a connection, and the trail kept as a project
+2. Research, later: the project's map in its export, exporting a list or scene, text from photos of pages
+3. Paths, later: saved paths, alternative routes, editing notes from the path panel
+4. Connection types, relations among three or more, public pages for a scene or list
+5. Once hosted, with sync: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 
 ## The guide
 `docs/guide.md` explains the app to the person using it. Update it in the same change whenever a button, page or rule it describes changes. Its pictures, in `docs/images`, show the built-in example in a 1440 by 860 window, never real entries.
