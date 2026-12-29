@@ -41,7 +41,7 @@ async function boot(){
     if(!demo){clearTimeout(echo);echo=setTimeout(()=>{if(!demo)refresh(true)},120)}
   },e=>{clearTimeout(slow);toast('The index lost its connection. Reload the page to reconnect.')});
 }
-function unlock(){$('#addIn').disabled=false;$('#add button').disabled=false;refresh();if(sel)renderPanel()}
+function unlock(){$('#addBtn').disabled=false;refresh();if(sel)renderPanel()}
 const timers=new Map;
 function later(c,id){const k=c+'/'+id;clearTimeout(timers.get(k)?.t);const run=()=>{timers.delete(k);if(S[c].has(id))put(c,id,S[c].get(id))};timers.set(k,{t:setTimeout(run,600),run})}
 function flush(){for(const v of[...timers.values()]){clearTimeout(v.t);v.run()}}

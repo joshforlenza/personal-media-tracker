@@ -44,15 +44,15 @@ await step('My map is the default and leaves out what is not started', async () 
 });
 await step('table, timeline and stats follow the view', async () => {
   await choose('Want to get to');
-  await page.click('#vList'); assert.equal(await page.locator('#list tbody tr').count(), 2);
+  await page.click('#vLib'); await page.click('#vList'); assert.equal(await page.locator('#list tbody tr').count(), 2);
   await page.click('#vStats'); assert.match(await page.textContent('#stats'), /Nothing in this view has a date here yet/);
   await choose('My map');
   assert.match(await page.textContent('#stats'), /finished 1 film/);
-  await page.click('#vTime'); assert.equal(await page.locator('#time g.node').count(), 1);
+  await page.click('#vLib'); await page.click('#vTime'); assert.equal(await page.locator('#time g.node').count(), 1);
   await page.click('#vMap');
 });
 await step('adding something the view leaves out says so', async () => {
-  await page.fill('#addIn', 'Newcomer'); await page.keyboard.press('Enter');
+  await page.click('#addBtn'); await page.fill('#addIn', 'Newcomer'); await page.keyboard.press('Enter');
   assert.match(await toast(), /not in “My map”/);
   assert.equal((await shown()).includes('Newcomer'), false);
   await page.click('#toast >> text="Show it"');
@@ -170,7 +170,7 @@ await step('views and layouts survive a backup, and older backups still load', a
 await step('the first entry of a new index is not lost', async () => {
   const fresh = await open();
   await fresh.click('#vMap');
-  await fresh.fill('#addIn', 'First'); await fresh.keyboard.press('Enter');
+  await fresh.click('#addBtn'); await fresh.fill('#addIn', 'First'); await fresh.keyboard.press('Enter');
   assert.match(await fresh.textContent('#empty'), /Nothing started yet/);
   await fresh.click('#panel >> text="Close"');
   await fresh.click('#allBtn');

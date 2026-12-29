@@ -53,5 +53,5 @@ $('#key').prepend(h('select',{id:'lens','aria-label':'View',onchange:()=>{const 
 $('#allBtn').onclick=()=>setLens(lens==='mine'?'want':'all');
 function emptyView(){
   if(!ready||!S.entries.size&&!S.scenes.size)return;const blank=view==='map'&&!focus&&!nodes.length;$('#empty').hidden=!blank;if(!blank)return;
-  for(const b of['#demoBtn','#impBtn','#resBtn'])$(b).hidden=true;$('#allBtn').hidden=false;$('#allBtn').textContent=lens==='mine'?'Show what I want to get to':'Show everything';
+  for(const b of['#firstBtn','#demoBtn','#impBtn','#resBtn'])$(b).hidden=true;$('#allBtn').hidden=false;$('#allBtn').textContent=lens==='mine'?'Show what I want to get to':'Show everything';
   $('#eh').textContent=lens==='mine'?'Nothing started yet':'Nothing in this view yet';$('#ep').textContent=lens==='mine'?'My map shows what you’ve finished or have in progress. Things you haven’t started have a view of their own.':'Entries appear here as soon as they match.'}

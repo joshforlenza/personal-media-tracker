@@ -53,9 +53,9 @@ await step('a page shows their work in order, a summary, scenes and related peop
 });
 await step('names link to pages from the panel, boards, Stats and Home', async () => {
   const at = () => page.evaluate(() => [view, curPerson]);
-  await page.evaluate(() => setLens('all')); await page.click('#vList'); await page.locator('#list').getByLabel('Open the page for Joel Coen').click();
+  await page.evaluate(() => setLens('all')); await page.click('#vLib'); await page.click('#vList'); await page.locator('#list').getByLabel('Open the page for Joel Coen').click();
   assert.deepEqual(await at(), ['people', 'joel coen']);
-  await page.click('#vPeople'); assert.deepEqual(await at(), ['people', null]); await page.evaluate(() => setLens('mine'));
+  await page.click('#vLib'); await page.click('#vPeople'); assert.deepEqual(await at(), ['people', null]); await page.evaluate(() => setLens('mine'));
   await page.evaluate(() => { setView('map'); select('entry', 'Fargo'); }); await panel.getByLabel('Open the page for Ethan Coen').click();
   assert.deepEqual(await at(), ['people', 'ethan coen']);
   await page.evaluate(() => openBoard('nw')); await page.locator('#boards').getByLabel('Open the page for Agnès Varda').click();
@@ -70,7 +70,7 @@ await step('a view saved before person pages still works, and finds shared credi
 });
 await step('adding something by them, new or already here, and showing them on the map', async () => {
   await go('jr');
-  await page.fill('#addIn', 'Murals'); await page.keyboard.press('Enter');
+  await page.click('#addBtn'); await page.fill('#addIn', 'Murals'); await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => [...S.entries.values()].find(e => e.title === 'Murals').creator), 'JR');
   await page.click('#panel >> text="Close"');
   await people.getByLabel('Add something by them').fill('Anon'); await people.getByLabel('Add something by them').press('Enter');
