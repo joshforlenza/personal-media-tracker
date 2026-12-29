@@ -1,7 +1,7 @@
 // End-to-end check of the offline build, in a throwaway browser profile.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const url = new URL('../dist/media-index-local.html', import.meta.url).href;
+const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
 const browser = await chromium.launch();
 const errors = [];
 const open = async () => {

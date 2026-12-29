@@ -11,7 +11,7 @@ function asData(){savePos();const T=i=>S.entries.get(i)?.title||'';return{app:'m
   scenes:[...S.scenes].map(([id,s])=>({id,...s,...(parentOf(id)?{parentName:S.scenes.get(parentOf(id)).name}:{})})),
   entries:sorted().map(([id,e])=>({id,...e,sceneNames:scenesOf(e).map(i=>S.scenes.get(i).name)})),
   connections:[...S.links.values()].filter(l=>S.entries.has(l.a)&&S.entries.has(l.b)).map(l=>({from:l.a,to:l.b,fromTitle:T(l.a),toTitle:T(l.b),note:l.note||''})),lists:[...S.lists].map(([id,l])=>({id,...l,items:inList(l).map(x=>({...x,title:S.entries.get(x.id).title}))})),tray:trayItems(),layout:pos}}
-function asText(){const ind=(s,p)=>s.split('\n').map(x=>p+x).join('\n'),out=['Media index, '+today(),''];
+function asText(){const ind=(s,p)=>s.split('\n').map(x=>p+x).join('\n'),out=['Personal media tracker, '+today(),''];
   const tree=(i,d,seen)=>{if(seen.has(i))return;seen.add(i);const s=S.scenes.get(i);out.push('  '.repeat(d+1)+s.name+(s.notes?': '+s.notes.replace(/\s*\n\s*/g,' '):''));kidsOf(i).forEach(k=>tree(k,d+1,seen))};
   const seen=new Set;if(S.scenes.size){out.push('SCENES');[...S.scenes.keys()].filter(i=>!parentOf(i)).forEach(i=>tree(i,0,seen));out.push('')}
   out.push('ENTRIES','');for(const[id,e]of sorted()){out.push(e.title||'Untitled');const f=[e.creator,e.year,MEDIA[med(e)][0],STATUS[e.status],+e.rating?e.rating+' of 5':'',e.finished?'finished '+finText(e):''].filter(Boolean).join(', ');out.push('  '+f);
@@ -24,13 +24,13 @@ function asTable(){const q=v=>/[",\n\r]/.test(v=String(v??''))?'"'+v.replace(/"/
 async function fullBackup(){
   toast('Preparing your backup…');const z=new JSZip,d=asData();let miss=0;z.file('media-index.json',JSON.stringify(d,null,2));z.file('media-index.txt',asText());
   for(const e of d.entries)for(const f of e.files||[])try{const b=await getBlob(f);if(!b)throw 0;z.file('files/'+f.id+'/'+(f.name||'file').replace(/[\\/:*?"<>|]/g,'_'),b)}catch{miss++}
-  if(await saveFile(`media-index-${today()}.zip`,await z.generateAsync({type:'blob'}),'')){try{localStorage.setItem('backedUp',String(Date.now()))}catch{}toast(miss?`Backup saved, but ${plural(miss,'file')} couldn’t be included.`:'Backup saved.');if(sel?.t==='backup')renderPanel()}
+  if(await saveFile(`personal-media-tracker-${today()}.zip`,await z.generateAsync({type:'blob'}),'')){try{localStorage.setItem('backedUp',String(Date.now()))}catch{}toast(miss?`Backup saved, but ${plural(miss,'file')} couldn’t be included.`:'Backup saved.');if(sel?.t==='backup')renderPanel()}
 }
 let res=null;
 async function openBackup(f){
   try{let zip=null,text;if(/\.zip$/i.test(f.name)){zip=await JSZip.loadAsync(f);const j=zip.file('media-index.json');if(!j)throw 0;text=await j.async('string')}else text=await f.text();
     const d=JSON.parse(text);if(d.app!=='media-index'||!Array.isArray(d.entries))throw 0;res={d,zip,name:f.name};renderPanel()}
-  catch{toast('That isn’t a Media index backup. Choose a .zip or .json file saved from here.')}}
+  catch{toast('That isn’t a Personal media tracker backup. Choose a .zip or .json file saved from here.')}}
 async function restore(replace){
   const{d,zip}=res,ok=x=>x&&typeof x==='object'&&typeof x.id==='string'&&/^[\w.~:@+-]{1,150}$/.test(x.id);let miss=0;
   flush();$('#panel').inert=true;toast('Restoring…');
@@ -62,8 +62,8 @@ function backupPanel(P,bar){
   set(P,bar,h('h2',{class:'big'},'Backup'),h('p',{class:'help'},(local?'Your index is stored only in this browser on this device, so clearing the browser’s data would erase it. ':'')+(last?`Last full backup: ${new Date(last).toLocaleDateString([],{dateStyle:'long'})}.`:'No full backup saved from this browser yet.')),
     opt('Save full backup','A .zip with everything, including images and files.',fullBackup,true),
     h('section',{},h('h3',{},'Use your data elsewhere'),
-      opt('Save as JSON','Everything except the images and files themselves. For other programs, and it can be restored here.',()=>saveFile(`media-index-${today()}.json`,JSON.stringify(asData(),null,2),'application/json')),
-      opt('Save as text','An easy-to-read document.',()=>saveFile(`media-index-${today()}.txt`,asText(),'text/plain')),
-      opt('Save as a spreadsheet','A CSV with one row per entry.',()=>saveFile(`media-index-${today()}.csv`,asTable(),'text/csv'))),
+      opt('Save as JSON','Everything except the images and files themselves. For other programs, and it can be restored here.',()=>saveFile(`personal-media-tracker-${today()}.json`,JSON.stringify(asData(),null,2),'application/json')),
+      opt('Save as text','An easy-to-read document.',()=>saveFile(`personal-media-tracker-${today()}.txt`,asText(),'text/plain')),
+      opt('Save as a spreadsheet','A CSV with one row per entry.',()=>saveFile(`personal-media-tracker-${today()}.csv`,asTable(),'text/csv'))),
     h('section',{},h('h3',{},'Restore'),h('button',{class:'quiet',disabled:!ready,onclick:()=>file.click()},'Choose a backup'),file))}
 

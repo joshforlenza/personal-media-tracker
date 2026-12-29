@@ -1,4 +1,4 @@
-# Media index: notes for Claude Code
+# Personal media tracker: notes for Claude Code
 
 Single-page app, plain JavaScript, no framework. Read README.md for what it does. It was designed and built in a Claude chat; this file carries over the decisions.
 
@@ -30,6 +30,9 @@ Rules that are easy to break:
 
 ## Storage
 `openLocal()` keeps documents and files in IndexedDB (`media-index`, version 1). It has the same shape as the store used by the Claude-hosted copy, chosen in `boot()` when `window.claude.use` exists. A future server version should be a third implementation of that same shape.
+
+## Old name
+The app was first called Media index. These still say `media-index` on purpose: the IndexedDB name, the BroadcastChannel, `app` in backups, and the file names inside a backup zip. Changing them would hide saved entries or make older backups unreadable.
 
 ## Product decisions
 - Local-first, one person, no account. Hosting with sync is wanted later

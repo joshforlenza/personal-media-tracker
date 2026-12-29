@@ -1,4 +1,4 @@
-# Media index
+# Personal media tracker
 
 A personal index of films, books, music and other media, drawn as a network map. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
 
@@ -9,7 +9,7 @@ Views: Map, Table, Timeline, Stats, Lists. Also a diary with repeat viewings, fi
     npm install
     npm run build
 
-Open `dist/media-index-local.html` in a browser. It works offline.
+Open `dist/personal-media-tracker-local.html` in a browser. It works offline.
 
 Your entries are stored in that browser (IndexedDB), not in this folder or on GitHub. Keep using the same browser, and save a full backup from the app regularly.
 

@@ -3,6 +3,10 @@ dist/
 .DS_Store
 
 # Personal data: never commit backups or service exports
+personal-media-tracker-*.zip
+personal-media-tracker-*.json
+personal-media-tracker-*.txt
+personal-media-tracker-*.csv
 media-index-*.zip
 media-index-*.json
 media-index-*.txt

@@ -1,6 +1,6 @@
 // Joins src/ into single-file pages in dist/.
-//   media-index-local.html   everything inlined; opens from disk, works offline
-//   media-index-hosted.html  loads libraries and font from CDNs; used for the Claude-hosted version
+//   personal-media-tracker-local.html   everything inlined; opens from disk, works offline
+//   personal-media-tracker-hosted.html  loads libraries and font from CDNs; used for the Claude-hosted version
 import {readFileSync as read, readdirSync, writeFileSync, mkdirSync} from 'node:fs';
 const text = p => read(new URL(p, import.meta.url), 'utf8');
 const fill = (page, slots) => Object.entries(slots).reduce((s, [k, v]) => {
@@ -20,9 +20,9 @@ const font = (subset, range) => {
 const app = `<script>\n${js}</script>`;
 mkdirSync(new URL('dist', import.meta.url), {recursive: true});
 const out = (name, s) => { writeFileSync(new URL('dist/' + name, import.meta.url), s); console.log(`dist/${name}  ${Math.round(s.length / 1024)} KB`); };
-out('media-index-local.html', fill(html, {css, js: app,
+out('personal-media-tracker-local.html', fill(html, {css, js: app,
   font: `<style>${font('latin', 'U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122')}${font('latin-ext', 'U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF')}</style>`,
   libs: lib('d3/dist/d3.min.js') + '\n' + lib('jszip/dist/jszip.min.js')}));
-out('media-index-hosted.html', fill(html, {css, js: app,
+out('personal-media-tracker-hosted.html', fill(html, {css, js: app,
   font: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">',
   libs: '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>'}));
