@@ -34,16 +34,17 @@ function drawFan(){
 /* ---------- a tie between two persons ---------- */
 const linkText=l=>{const t=[l.a,l.b].every(isPerson)?'':`${titleOf(l.a)} and ${titleOf(l.b)}`,n=l.l.note?.trim();return t&&n?t+': '+n:t||n||'No note yet'};
 function tieText(t){
-  const more=n=>n>1?` and ${(n-1).toLocaleString()} more`:'',noted=[...t.links].sort((a,b)=>!!b.l.note?.trim()-!!a.l.note?.trim());
+  const more=n=>n>1?` and ${(n-1).toLocaleString()} more`:'',band=t.links.find(groupEnd),noted=[...t.links].sort((a,b)=>!!b.l.note?.trim()-!!a.l.note?.trim());
+  if(band){const g=groupEnd(band),n=band.l.note?.trim();return`${titleOf(g===band.a?band.b:band.a)}, member of ${titleOf(g)}${n?` (${n})`:''}`}
   return t.works.length?'Made '+titleOf(t.works[0])+more(t.works.length)+' together':linkText(noted[0])+more(t.links.length)}
 function tiePanel(P,bar){
   const t=tieOf(sel.id);if(!t)return;const go=i=>h('button',{class:'go',onclick:()=>openThing(i)},titleOf(i)),again=()=>{refresh();if(sel?.t==='tie')renderPanel()};
   set(P,bar,h('h2',{class:'big duo'},go(t.a),h('span',{},'and'),go(t.b)),
     t.works.length?h('section',{},h('h3',{},'Made together'),...t.works.map(i=>h('div',{class:'conn'},h('div',{},go(i),h('span',{class:'x'},[MEDIA[med(S.entries.get(i))][0],S.entries.get(i).year].filter(Boolean).join(', ')))))):null,
-    t.links.length?h('section',{class:'conns'},h('h3',{},t.links.length===1?'Connection':'Connections'),...t.links.map(({id,l,a,b})=>h('div',{class:'conn'},h('div',{},h('span',{class:'duo'},go(a),h('span',{},'and'),go(b)),
-      h('button',{class:'x',disabled:!ready,'aria-label':'Remove connection',onclick:()=>{flush();const now=S.links.get(id),was=demo,at=sel.id;drop('links',id);again();toast('Connection removed.',()=>{if(was!==demo)return;put('links',id,now);refresh();select('tie',at)})}},'×')),field('links',id,'note','input',{placeholder:'How are they related?','aria-label':'How are they related?'})))):null,
+    t.links.length?h('section',{class:'conns'},h('h3',{},t.links.length===1?'Connection':'Connections'),...t.links.map(({id,l,a,b})=>h('div',{class:'conn'},h('div',{},h('span',{class:'duo'},...(g=>g?[go(g===a?b:a),h('span',{},'is a member of'),go(g)]:[go(a),h('span',{},'and'),go(b)])(groupEnd({l,a,b}))),
+      h('button',{class:'x',disabled:!ready,'aria-label':'Remove connection',onclick:()=>{flush();const now=S.links.get(id),was=demo,at=sel.id;drop('links',id);again();toast('Connection removed.',()=>{if(was!==demo)return;put('links',id,now);refresh();select('tie',at)})}},'×')),field('links',id,'note','input',(t=>({placeholder:t,'aria-label':t}))(groupEnd({l,a,b})?'Role or years':'How are they related?'))))):null,
     [t.a,t.b].every(i=>endLinks(i).every(x=>x.o!==t.a&&x.o!==t.b))?h('div',{class:'chips adds more'},plusBtn('+ Connect them directly',()=>{connect(t.a,t.b);$('#panel .conns input:last-of-type')?.focus()})):null)}
 /* In a person's panel: whom they're tied to through entries */
 function tiedBox(id){
   const ts=[...tiesOf(()=>true).values()].filter(t=>(t.a===id||t.b===id)&&(t.works.length||t.links.some(l=>![l.a,l.b].every(isPerson)))).map(t=>[t.a===id?t.b:t.a,t]).sort((a,b)=>b[1].works.length-a[1].works.length||byText(titleOf(a[0]),titleOf(b[0])));if(!ts.length)return null;
-  return h('section',{},h('h3',{},'Tied through entries'),...ts.slice(0,30).map(([o,t])=>h('div',{class:'conn tied'},h('div',{},h('span',{},h('button',{class:'go',onclick:()=>openThing(o)},titleOf(o)),h('button',{class:'why',onclick:()=>select('tie',t.id)},tieText(t)))))))}
+  return h('section',{},h('h3',{},'Tied through entries'),...ts.slice(0,30).map(([o,t])=>h('div',{class:'conn tied'},h('div',{},h('span',{},h('button',{class:'go',onclick:()=>openThing(o)},titleOf(o)),h('button',{class:'why',onclick:()=>select('tie',t.id)},tieText({...t,links:t.links.filter(l=>![l.a,l.b].every(isPerson))})))))))}

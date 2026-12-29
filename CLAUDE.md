@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -15,7 +15,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 `S` holds seven Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
 - `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:`, `p:` or `c:` and an id]
-- `links`: a, b, note. Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
+- `links`: a, b, note, and for a membership `group` (the id of the group's record, one of the two). Key is `pair(a, b)`. a and b are ids of entries or of records in `people`
 - `lists`: name, notes, ranked, look, items[{id,note}]
 - `views`: name, mediums[], filters{group: []}, q. Conditions match as in the Filters panel
 - `people`: name, notes, scenes[], added (made by you, so kept without entries), createdAt. Only for people with something of their own; everyone else comes from `creator`
@@ -34,6 +34,8 @@ Rules that are easy to break:
 - `creator` holds one name, or several with semicolons between. Read it through `peopleOf`, and compare people by `personKey` (ignores capitals, accents and spacing). Views store names, not keys, and are compared through `peopleWanted`. `changePerson` renames, merges and splits, and updates views and notes
 - On the map, in paths and in Focus a person's id is `p:` and their key (`personKey`), while `links` hold the id of their record. Read connections through `ends()` or `endLinks(id)`, never `S.links` directly, and anything that may be a person through `thing`, `exists` and `openThing`. `recFor` makes the record when one is needed. A new name means a new id: `rekey` changes what refers to it
 - The map shows only persons. `nodes` are the persons with an entry in the open view or something of their own (added, in a scene, connected); `own` holds their entries in the view and `all` every one. Entries are never points: find an entry's makers with `makersOf`
+- A group is a person with members, and nothing marks it otherwise. Read memberships through `bandsOf(id)` (`in` and `of`) and `groupEnd(x)`, make them with `join(member, group)`, and leave them out where ordinary connections are listed. Two persons have one connection, so joining turns an existing one into a membership. Merging and restoring must follow `group` as they do `a` and `b`
+- A member without a scene of their own stands in their group's (`home` is borrowed in `graph`, not saved). `toGroups` puts members beside their group before a fresh arrangement settles
 - `edges` are ties between two persons, from `tiesOf`: `works` they made together and `links` between them or their entries. They are worked out, never saved. A tie's id is `tieId(a, b)`, and `tieOf(id)` reads one from the whole index. More than 12 names on one entry are tied only to the first
 - `hubs` are the scenes persons belong to. Each with persons of its own or inside it has a zone and a name on its edge, and no position of its own
 - A person stands in `home`, their main scene: the first one given to them, otherwise the one most of their entries are in. `up` is that scene and those around it, and `also` the others, shown as dots (up to three)
@@ -83,6 +85,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
 - The app says Persons, not People
 - The map shows only persons, decided in December 2026 after two versions that mixed them with entries felt clunky. The user thinks of things by who made them and how those persons relate. Don't put entries back on it as points
+- Bands and groups are persons, not a separate kind. A group's entries are shown with its members (`bandWork`) but never count as theirs. The map draws a membership as a tapering shape (`bondPath`), wide at the group, so it isn't mistaken for a connection
 - An entry with several persons ties them together. `whoChips` adds and removes them one at a time
 - Entries without a person aren't on the map. It says how many (`#noneBtn`), and adding one says so
 - Deleting a person takes their name off their entries, which stay

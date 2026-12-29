@@ -39,7 +39,7 @@ document.fonts?.ready.then(()=>{wide1.clear();dirty=true;if(view==='map'&&!behin
 /* Names of scenes, the largest first. Each looks for a clear spot above, below or among its own persons. One that finds none
    is left out until you zoom in or open it */
 function placeNames(){
-  const put=boxes(200/k),by=new Map(hubs.map(d=>[d.scene,[]]));for(const n of nodes)if(n.home)for(const s of lineage(n.home))by.get(s)?.push(n);nameK=k;
+  const tree=fan?d3.quadtree(nodes,n=>n.px,n=>n.py):near,put=boxes(200/k),by=new Map(hubs.map(d=>[d.scene,[]]));for(const n of nodes)if(n.home)for(const s of lineage(n.home))by.get(s)?.push(n);nameK=k;
   const most=Math.max(1,...hubs.map(d=>by.get(d.scene).length));
   for(const d of[...hubs].sort((a,b)=>(b.scene===look.inS)-(a.scene===look.inS)||by.get(b.scene).length-by.get(a.scene).length)){
     const m=by.get(d.scene);d.shown=false;if(!m.length)continue;
@@ -47,7 +47,7 @@ function placeNames(){
     for(const f of[0,-.12,.12,-.25,.25,-.36,.36,-.46,.46]){const x=cx+f*W,l=m.filter(n=>Math.abs(n.px-x)<w+n.r),a=l.length?l:m;const e=d.zone&&edgeAt(d,x);if(e){spots.push([x,e[0]+fs*.3]);spots.push([x,e[1]+fs*.3])}else{spots.push([x,d3.min(a,n=>n.py-n.r)-14-down]);spots.push([x,d3.max(a,n=>n.py+n.r)+up+13/k+8])}}
     if(overview)spots.push([cx,d3.mean(m,n=>n.py)]);
     let best=null;const mine=new Set(m);spots.forEach(([x,y],i)=>{const b=[x-w,y-up,x+w,y+down];if(put.hit(b))return;let cost=i*.12-(d.spot===i?.7:0);
-      if(overview){if(i>17)cost+=1.5}else near.visit((q,a,t,c,z)=>{if(!q.length)do{const n=q.data;if(n.px>b[0]-n.r-4&&n.px<b[2]+n.r+4&&n.py>b[1]-n.r-18/k&&n.py<b[3]+n.r+4)cost+=mine.has(n)?1.4:2}while(q=q.next);return!fan&&(a>b[2]+120||c<b[0]-120||t>b[3]+120||z<b[1]-120)});
+      if(overview){if(i>17)cost+=1.5}else tree.visit((q,a,t,c,z)=>{if(!q.length)do{const n=q.data;if(n.px>b[0]-n.r-4&&n.px<b[2]+n.r+4&&n.py>b[1]-n.r-18/k&&n.py<b[3]+n.r+4)cost+=mine.has(n)?1.4:2}while(q=q.next);return a>b[2]+120||c<b[0]-120||t>b[3]+120||z<b[1]-120});
       if(!best||cost<best.cost)best={x,y,i,b,cost}});
     d.shown=!!best&&(hubs.length<=12||d.scene===look.inS||overview||best.cost<4);if(d.shown){d.lx=best.x;d.ly=best.y;d.spot=best.i;d.box=best.b;put.add(best.b)}}}
 /* A scene's name carries everyone in it, with the scenes inside. What it lands on makes room */
@@ -63,7 +63,7 @@ function placePersons(list){
   let place=0;for(const n of[...list].sort((a,b)=>rank(b)-rank(a))){
     const force=must(n)||!!look.lift?.has(n.id),cap=force?60:28,s=n.name.length>cap?n.name.slice(0,cap-1)+'…':n.name,fs=n.fs=(12+Math.min(7,Math.max(0,n.r-16)*.13))/k,w=textWidth(s,600)*fs/2;n.label=s;n.named=true;
     if(w<n.r-3){n.ty=fs*.35;continue}
-    const spots=[n.r+fs*1.08,-n.r-fs*.45],box=y=>[n.px-w-2,n.py+y-fs*.8,n.px+w+2,n.py+y+fs*.25],own=box(fs*.35),big=n.r*k>7&&!taken.hit(own)&&(place++<40||!round.hit(own,n.id)),y=spots.find(y=>!taken.hit(box(y))&&!round.hit(box(y),n.id))??(big?fs*.35:undefined); /* a crowded one has its name across its own circle */
+    const R=n.r+(n.group?5:0),spots=[R+fs*1.08,-R-fs*.45],box=y=>[n.px-w-2,n.py+y-fs*.8,n.px+w+2,n.py+y+fs*.25],own=box(fs*.35),big=n.r*k>7&&!taken.hit(own)&&(place++<40||!round.hit(own,n.id)),y=spots.find(y=>!taken.hit(box(y))&&!round.hit(box(y),n.id))??(big?fs*.35:undefined); /* a crowded one has its name across its own circle */
     if(y==null&&!force){n.named=false;continue}n.ty=y??spots[0];taken.add(box(n.ty))}}
 
 function wire(g){
@@ -80,16 +80,17 @@ function paint(){
   stretchZones();if(overview!==was)dirty=true;if(dirty||Math.abs(Math.log(k/nameK))>.1){placeNames();dirty=false}
   paintZones();for(const n of who)n.cls=look.who(n);placePersons(who);
   const drawn=new Set(who.map(n=>n.id)),lines=edges.filter(e=>overview?look.on(e):!lots||look.on(e)||drawn.has(e.a)||drawn.has(e.b)),pos1=s=>s.attr('x1',e=>e.source.px).attr('y1',e=>e.source.py).attr('x2',e=>e.target.px).attr('y2',e=>e.target.py);
-  pos1(d3.select('#edges').selectAll('line').data(lines,e=>e.id).join('line').attr('class',look.edge));
+  const bonds=lines.filter(e=>e.group);d3.select('#bonds').selectAll('path').data(bonds,e=>e.id).join('path').attr('class',e=>look.edge(e).replace('edge','bond')).style('--c',e=>hue(e.group===e.a?e.source:e.target)).attr('d',e=>e.group===e.a?bondPath(e.target,e.source):bondPath(e.source,e.target));
+  pos1(d3.select('#edges').selectAll('line').data(lines.filter(e=>!e.group||e.works.length),e=>e.id).join('line').attr('class',look.edge));
   /* wider lines on top, to click on */
   pos1(d3.select('#hits').selectAll('line').data(overview?[]:lines,e=>e.id).join(en=>en.append('line').on('click',(ev,e)=>{if(!connecting)select('tie',e.id)}))).attr('stroke-width',14/k);
   const byId=look.steps&&new Map(nodes.map(n=>[n.id,n])),loose=(look.steps||[]).filter(s=>s.scene).map(s=>({source:byId.get(s.from),target:byId.get(s.to)})).filter(s=>s.source&&s.target);
   pos1(d3.select('#loose').selectAll('line').data(loose).join('line').attr('class','edge on loose'));
   const names=d3.select('#names').selectAll('text').data(hubs.filter(d=>d.shown),d=>d.id).join(en=>en.append('text').on('click',(e,d)=>openScene(d)).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openScene(d)}}).call(carry));
   names.attr('class',look.scene).style('fill',d=>col(S.scenes.get(d.scene)?.color)).attr('font-size',d=>d.fs).attr('x',d=>d.lx).attr('y',d=>d.ly).attr('tabindex',0).attr('role','button').text(nameOf);
-  d3.select('#folk').selectAll('g.pers').data(who,d=>d.id).join(en=>{const g=en.append('g').attr('tabindex',0).attr('role','button');g.append('circle').attr('class','who');wire(g);return g})
+  d3.select('#folk').selectAll('g.pers').data(who,d=>d.id).join(en=>{const g=en.append('g').attr('tabindex',0).attr('role','button');g.append('circle').attr('class','band');g.append('circle').attr('class','who');wire(g);return g})
     .attr('class',d=>d.cls).attr('transform',d=>`translate(${d.px},${d.py})`).each(function(d){
-      const c=this.firstChild,s=`${d.name}, person, ${plural(d.own.length,'entry')}`+(d.also.length?', also in '+d.also.map(i=>S.scenes.get(i).name).join(', '):'');if(this._s!==s){this._s=s;this.setAttribute('aria-label',s)}c.setAttribute('r',d.r);c.style.setProperty('--c',hue(d));
+      const c=this.children[1],band=this.firstChild,s=`${d.name}, ${d.group?'group':'person'}, ${plural(d.own.length,'entry')}`+(d.also.length?', also in '+d.also.map(i=>S.scenes.get(i).name).join(', '):'');if(this._s!==s){this._s=s;this.setAttribute('aria-label',s)}c.setAttribute('r',d.r);band.style.display=d.group?'':'none';if(d.group){band.setAttribute('r',d.r+4.5);band.style.setProperty('--c',hue(d))}c.style.setProperty('--c',hue(d));
       /* a dot for each other scene, up to three */
       const q=Math.min(5,d.r*.3),dots=d.also.slice(0,3),key=q+dots.map(i=>i+S.scenes.get(i)?.color).join();if(this._d!==key){this._d=key;d3.select(this).selectAll('.also').data(dots).join('circle').attr('class','also').attr('r',q).attr('cx',(i,j)=>d.r*Math.cos(-.75+j*2.5*q/d.r)).attr('cy',(i,j)=>d.r*Math.sin(-.75+j*2.5*q/d.r)).style('--c',i=>col(S.scenes.get(i)?.color))}});
   /* names are over every circle */

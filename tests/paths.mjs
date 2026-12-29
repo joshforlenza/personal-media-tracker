@@ -60,7 +60,7 @@ await step('shared scenes only when ties run out, drawn dashed', async () => {
 });
 await step('no path, then one appears', async () => {
   await page.evaluate(() => { put('entries', 'solo', {title: 'Solo', creator: 'Nobody Else', medium: 'film', status: 'want', scenes: [], files: []}); refresh(); });
-  await pathTo('solo', 'Katsuhiro Otomo'); assert.match(await panel.textContent(), /No path yet/); assert.equal((await lit()).length, 19);
+  await pathTo('solo', 'Katsuhiro Otomo'); assert.match(await panel.textContent(), /No path yet/); assert.equal((await lit()).length, 24);
   await page.evaluate(() => { put('links', pair('solo', 'aki'), {a: 'solo', b: 'aki', note: 'Same year'}); refresh(); });
   assert.deepEqual(await notes(), ['Solo and Akira: Same year']); await panel.getByText('End path').click();
 });
@@ -80,7 +80,7 @@ await step('a work by two persons starts from whichever is closer', async () => 
 });
 await step('focus view and paths replace each other', async () => {
   await page.evaluate(() => setFocus('p:ridley scott')); assert.equal(await page.evaluate(() => route), null);
-  await pathTo('bla', 'Kraftwerk'); assert.equal(await page.evaluate(() => focus), null); assert.equal(await page.locator('#folk .pers').count(), 19); await panel.getByText('End path').click();
+  await pathTo('bla', 'Kraftwerk'); assert.equal(await page.evaluate(() => focus), null); assert.equal(await page.locator('#folk .pers').count(), 24); await panel.getByText('End path').click();
 });
 await step('choices match an exhaustive search on small random indexes', async () => {
   const bad = await page.evaluate(() => {
@@ -113,7 +113,7 @@ await step('on a phone the path fits beside the panel and after closing it', asy
   const inside = () => phone.evaluate(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(), shown = s => !document.querySelector(s).hidden;
     const top = shown('#focus') ? box('#focus').bottom : box('#key').bottom, low = shown('#panel') ? box('#panel').top : box('#note').top;
-    return [...document.querySelectorAll('#folk .via circle')].map(n => n.getBoundingClientRect()).every(r => r.top >= top && r.bottom <= low && r.left >= 0 && r.right <= innerWidth);
+    return [...document.querySelectorAll('#folk .via .who')].map(n => n.getBoundingClientRect()).every(r => r.top >= top && r.bottom <= low && r.left >= 0 && r.right <= innerWidth);
   });
   assert.equal(await inside(), true);
   await phone.click('#panel >> text="Close"');

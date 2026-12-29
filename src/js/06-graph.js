@@ -30,7 +30,7 @@ function toZone(a){
     if(!q.length)do{const o=q.data;if(o.id>n.id&&o.home!==n.home){const dx=n.x-o.x||.1,dy=n.y-o.y||.1,l=Math.hypot(dx,dy),need=n.r+o.r+zoneGap(n,o);if(l<need){const f=(need-l)/l*.5*Math.min(1,a*6+.15),w=o.r*o.r/(n.r*n.r+o.r*o.r);n.vx+=dx*f*w;n.vy+=dy*f*w;o.vx-=dx*f*(1-w);o.vy-=dy*f*(1-w)}}}while(q=q.next);
     return x0>n.x+far||x1<n.x-far||y0>n.y+far||y1<n.y-far})}}
 sim=d3.forceSimulation().force('charge',d3.forceManyBody().strength(d=>-120-d.r*7).distanceMax(600))
- .force('link',d3.forceLink().id(d=>d.id).distance(l=>l.source.r+l.target.r+(l.works.length?55:80)).strength(l=>(l.source.home===l.target.home?.2:nodes.length>150?.002:.03)*(l.works.length?1.5:1)))
+ .force('link',d3.forceLink().id(d=>d.id).distance(l=>l.source.r+l.target.r+(l.group?34:l.works.length?55:80)).strength(l=>(l.source.home===l.target.home?.2:nodes.length>150?.002:.03)*(l.group?3:l.works.length?1.5:1)))
  .force('col',d3.forceCollide(roomFor).iterations(2)).force('scene',toScene).force('zone',toZone).force('x',d3.forceX(d=>d.hx??0).strength(d=>d.hx==null?.013:.3)).force('y',d3.forceY(d=>d.hy??0).strength(d=>d.hx==null?.055:.3)).on('tick',draw).on('end',()=>{moving=false;savePos()}).stop();
 /* points with a place (hx, hy) are held near it, so adding or dragging something doesn't move the rest */
 function stay(){for(const n of nodes){n.hx=n.x;n.hy=n.y}sim.nodes(sim.nodes())}
@@ -71,30 +71,44 @@ function graph(){
     const id='p:'+key,own=p.ids.filter(i=>seen.has(i));if(F?!F.has(id):!own.length&&!on.has(id)&&!(free&&(p.own||lens==='all'&&!p.ids.length)))continue;
     const n=old.get(id)||{id},c=new Map;for(const i of own)for(const s of scenesOf(S.entries.get(i)))count(c,s);
     if(!old.has(id)&&pos[id])[n.x,n.y]=pos[id];const home=p.scenes[0]||(c.size?[...c].reduce((a,b)=>b[1]>a[1]?b:a)[0]:'');
-    if(n.home!=null&&n.home!==home)n.hx=n.hy=null;else if(n.x!=null){n.hx=n.x;n.hy=n.y}if(F)n.hx=n.hy=null;
+    n.was=n.home;
     n.in=new Set;const said=[...new Set([...p.scenes,...[...c].sort((a,b)=>b[1]-a[1]).map(x=>x[0])])];for(const s of said)for(const x of lineage(s))n.in.add(x);for(const s of n.in)count(scenes,s);
     nodes.push(Object.assign(n,{key,name:p.name,own,all:p.ids,home,up:home?lineage(home):[]}));n.also=said.filter(s=>!n.up.includes(s)&&!said.some(x=>x!==s&&lineage(x).includes(s)))}
-  const byId=new Map(nodes.map(n=>[n.id,n])),used=new Set((route?.steps||[]).flatMap(s=>s.tie?tieOf(s.tie)?.works.concat(tieOf(s.tie).links.flatMap(l=>[l.a,l.b]))||[]:[]));
-  edges=[...tiesOf(i=>seen.has(i)||used.has(i)).values()].filter(t=>byId.has(t.a)&&byId.has(t.b)).map(t=>({...t,source:byId.get(t.a),target:byId.get(t.b)}));
+  /* members stand near their group, and in its scene if they have none of their own */
+  const byId=new Map(nodes.map(n=>[n.id,n])),bonds=ends().map(x=>({x,g:byId.get(groupEnd(x))})).filter(b=>b.g).map(({x,g})=>({g,m:byId.get(x.a===g.id?x.b:x.a)})).filter(b=>b.m);for(const n of nodes)n.group=false;
+  for(const{g,m}of bonds){g.group=true;if(!m.home&&g.home){m.home=g.home;m.up=g.up;for(const s of g.up)if(!m.in.has(s)){m.in.add(s);count(scenes,s)}}}
+  for(const n of nodes){if(F||n.was!=null&&n.was!==n.home)n.hx=n.hy=null;else if(n.x!=null){n.hx=n.x;n.hy=n.y}}
+  const used=new Set((route?.steps||[]).flatMap(s=>s.tie?tieOf(s.tie)?.works.concat(tieOf(s.tie).links.flatMap(l=>[l.a,l.b]))||[]:[]));
+  edges=[...tiesOf(i=>seen.has(i)||used.has(i)).values()].filter(t=>byId.has(t.a)&&byId.has(t.b)).map(t=>({...t,source:byId.get(t.a),target:byId.get(t.b),group:t.links.map(groupEnd).find(g=>g)}));
   for(const n of nodes)n.w=n.own.length;for(const e of edges){e.source.w++;e.target.w++}for(const n of nodes)n.r=radius(n.w);
   hubs=[...scenes].map(([s,count])=>({...(hubs.find(h=>h.scene===s)||{}),id:'h:'+s,scene:s,count,deep:lineage(s).length})).sort((a,b)=>a.deep-b.deep);readZones();
   const s2=JSON.stringify([nodes.map(n=>[n.id,Math.round(n.r),n.home]),edges.map(e=>e.id)]),blank=!nodes.some(n=>n.x!=null),known=nodes.every(n=>n.x!=null);
   if(blank)spread();else if(!known)seat();
   if(isBig()){sim.stop();moving=false}else{sim.nodes(nodes);sim.force('link').links(edges)}
   if(s2!==sig){sig=s2;
-    if(!framed&&nodes.length){if(!isBig()&&(!known||focus)){settle(blank?.6:1);if(blank)rejoin()}draw();framed=true;fit(0);if(!known)savePos()}
+    if(!framed&&nodes.length){if(!isBig()&&(!known||focus)){if(blank)toGroups();settle(blank?.6:1);if(blank)rejoin()}draw();framed=true;fit(0);if(!known)savePos()}
     else if(isBig()){draw();if(!known)savePos()}
     else if(calm){settle(.5,120);draw();savePos()}
     else{moving=true;sim.alpha(.4).restart()}
   }else draw();
 }
+/* Before a fresh arrangement settles, members find their way to their groups, passing through others in their scene */
+function toGroups(){
+  if(!edges.some(e=>e.group))return;
+  const at=d3.group(nodes.filter(n=>n.home),n=>n.home),mid=new Map([...at].map(([s,v])=>[s,[d3.mean(v,n=>n.x),d3.mean(v,n=>n.y)]]));
+  const inside=edges.filter(e=>e.source.home===e.target.home&&e.source.home);
+  for(const[s,v]of at){const m=mid.get(s),mine=inside.filter(e=>e.source.home===s);if(!mine.some(e=>e.group))continue;
+    d3.forceSimulation(v).force('l',d3.forceLink(mine).distance(e=>e.source.r+e.target.r+(e.group?34:80)).strength(e=>e.group?.7:.1)).force('c',d3.forceManyBody().strength(-500)).force('x',d3.forceX(m[0]).strength(.12)).force('y',d3.forceY(m[1]).strength(.12)).stop().tick(200)}
+  sim.nodes(nodes);sim.force('link').links(edges)}
 const settle=(a,n=nodes.length>400?140:300)=>{sim.alpha(a);sim.tick(n)};
 /* A first arrangement: each scene is a cluster with its largest persons in the middle, scenes with much between them sit close, and
    persons without a scene go around the outside. Large maps stay like this; smaller ones are settled by the simulation from here */
 function spread(){
   const at=d3.group(nodes,n=>n.home),big=(a,b)=>b.r-a.r,packs=[],kids=d3.group([...new Set(nodes.flatMap(n=>n.up))],s=>parentOf(s)||''),top=s=>s&&lineage(s).at(-1),done=new Set;
   /* a scene holds its own persons and the scenes inside it, packed as circles */
-  const pack=s=>{done.add(s);const c=[...(kids.get(s)||[]).filter(x=>!done.has(x)).map(pack),...(at.get(s)||[]).map(n=>({n,r:roomFor(n)}))].sort(big);d3.packSiblings(c);const e=d3.packEnclose(c);return{id:s,c,ex:e.x,ey:e.y,r:e.r+(nodes.length>MANY?50:22)}};
+  const mates=new Map;for(const e of edges)if(e.group){const[g,m]=e.group===e.a?[e.source,e.target]:[e.target,e.source];(mates.get(g)||mates.set(g,[]).get(g)).push(m)}
+  const pack=s=>{done.add(s);const own=new Set;for(const n of(at.get(s)||[]).sort(big)){own.add(n);for(const m of mates.get(n)||[])if(m.home===s)own.add(m)} /* members right after their group, so they land beside it */
+    const c=[...(kids.get(s)||[]).filter(x=>!done.has(x)).map(pack).sort(big),...[...own].map(n=>({n,r:roomFor(n)}))];if(!mates.size)c.sort(big);d3.packSiblings(c);const e=d3.packEnclose(c);return{id:s,c,ex:e.x,ey:e.y,r:e.r+(nodes.length>MANY?50:22)}};
   for(const s of kids.get('')||[])packs.push(pack(s));for(const p of packs)p.r+=nodes.length>MANY?30:16;
   const seatIn=(p,x,y)=>{for(const o of p.c){const X=x+o.x-p.ex,Y=y+o.y-p.ey;if(o.n){o.n.x=X;o.n.y=Y}else seatIn(o,X,Y)}};
   const H=new Map(packs.map(p=>[p.id,p])),both=new Map,tie=(a,b,n)=>{if(a!==b&&H.has(a)&&H.has(b)){const i=a<b?a+'\n'+b:b+'\n'+a;both.set(i,(both.get(i)||0)+n)}};
@@ -112,13 +126,13 @@ function spread(){
 function seat(){
   const all=nodes.filter(n=>n.x!=null),tree=d3.quadtree(all,n=>n.x,n=>n.y),mids=d3.rollup(all.filter(n=>n.home),v=>[d3.mean(v,n=>n.x),d3.mean(v,n=>n.y)],n=>n.home),low=d3.max(all,n=>n.y+n.r)+80,tied=new Map,from=new Map;
   for(const e of edges)for(const[n,o]of[[e.source,e.target],[e.target,e.source]])if(n.x==null&&o.x!=null)(tied.get(n)||tied.set(n,[]).get(n)).push(o);
-  for(const d of nodes)if(d.x==null){const by=mids.has(d.home)?null:tied.get(d),[cx,cy]=by?[d3.mean(by,n=>n.x),d3.mean(by,n=>n.y)]:mids.get(d.home)||[0,low],spot=by?d.id:d.home;let best=null,j=from.get(spot)||0;
+  for(const d of nodes)if(d.x==null){const near1=edges.filter(e=>e.group&&(e.source===d||e.target===d)).map(e=>e.source===d?e.target:e.source).filter(o=>o.x!=null&&o.home===d.home),by=near1.length?near1:mids.has(d.home)?null:tied.get(d),[cx,cy]=by?[d3.mean(by,n=>n.x),d3.mean(by,n=>n.y)]:mids.get(d.home)||[0,low],spot=by?d.id:d.home;let best=null,j=from.get(spot)||0;
     for(const end=j+90;j<end;j++){const r=22*Math.sqrt(j),a=j*2.399963,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),n=tree.find(x,y),gap=n?Math.hypot(n.x-x,n.y-y)-n.r-d.r:1e9;if(!best||gap>best.gap)best={x,y,gap};if(gap>26)break}
     from.set(spot,Math.max(0,j-20));d.x=best.x;d.y=best.y;tree.add(d)}}
 /* the whole view from the start, ignoring where things are */
 function arrange(){
   for(const n of nodes){n.x=n.y=undefined;n.hx=n.hy=n.fx=n.fy=null;n.vx=n.vy=0}spread();if(isBig())return;
-  sim.nodes(nodes);sim.force('link').links(edges);settle(.6);rejoin()}
+  sim.nodes(nodes);sim.force('link').links(edges);toGroups();settle(.6);rejoin()}
 function glyph(n,e,el){
     const m=MEDIA[med(e)],cs=scenesOf(e).map(s=>col(S.scenes.get(s).color)),c=cs.length?cs:['var(--loose)'];
     n.select('.out').attr('d',m[1]).style('stroke',c[0]);n.select('.ring').attr('d',m[1]).attr('transform','scale(1.3)');
