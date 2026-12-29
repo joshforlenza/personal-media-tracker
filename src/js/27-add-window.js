@@ -5,11 +5,13 @@ let addM='',addS='want',addTo=[],addAfter=false; /* addM: '' until a medium is c
 const addBox=$('#addBox');
 function openAdd(){
   if(!ready||addBox.open)return;const at=sel?.t==='scene'?sel.id:view==='scenes'?curBoard:null;addM='';addS='want';addTo=at&&S.scenes.has(at)?[{id:at}]:[];$('#addIn').value='';$('#addSaid').textContent='';
-  const w=view==='people'&&curPerson!==null?'By '+curName:view==='lists'&&S.lists.has(curList)?'Goes on the list “'+(S.lists.get(curList).name||'Untitled list')+'”':'';$('#addWhere').textContent=w;$('#addWhere').hidden=!w;
+  const w=sel?.t==='person'?'By '+personName(sel.id):view==='people'&&curPerson!==null?'By '+curName:view==='lists'&&S.lists.has(curList)?'Goes on the list “'+(S.lists.get(curList).name||'Untitled list')+'”':'';addBy=w;
   drawAdd();closeMore();addBox.showModal();$('#addIn').focus()}
 function drawAdd(){
   const pick=(box,list,now,set)=>$(box).replaceChildren(...list.map(([v,t])=>h('button',{type:'button','aria-pressed':String(now()===v),onclick:e=>{set(v);for(const b of $(box).children)b.setAttribute('aria-pressed',String(b===e.currentTarget&&now()===v))}},t)));
-  pick('#addMedium',MFILTERS.map(m=>[m,MEDIA[m][0]]),()=>addM,v=>addM=addM===v?'':v);pick('#addStatus',Object.entries(STATUS),()=>addS,v=>addS=v);drawAddTo()}
+  pick('#addMedium',[...MFILTERS.map(m=>[m,MEDIA[m][0]]),['person','Person']],()=>addM,v=>{addM=addM===v?'':v;addKind()});addKind();pick('#addStatus',Object.entries(STATUS),()=>addS,v=>addS=v);drawAddTo()}
+/* a person has a name and scenes, but no status */
+let addBy='';function addKind(){const p=addM==='person',t=p?'Name':'Title, or paste a link';$('#addIn').placeholder=t;$('#addIn').setAttribute('aria-label',t);$('#addStatus').hidden=p;$('#addWhere').textContent=p?'':addBy;$('#addWhere').hidden=p||!addBy}
 function drawAddTo(focusIt){
   const f=finder('Add to a scene, or name a new one',()=>[...S.scenes.keys()].filter(i=>!addTo.some(x=>x.id===i)).map(i=>[i,sceneLabel(i)]),i=>{addTo.push({id:i});drawAddTo(true)},v=>{const s=[...S.scenes].find(([,o])=>norm(o.name)===norm(v));if(s?!addTo.some(x=>x.id===s[0]):!addTo.some(x=>x.name&&norm(x.name)===norm(v)))addTo.push(s?{id:s[0]}:{name:v});drawAddTo(true)});
   $('#addScenes').replaceChildren(h('div',{class:'chips'},...addTo.map((x,i)=>{const s=x.id&&S.scenes.get(x.id),n=s?s.name:x.name;return h('span',{class:'chip',style:'--c:'+(s?col(s.color):'var(--loose)')},h('span',{},n),h('button',{type:'button',class:'x','aria-label':'Don’t add to '+n,onclick:()=>{addTo.splice(i,1);drawAddTo(true)}},'×'))})),f);
@@ -17,6 +19,7 @@ function drawAddTo(focusIt){
 function addFrom(v){
   let u=null;try{u=/^https?:\/\//i.test(v)?new URL(v):null}catch{}
   const scenes=[...new Set(addTo.map(x=>x.id||sceneNamed(x.name)))].filter(i=>S.scenes.has(i));
+  if(addM==='person'){const had=allPeople(),ks=addPersons(v,scenes),old=ks.length===1&&had.has(ks[0]);if(!ks.length)return;refresh();select('person',ks[0]);if(old)toast(`“${personName(ks[0])}” was already here.`);else if(view==='map'&&!folk.some(x=>x.key===ks[0]))toast(`Added, but not in “${lensName()}”.`,()=>personOnMap(ks[0]),null,'Show them');return}
   return newEntry({...(u?{title:decodeURIComponentSafe(u),url:v}:{title:v}),medium:addM||(u?'article':'other'),status:addS,scenes})}
 $('#add').onsubmit=e=>{
   e.preventDefault();const v=$('#addIn').value.trim(),more=addAfter;addAfter=false;if(!v)return $('#addIn').focus();
@@ -28,7 +31,7 @@ addBox.addEventListener('close',()=>$('#addScenes').replaceChildren());
 addBox.addEventListener('click',e=>{if(e.target===addBox)addBox.close()});
 addBox.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 /* An image dropped or pasted here makes the entry at once, never lands on the one open behind */
-function addWithFiles(e,f){if(!f.length)return;e.preventDefault();e.stopPropagation();const t=$('#addIn').value.trim()||(f[0].name||'Pasted image').replace(/\.\w+$/,'');addBox.close();if(!assets||demo)return attach('',f);if(!addM&&isImage(f[0]))addM='art';const id=addFrom(t);$('#addScenes').replaceChildren();attach(id,f)}
+function addWithFiles(e,f){if(!f.length)return;e.preventDefault();e.stopPropagation();const t=$('#addIn').value.trim()||(f[0].name||'Pasted image').replace(/\.\w+$/,'');addBox.close();if(!assets||demo)return attach('',f);if(!addM&&isImage(f[0]))addM='art';if(addM==='person')addM='';const id=addFrom(t);$('#addScenes').replaceChildren();attach(id,f)}
 addBox.addEventListener('drop',e=>addWithFiles(e,[...e.dataTransfer.files]));addBox.addEventListener('paste',e=>addWithFiles(e,[...(e.clipboardData?.files||[])]));
 
 /* ---------- the menu at the end of the top bar ---------- */

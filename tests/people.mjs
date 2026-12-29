@@ -76,8 +76,8 @@ await step('adding something by them, new or already here, and showing them on t
   await people.getByLabel('Add something by them').fill('Anon'); await people.getByLabel('Add something by them').press('Enter');
   assert.equal(await by('Anon'), 'JR'); await undo(); assert.equal(await by('Anon'), '');
   await people.getByText('Show on map').click();
-  assert.deepEqual(await page.evaluate(() => [view, ...[...S.entries].filter(([i, e]) => hit(i, e)).map(x => x[1].title)]), ['map', 'Faces']); // Murals isn't started
-  await page.evaluate(() => { clearFilters(); applyFilters(); });
+  assert.deepEqual(await page.evaluate(() => [view, sel, [...folk, ...guests].filter(d => d.key === 'jr').flatMap(d => d.own.map(n => n.e.title))]), ['map', {t: 'person', id: 'jr'}, ['Faces']]); // Murals isn't started
+  await page.evaluate(() => select(null));
 });
 await step('notes are kept, and clearing them leaves nothing behind', async () => {
   await go('agnes varda'); await people.getByLabel('Notes about them').fill('Start with Cleo');
@@ -119,7 +119,7 @@ await step('filters combine with a view, and a name is never markup', async () =
   await page.evaluate(() => { loadFilters({}); setLens('mine'); put('entries', 'Bad', {title: 'Bad', medium: 'film', status: 'done', scenes: [], files: [], creator: '<img src=x onerror=window.bad=1>'}); refresh(); openPerson(personKey('<img src=x onerror=window.bad=1>')); });
   assert.equal(await people.locator('.page > img').count(), 0); assert.equal(await page.evaluate(() => window.bad), undefined);
   await page.evaluate(() => { drop('entries', 'Bad'); refresh(); });
-  assert.match(await people.textContent(), /No entry names them now/);
+  assert.match(await people.textContent(), /There is no one here by that name now/);
 });
 await step('notes survive a backup, are not doubled, and older backups still load', async () => {
   const data = JSON.parse(await page.evaluate(() => JSON.stringify(asData())));
