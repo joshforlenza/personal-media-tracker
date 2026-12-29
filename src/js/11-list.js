@@ -1,13 +1,20 @@
 /* ---------- list, filters, messages ---------- */
 function list(){if(view==='home')return homeView();if(view==='diary')return diaryView();if(view==='next')return nextView();if(view==='cal')return monthView();if(view==='scenes')return boardsView();if(view==='people')return peopleView();if(view==='time')return timeline();if(view==='stats')return statsView();if(view==='act')return actView();if(view==='lists')return listsView();if(view!=='list')return;
-  const rows=[...S.entries].filter(([i,e])=>hit(i,e)).sort(byTitle),L=$('#list');
+  const rows=tableSort([...S.entries].filter(([i,e])=>hit(i,e))),L=$('#list');
   if(!rows.length){bigT=null;return L.replaceChildren(h('p',{},S.entries.size?'No entries match.':''))}
-  const head=h('thead',{},h('tr',{},h('th',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select all shown',checked:rows.every(([i])=>bsel.has(i)),onchange:()=>{rows.forEach(([i])=>c.checked?bsel.add(i):bsel.delete(i));bulkBar();mark();list()}});return c})()),...['Title','By','Year','Medium','Scenes','Status','Finished'].map(t=>h('th',{scope:'col'},t))));
+  const head=h('thead',{},h('tr',{},h('th',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select all shown',checked:rows.every(([i])=>bsel.has(i)),onchange:()=>{rows.forEach(([i])=>c.checked?bsel.add(i):bsel.delete(i));bulkBar();mark();list()}});return c})()),...Object.entries(COLS).map(([k,[t]])=>h('th',{scope:'col',...(k===tsort.by?{'aria-sort':tsort.down?'descending':'ascending'}:{})},h('button',{'aria-label':t,onclick:()=>sortBy(k)},t)))));
   if(rows.length>400)return bigTable(rows,head);
   bigT=null;L.replaceChildren(h('div',{class:'tcard'},h('table',{},head,h('tbody',{},...rows.map(tableRow)))))}
+/* Columns: heading, what to sort by (nothing goes last either way), and whether the first press puts the highest first */
+const COLS={title:['Title',e=>e.title||''],by:['By',e=>peopleOf(e).join('; ')],year:['Year',e=>relAt(e),true],medium:['Medium',e=>MORDER.indexOf(med(e))],scenes:['Scenes',e=>scenesOf(e).map(s=>S.scenes.get(s).name).join(', ')],status:['Status',e=>Object.keys(STATUS).indexOf(e.status||'want')],rating:['Rating',e=>+e.rating||null,true],finished:['Finished',e=>finAt(e),true]};
+let tsort={by:'title',down:false};try{const o=JSON.parse(localStorage.getItem('table')||'{}');if(COLS[o.by])tsort={by:o.by,down:!!o.down}}catch{}
+function sortBy(k){tsort={by:k,down:tsort.by===k?!tsort.down:!!COLS[k][2]};try{localStorage.setItem('table',JSON.stringify(tsort))}catch{}list();$('#list').scrollTop=0;paintTable()}
+function tableSort(rows){
+  const{by,down}=tsort,f=COLS[by][1],d=down?-1:1,none=v=>v==null||v==='';
+  return rows.map(r=>[f(r[1]),r]).sort(([a,x],[b,y])=>none(a)||none(b)?none(a)-none(b)||byTitle(x,y):(typeof a==='number'?a-b:byText(a,b))*d||byTitle(x,y)).map(x=>x[1])}
 const tableRow=([id,e])=>h('tr',{},
     h('td',{},(()=>{const c=h('input',{type:'checkbox','aria-label':'Select '+(e.title||'Untitled'),checked:bsel.has(id),onchange:()=>toggleSel(id,c.checked)});return c})()),h('td',{},h('button',{onclick:()=>select('entry',id)},e.title||'Untitled'),...signs(e)),h('td',{},h('div',{class:'byl'},...personLinks(e))),h('td',{},String(e.year||'')),h('td',{},MEDIA[med(e)][0]),
-    h('td',{},h('div',{class:'chips'},...scenesOf(e).map(s=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(s).color)},S.scenes.get(s).name)))),h('td',{},STATUS[e.status]||''),h('td',{},finText(e)));
+    h('td',{},h('div',{class:'chips'},...scenesOf(e).map(s=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(s).color)},S.scenes.get(s).name)))),h('td',{},STATUS[e.status]||''),h('td',{},starRow(e.rating)),h('td',{},finText(e)));
 /* A long table is cut into groups of 50 rows. Only those near the screen, or holding focus, have their rows; the rest are
    blanks of the same height. Column widths are fixed after the first draw, so they don't shift while scrolling */
 let bigT=null;const GROUP=50;
@@ -18,7 +25,7 @@ function bigTable(rows,head){
   bigT.bodies.forEach((b,i)=>blank(b,bigT.high[i]));if(bigT.cols)fixCols();
   L.replaceChildren(h('div',{class:'tcard'},table));paintTable();
   if(!bigT.cols&&L.clientWidth){const w=table.offsetWidth;bigT.cols=[...head.querySelectorAll('th')].map(t=>t.offsetWidth/w*100);fixCols();bigT.on.forEach(i=>bigT.high[i]=bigT.bodies[i].offsetHeight)}}
-const blank=(b,px)=>b.replaceChildren(h('tr',{'aria-hidden':'true'},h('td',{colSpan:8,style:`height:${px}px;padding:0;border:0`})));
+const blank=(b,px)=>b.replaceChildren(h('tr',{'aria-hidden':'true'},h('td',{colSpan:9,style:`height:${px}px;padding:0;border:0`})));
 function fixCols(){bigT.table.style.tableLayout='fixed';[...bigT.table.tHead.rows[0].cells].forEach((c,i)=>c.style.width=bigT.cols[i]+'%')}
 function paintTable(){
   const T=bigT,L=$('#list');if(!T||view!=='list'||!L.clientHeight)return;
@@ -38,7 +45,7 @@ for(const id of MORDER){const m=MEDIA[id],b=h('button',{'aria-pressed':'false',o
   b.innerHTML=`<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="${m[1]}" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>`;b.append(m[0]);$('#key').append(b)}
 $('#key').append(h('button',{id:'fitBtn',onclick:()=>fit()},'Fit map'));
 $('#search').oninput=e=>{q=e.target.value.trim().toLowerCase();applyFilters()};
-const keyShown=()=>{$('#key').hidden=view==='home'||!S.entries.size&&!S.scenes.size&&!S.people.size;lensMenu();emptyView()};
+const keyShown=()=>{$('#key').hidden=view==='home'||view==='people'||!S.entries.size&&!S.scenes.size&&!S.people.size;lensMenu();emptyView()};
 /* Library holds five pages and opens on the one used last */
 const LIB={list:'#vList',scenes:'#vScenes',people:'#vPeople',lists:'#vLists',cal:'#vCal'};let libLast='list';try{const v=localStorage.getItem('library');if(LIB[v])libLast=v}catch{}
 /* and Stats three */
@@ -48,7 +55,7 @@ function setView(v){
   if(wide){wide=false;coverRest();if(sel)renderPanel()}
   $('#lib').hidden=!LIB[v];$('#slib').hidden=!STAT[v];$('#vStats').setAttribute('aria-pressed',String(!!STAT[v]));$('#lens').hidden=ownSet();$('#vLib').setAttribute('aria-pressed',String(!!LIB[v]));$('#vMap').setAttribute('aria-pressed',String(v==='map'));
   for(const[k,b,w]of[['home','#vHome','#home'],['list','#vList','#list'],['scenes','#vScenes','#boards'],['people','#vPeople','#people'],['time','#vTime','#timeWrap'],['stats','#vOver','#stats'],['act','#vAct','#act'],['next','#vNext','#next'],['cal','#vCal','#cal'],['diary','#vDiary','#diary'],['lists','#vLists','#lists']]){$(b).setAttribute('aria-pressed',String(v===k));$(w).hidden=v!==k}
-  if(v==='map')openMap();$('#fitBtn').hidden=v!=='map';tidyShown();keyShown();$('#map').style.visibility=v==='map'?'':'hidden';if(route)bars();countShown();list()}
+  if(v==='map')openMap();$('#fitBtn').hidden=v!=='map';tidyShown();keyShown();$('#map').style.visibility=v==='map'?'':'hidden';if(route)bars();if(sel?.t==='filter'&&(v==='home'||v==='people'))select(null);countShown();list()}
 $('#vLib').onclick=()=>$(LIB[libLast]).click();$('#vImp').onclick=()=>select('import','new');
 $('#vTray').onclick=()=>sel?.t==='tray'?select(null):select('tray','all');$('#vBack').onclick=()=>sel?.t==='backup'?select(null):select('backup','all');$('#impBtn').onclick=()=>S.tray.size?select('tray','all'):select('import','new');$('#resBtn').onclick=()=>select('backup','all');$('#vHome').onclick=()=>setView('home');$('#vDiary').onclick=()=>setView('diary');$('#vScenes').onclick=()=>{flush();if(sel?.t==='clip')select(null);curBoard=null;setView('scenes')};$('#vPeople').onclick=()=>openPerson(null);$('#vMap').onclick=()=>setView('map');$('#vList').onclick=()=>setView('list');$('#vTime').onclick=()=>setView('time');$('#vStats').onclick=()=>$(STAT[statLast]).click();$('#vOver').onclick=()=>setView('stats');$('#vAct').onclick=()=>{actMax=200;setView('act')};$('#vNext').onclick=()=>setView('next');$('#vCal').onclick=showMonth;$('#vLists').onclick=()=>{flush();curList=null;setView('lists')};$('#tRel').onclick=()=>setBy('release');$('#tFin').onclick=()=>setBy('finished');$('#tIn').onclick=()=>timeZoom(1.5);$('#tOut').onclick=()=>timeZoom(1/1.5);$('#tFit').onclick=()=>timeZoom(0);$('#tUn').onclick=()=>{und=[];select('undated','all')};
 $('#time').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();timeZoom(Math.exp(-e.deltaY*.004))}},{passive:false});
@@ -61,7 +68,7 @@ function refresh(remote){
   relink();if(focus&&!exists(focus.id)){focus=null;wipe();bars()}if(sel?.t==='tie'&&!tieOf(sel.id))select(null);if(sel?.t==='person'&&!allPeople().has(sel.id))select(null);
   for(const v of flt.scene)if(v!=='-'&&!S.scenes.has(v))flt.scene.delete(v);for(const v of flt.list)if(!S.lists.has(v))flt.list.delete(v);
   bulkBar();fixLens();refreshRoute();graph();applyFilters();const none=!S.entries.size&&!S.scenes.size&&!S.people.size;$('#empty').hidden=!none;keyShown();
-  if(none)$('#allBtn').hidden=true;if(none&&ready){$('#eh').textContent='Start with something you watched, read or heard';$('#ep').textContent='Give it a scene, genre or movement, then connect it to the next thing it led you to. The map grows from there.';$('#demoBtn').hidden=$('#firstBtn').hidden=!!tn;$('#impBtn').hidden=false;$('#resBtn').hidden=!!tn;$('#impBtn').textContent=tn?'Open your tray':'Import entries';if(tn){$('#eh').textContent=plural(tn,'entry')+' waiting in your tray';$('#ep').textContent='Place them in scenes and they’ll appear here.'}}
+  if(none)$('#allBtn').hidden=true;if(none&&ready){$('#eh').textContent='Start with something you watched, read or heard';$('#ep').textContent='Give it a scene, genre or movement, then connect it to the next thing it led you to. The map grows from there.';$('#demoBtn').hidden=$('#firstBtn').hidden=!!tn;$('#impBtn').hidden=false;$('#resBtn').hidden=!!tn;$('#impBtn').textContent=tn?'Open your tray':'Import entries';if(tn){$('#eh').textContent=plural(tn,'entry')+' waiting in your tray';$('#ep').textContent='Add them all at once, or a few at a time with their scenes.'}}
   if(remote&&sel){if(['day','tray','import','tags','filter','backup','bulk','undated','drill','path','tie'].includes(sel.t)){if(['tray','filter','tags'].includes(sel.t)&&!$('#panel').contains(document.activeElement))renderPanel()}else if(sel.t==='clip'){if(!clipAt(sel.id).clip)select(null)}else if(sel.t!=='person'&&!S[sel.t==='entry'?'entries':'scenes'].has(sel.id))select(null);else if(!$('#panel').contains(document.activeElement))renderPanel()}
 }
 

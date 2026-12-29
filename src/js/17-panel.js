@@ -9,7 +9,7 @@ function finder(label,options,choose,create,own,also){ /* also: [label, what to 
 function field(c,id,key,tag='input',extra={}){const o=S[c].get(id);const el=h(tag,{...extra,disabled:!ready});el.value=o[key]??'';
   el.oninput=()=>{S[c].set(id,{...S[c].get(id),[key]:el.value});if(key==='creator')peopleCache=null;if(c==='links')linkMemo=null;if(c==='scenes')textMemo=new WeakMap;later(c,id);graph();list()};return el}
 const lab=(t,el)=>h('label',{},h('span',{},t),el);
-function options(c,id,key,opts){const s=h('select',{disabled:!ready},...opts.map(([v,t])=>h('option',{value:v},t)));s.value=S[c].get(id)[key]||opts[0][0];s.onchange=()=>{const o=S[c].get(id),clear=key==='status'&&s.value==='done'&&o.planned;put(c,id,{...o,[key]:s.value,...(clear?{planned:''}:{})});refresh();if(clear)renderPanel()};return s}
+function options(c,id,key,opts){const s=h('select',{disabled:!ready},...opts.map(([v,t])=>h('option',{value:v},t)));s.value=S[c].get(id)[key]||opts[0][0];s.onchange=()=>{put(c,id,{...S[c].get(id),[key]:s.value});refresh()};return s}
 const set=(p,...k)=>p.replaceChildren(...k.filter(x=>x!=null));
 function renderPanel(){
   coverRest();const P=$('#panel'),id=sel.id,top=P.scrollTop,bar=h('div',{class:'bar'},h('span',{}),h('button',{onclick:()=>select(null)},'Close'));
@@ -43,7 +43,7 @@ function renderPanel(){
   set(bar,h('button',{onclick:()=>select(null)},wide?'← '+(view==='home'?'Home':view==='map'?'Map':view==='stats'?'Stats':'Library'):'Close'),h('span',{class:'grow'}),
     wide?!peopleOf(e).length?null:h('button',{onclick:()=>{if(!inView(id,e)&&lens!=='all')setLens('all');setView('map');reveal(id)}},'Show on map'):h('button',{onclick:()=>openWide(true)},'Open as page'));
   const m=options('entries',id,'medium',MORDER.map(v=>[v,MEDIA[v][0]]));m.value=med(e);m.setAttribute('aria-label','Medium');
-  const status=v=>{const o=S.entries.get(id);put('entries',id,{...o,status:v,...(v==='done'&&o.planned?{planned:''}:{})});refresh();renderPanel()};
+  const status=v=>{put('entries',id,withStatus(S.entries.get(id),v));refresh();renderPanel()};
   set(P,bar,h('h2',{class:'vh'},'Entry details'),h('div',{class:'ent'},
     h('div',{class:'c1'},coverBox(e,()=>pick('image/*'))),
     h('div',{class:'c2'},

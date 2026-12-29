@@ -7,10 +7,13 @@ function planGroup(d){const[a,b]=planSpan(d),t=today();return b<t?0:a===b&&a===t
 function planText(d){const m=FIN.exec(d);if(!m[3])return'Sometime in '+(m[2]?new Date(+m[1],m[2]-1,1).toLocaleDateString([],{month:'long',year:'numeric'}):m[1]);
   return planGroup(d)===2?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString([],{weekday:'long'}):finText({finished:d})}
 function setPlan(id,d){put('entries',id,{...S.entries.get(id),planned:d});refresh()}
+let justFin=null; /* a second click of a double click does nothing */
 function finishToday(id){
-  flush();const e=S.entries.get(id),was=demo;put('entries',id,{...withLog(e,[...logOf(e),{date:today()}]),status:'done',planned:''});
+  flush();const e=S.entries.get(id),was=demo,had=logOf(e).some(l=>l.date===today());if(justFin?.id===id&&Date.now()-justFin.at<1200)return;
+  if(had&&e.status==='done'&&!planOf(e))return toast(`“${e.title||'Untitled'}” is already in your diary for today.`,()=>{if(was===demo&&S.entries.has(id))openLog(id)},null,'Log it again');
+  justFin={id,at:Date.now()};put('entries',id,{...(had?e:withLog(e,[...logOf(e),{date:today()}])),status:'done',planned:''});
   const again=()=>{refresh();if(sel?.t==='entry'&&sel.id===id)renderPanel()};again();
-  toast(`Finished “${e.title||'Untitled'}”.`,()=>{if(was!==demo||!S.entries.has(id))return;put('entries',id,{...S.entries.get(id),log:e.log,finished:e.finished,status:e.status,planned:e.planned});again()},null,'Undo',['Add a note',()=>{if(was===demo&&S.entries.has(id))openLog(id,logOf(S.entries.get(id)).length-1)}])}
+  toast(`Finished “${e.title||'Untitled'}”.`,()=>{justFin=null;if(was!==demo||!S.entries.has(id))return;put('entries',id,{...S.entries.get(id),log:e.log,finished:e.finished,status:e.status,planned:e.planned});again()},null,'Undo',['Add a note',()=>{if(was===demo&&S.entries.has(id))openLog(id,logOf(S.entries.get(id)).length-1)}])}
 /* Quick choices and a box for any date. done(date) runs once a usable date is chosen; auto saves when the box loses focus */
 function planPicker(value,done,auto){
   let sent=false;const send=d=>{if(!sent){sent=true;done(d)}};
@@ -53,7 +56,7 @@ function homeView(force){
       T.length?h('section',{},h('h2',{},'In your tray'),...some('qt',T,40,x=>h('div',{class:'hrow'},h('div',{},h('b',{},x.title),h('small',{},[by(x),STATUS[x.status]].filter(Boolean).join('. '))),h('div',{class:'hacts'},btn('add'+x.id,'Add to index',()=>{const ids=place([{id:x.id}]);refresh();homeView(true);select('entry',ids[0]);toast(`Added “${x.title}”.`,()=>{select(null);unplace(ids);homeView(true)})}))))):null];
   }else{
     const prog=all.filter(([,e])=>e.status==='progress').sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)),plans=all.filter(([,e])=>planOf(e)).map(([id,e])=>({id,e,d:planOf(e)})).sort((a,b)=>planSpan(a.d)[0].localeCompare(planSpan(b.d)[0])||(a.e.title||'').localeCompare(b.e.title||''));
-    const recent=all.filter(([,e])=>e.finished&&finAt(e)!=null).map(x=>[x[0],x[1],finAt(x[1])]).sort((a,b)=>b[2]-a[2]||byTitle(a,b)).slice(0,6);
+    const recent=all.filter(([,e])=>e.finished&&pastDate(e.finished)).map(x=>[x[0],x[1],finAt(x[1])]).sort((a,b)=>b[2]-a[2]||byTitle(a,b)).slice(0,6);
     const item=({id,e,d})=>{const r=row(id,e,planGroup(d)===0?'Planned for '+(FIN.exec(d)[3]?finText({finished:d}):planText(d).replace('Sometime in ','')):planGroup(d)===1?'':planText(d),[fin(id,e,'p'),btn('mv'+id,'Move',()=>{planning=planning?.id===id&&!planning.add?null:{id};homeView(true);H.querySelector('.plan input')?.focus()},'quiet',{'aria-label':'Move '+(e.title||'Untitled')}),btn('rm'+id,'×',()=>{planning={id};planNew('')},'x',{'aria-label':'Remove the plan for '+(e.title||'Untitled')})]);
       if(planning?.id===id&&!planning.add)r.append(planPicker(d,planNew));return r};
     const name=!planning||planning.id&&!planning.add?'':planning.title||named(planning.tray?trayItems().find(x=>x.id===planning.tray)||{}:S.entries.get(planning.id)||{});

@@ -22,7 +22,7 @@ On the map every person is a circle, larger with more entries and connections. S
 
 Every scene has a board: a grid of its entries with loose images, notes and links.
 
-Pages: Home, Up next, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview, Timeline and Activity. The filters work on every page but Home and Persons, including inside a scene or a list. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+Pages: Home, Up next, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview, Timeline and Activity. The filters work on every page but Home and Persons, including inside a scene or a list. Click a heading in the Table to sort by it. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
 
 ## Use it
 

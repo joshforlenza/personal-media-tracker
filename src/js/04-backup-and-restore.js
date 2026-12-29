@@ -1,6 +1,7 @@
 /* ---------- backup and restore ---------- */
 let saver=null;
-const today=()=>new Date().toLocaleDateString('en-CA');
+/* asked for once per entry in places, so it's remembered for a second */
+let dayWas='',dayAt=0;const today=()=>{const n=Date.now();if(Math.abs(n-dayAt)>1000){dayAt=n;dayWas=new Date(n).toLocaleDateString('en-CA')}return dayWas};
 async function saveFile(filename,data,type){
   try{if(local||!window.claude){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));const a=h('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
     else await saver.save({filename,data});return true}

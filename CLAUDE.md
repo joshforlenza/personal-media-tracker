@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -26,7 +26,8 @@ Rules that are easy to break:
 - `finished` is derived: the latest valid date in `log`. Change dates through `withLog` or `addDate`, read them through `logOf` (older entries have only `finished`)
 - Dates may be `2026`, `2026-12` or `2026-12-28`
 - `scenesOf(e)` is direct scenes; `allScenes(e)` includes the larger scenes around them. Filters, stats and map regions use `allScenes`
-- `planned` is one date in the same formats. Finishing something (`finishToday`, or setting the status to Finished) clears it. Read it through `planOf`, which ignores dates that can't be read
+- A finished date counts only if `pastDate` says so: one still to come is treated like one that can't be read. Read the ones that count through `dates`
+- `planned` is one date in the same formats. Starting or finishing something clears it: change a status through `withStatus`. A first finished date makes something Finished (`dated1`). Read it through `planOf`, which ignores dates that can't be read
 - Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
@@ -48,7 +49,7 @@ Rules that are easy to break:
 - Zones are in `30-zones.js`. `drawZones` works them out from `up`, never from `in`, so they don't overlap; `toZone` keeps persons of different scenes far enough apart, and `rejoin` mends split ones after a fresh arrangement. An inner zone is always inside the outer one because `pad` grows outwards: keep that if you change the field
 - `radius` turns a person's entries and connected persons into the size of their circle
 - Opening a person sets `fan`, their entries around them, and others make room. That changes only `px`, `py` (where things are drawn), never `x`, `y` (where they are). Save, drag and arrange with `x`, `y`; draw with `px`, `py`
-- `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
+- `lens` is the open view: `mine` (My map, the default: anything `known`, so started, or finished before and wanted again), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
 - `nodes` holds only who the open view shows, plus whoever a path or Focus needs. Never treat it as everyone
 - The map works only while it's open. `graph()` on another page just sets `behind`, and `openMap` catches up, so `nodes` is out of date elsewhere: call `setView('map')` before reading it
 - `pos` is the open view's layout, from `layouts`, keyed by person. They are saved by `keepLayout`: next to the entries, as `layouts/<view>` documents, or in localStorage in the Claude-hosted copy. Everything is `all` there and the `layout` field in backups. The key `#` marks a layout with room for zones; one without it is ignored (`layoutOf`)
@@ -92,7 +93,8 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - The month view shows plans on My map even though they aren't started (`planShown`). Only plans can be dragged, and only to today or later
 - Names are never split on commas or “&”, which would break names such as Earth, Wind & Fire. The person page splits one on request
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view. Filters do apply to boards and lists: clippings, which have nothing to filter by, are hidden and counted, and nothing can be reordered while part of it is hidden
-- Imports go to the tray, never straight to the map
+- Imports go to the tray, never straight into the index. “Add everything” adds them all at once
+- The Table sorts by its headings (`COLS`, `tsort`, kept in localStorage as `table`)
 - The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
 - The app says Persons, not People
 - The map shows only persons, decided in December 2026 after two versions that mixed them with entries felt clunky. The user thinks of things by who made them and how those persons relate. Don't put entries back on it as points

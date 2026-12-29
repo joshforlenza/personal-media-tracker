@@ -7,7 +7,7 @@ const DBLOCK=60;
    An entry rated only as a whole lends its rating to the latest time. A day its month doesn't have counts for the month */
 function diaryItems(){
   const out=[];
-  for(const[id,e]of S.entries){if(!hit(id,e))continue;const log=logOf(e),l=log.map((l,i)=>({l,i})).filter(x=>okDate(x.l.date)).sort((a,b)=>byDate(a.l,b.l)||a.i-b.i),own=log.some(x=>x.rating);
+  for(const[id,e]of S.entries){if(!hit(id,e))continue;const log=logOf(e),l=log.map((l,i)=>({l,i})).filter(x=>pastDate(x.l.date)).sort((a,b)=>byDate(a.l,b.l)||a.i-b.i),own=log.some(x=>x.rating);
     l.forEach((x,k)=>{const p=FIN.exec(String(x.l.date).trim()),m=p[2]?p[1]+'-'+two(+p[2]):'',day=m&&p[3]&&+p[3]<=mLen(m)?+p[3]:0;out.push({id,e,...x,y:p[1],m,day,at:+p[1]*1e4+(p[2]||0)*100+day,rate:x.l.rating||(!own&&k===l.length-1?e.rating:''),n:k+1})})}
   return out.sort((a,b)=>b.at-a.at||b.n-a.n||byTitle([0,a.e],[0,b.e]))}
 const starRow=v=>+v?h('span',{class:'drate',role:'img','aria-label':v+' of 5'},'★'.repeat(Math.floor(v))+(v%1?'½':'')):null;
@@ -55,7 +55,7 @@ function openLog(id,i){
   const wrong=(t,el)=>{hint.textContent=t;el?.focus()};
   const submit=ev=>{ev.preventDefault();
     if(!x.id&&!x.tray&&!x.title)return wrong('Choose something from the list, or create it.',what.querySelector('input'));
-    if(!okDate(x.date))return wrong('Use a year, 2026-12 or 2026-12-28.',din);if(planSpan(x.date)[0]>today())return wrong('That’s still to come. Plan it from Home instead.',din);
+    if(!okDate(x.date))return wrong('Use a year, 2026-12 or 2026-12-28.',din);if(!pastDate(x.date))return wrong('That’s still to come. Plan it from Home instead.',din);
     const typed=x.title&&lwho.querySelector('input')?.value||'';if(typed.trim())x.who=[...x.who,...isNew1(x.who,typed)];
     logBox.close();old?editTime(id,i,old,x):logTime(x)};
   logBox.replaceChildren(h('form',{onsubmit:submit},h('div',{class:'ah'},h('h2',{id:'logH'},old?'Edit this time':'Log something'),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>logBox.close()},'×')),what,

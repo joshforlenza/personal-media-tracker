@@ -298,3 +298,5 @@ td .plink{padding:0}#boards .page,#people .page,#lists .page{padding-top:12px}
 @container (min-width:900px){#home .hduo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}#home .hduo :is(.hfoot,.hwide){grid-column:1/-1}
 #home .hduo.even{align-items:stretch}.even .hcol{display:flex;flex-direction:column}.even .hcol>section:last-child{flex:1}
 .hwide .hact{columns:2;column-gap:36px}.hwide .hact>:is(h2,.mini){column-span:all;display:block}.hwide .arow{break-inside:avoid}}
+/* the table's headings sort it */
+th button{font:inherit;color:inherit;white-space:nowrap}th button:hover{color:var(--ink)}th[aria-sort]{color:var(--ink);font-weight:600}th[aria-sort] button::after{content:' ↑'}th[aria-sort=descending] button::after{content:' ↓'}td .drate,td:last-child{white-space:nowrap}
