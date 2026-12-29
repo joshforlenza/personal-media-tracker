@@ -1,0 +1,48 @@
+
+/* ---------- paths between two entries ---------- */
+let route=null; /* {a,b,steps}: worked out from S on every refresh, never saved. A step is {from,to,link} or {from,to,scene} */
+/* Costs compare left to right: looser steps, all steps, size of the scenes used, connections without a note */
+const cheaper=(x,y)=>{for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]<y[i];return false};
+function findPath(a,b){
+  const next=new Map([...S.entries.keys()].map(i=>[i,[]])),members=new Map;
+  for(const[id,l]of S.links)if(next.has(l.a)&&next.has(l.b)){const c=[0,1,0,l.note?.trim()?0:1];next.get(l.a).push([l.b,c,id]);next.get(l.b).push([l.a,c,id])}
+  for(const[i,e]of S.entries)for(const s of allScenes(e))members.has(s)?members.get(s).push(i):members.set(s,[i]);
+  for(const[s,ids]of members)if(ids.length>1){next.set('h:'+s,ids.map(i=>[i,[0,0,0,0]]));for(const i of ids)next.get(i).push(['h:'+s,[1,1,ids.length,0]])}
+  const best=new Map([[a,[0,0,0,0]]]),from=new Map,done=new Set,heap=[[[0,0,0,0],a]];
+  const less=(i,j)=>cheaper(heap[i][0],heap[j][0]),swapAt=(i,j)=>{[heap[i],heap[j]]=[heap[j],heap[i]]};
+  const push=x=>{let i=heap.push(x)-1;for(let p;i&&less(i,p=(i-1)>>1);i=p)swapAt(i,p)};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;for(let i=0;;){let m=i;for(const c of[2*i+1,2*i+2])if(c<heap.length&&less(c,m))m=c;if(m===i)break;swapAt(i,m);i=m}}return top};
+  while(heap.length){const[cost,at]=pop();if(done.has(at))continue;if(at===b)break;done.add(at);
+    for(const[to,c,link]of next.get(at)||[]){if(done.has(to))continue;const t=cost.map((v,i)=>v+c[i]);if(!best.has(to)||cheaper(t,best.get(to))){best.set(to,t);from.set(to,[at,link]);push([t,to])}}}
+  if(!from.has(b))return null;
+  const steps=[];
+  for(let to=b;to!==a;){const[at,link]=from.get(to);if(link){steps.unshift({from:at,to,link});to=at}else{const f=from.get(at)[0];steps.unshift({from:f,to,scene:at.slice(2)});to=f}}
+  return steps}
+const routeIds=()=>route?.steps?[route.a,...route.steps.map(s=>s.to)]:[];
+const titleOf=i=>S.entries.get(i)?.title||'Untitled';
+const stepText=s=>s.scene?'Both in '+(S.scenes.get(s.scene)?.name||'the same scene'):S.links.get(s.link)?.note?.trim()||'No note yet';
+function startRoute(a,b){if(focus)endFocus();route={a,b,steps:findPath(a,b)};setView('map');select('path','now');fitRoute()}
+/* Fits the path into the part of the map that the bars and the panel leave free */
+function fitRoute(){
+  const ids=new Set(route.steps?routeIds():[route.a,route.b]),n=nodes.filter(x=>ids.has(x.id));if(!n.length||view!=='map')return;
+  const{w,h}=room(),x=d3.extent(n,d=>d.x),y=d3.extent(n,d=>d.y),top=sel?.t==='path'?50:105,low=innerWidth<=720&&sel?8:135;
+  const s=Math.min(1.3,w/(x[1]-x[0]+180),Math.max(60,h-top-low)/(y[1]-y[0]+90));
+  glide(500).call(zoom.transform,d3.zoomIdentity.translate(w/2-s*(x[0]+x[1])/2,(top+h-low)/2-s*((y[0]+y[1])/2+8)).scale(s))}
+function endRoute(){route=null;if(sel?.t==='path')select(null);else mark();bars()}
+function chooseRoute(){if(focus)endFocus();startConnect('path')}
+let routeSig='';
+function refreshRoute(){
+  if(!route)return;
+  if(!S.entries.has(route.a)||!S.entries.has(route.b))return endRoute();
+  route.steps=findPath(route.a,route.b);bars();
+  const now=routeText();if(sel?.t==='path'&&now!==routeSig)renderPanel()}
+const routeText=()=>JSON.stringify([route.a,route.b,route.steps,[route.a,route.b,...routeIds()].map(i=>{const e=S.entries.get(i);return[e.title,e.creator,e.year]}),(route.steps||[]).map(stepText)]);
+function routeBar(b){set(b,h('span',{},`Path from ${titleOf(route.a)} to ${titleOf(route.b)}`),h('button',{onclick:()=>{select('path','now');fitRoute()}},'Show steps'),h('button',{onclick:endRoute},'End path'))}
+function pathPanel(P,bar){
+  routeSig=routeText();const{a,b,steps}=route,loose=(steps||[]).filter(s=>s.scene).length,tight=(steps||[]).length-loose;
+  const stop=i=>{const e=S.entries.get(i);return[h('button',{class:'go',onclick:()=>select('entry',i)},titleOf(i)),h('small',{},[e.creator,e.year].filter(Boolean).join(', '))]};
+  bar.firstChild.replaceWith(h('button',{onclick:endRoute},'End path'));
+  if(!steps)return set(P,bar,h('h2',{class:'big'},'No path yet'),h('p',{class:'help'},'Nothing links these two, not even a shared scene. Connect either one to something, or add it to a scene.'),h('ul',{class:'chain'},h('li',{},...stop(a)),h('li',{},...stop(b))));
+  const count=[tight?plural(tight,'connection'):'',loose?plural(loose,'looser step'):''].filter(Boolean).join(' and ');
+  set(P,bar,h('h2',{class:'big'},'Path'),h('p',{class:'help'},count+'.'+(loose?' In a looser step, two entries share a scene but aren’t connected.':'')),
+    h('ol',{class:'chain'},h('li',{},...stop(a)),...steps.map(s=>h('li',{},h('p',{class:'step'+(s.scene?' loose':S.links.get(s.link)?.note?.trim()?'':' bare')},stepText(s)),...stop(s.to)))))}

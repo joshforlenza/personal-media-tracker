@@ -4,12 +4,12 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs` and `tests/paths.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
 - `src/styles.css`: colour tokens on `:root`, with dark values in two places (media query and `[data-theme="dark"]`); keep them in step
-- `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code
+- `src/js/NN-*.js`: joined in filename order into ONE classic script sharing one scope. They are not modules: no import/export, and order matters for top-level code. `99-start.js` calls `boot()` and stays last
 
 ## Data
 `S` holds five Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
@@ -26,6 +26,8 @@ Rules that are easy to break:
 - Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
+- `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
+- A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
 - `node.ring`, `fill` and `out` are drawn only by `glyph()`
 
 ## Storage
@@ -48,7 +50,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Tried with about 600 entries
 
 ## Next ideas
-1. Paths: pick two entries, highlight the chain of connections between them and read it out with their notes; fall back to shared scenes, marked as looser
+1. Paths, later: saved paths, alternative routes, editing notes from the path panel
 2. Saved filter views, connection types, public pages for a scene or list
 3. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 

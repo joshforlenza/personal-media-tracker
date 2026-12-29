@@ -13,7 +13,7 @@ function options(c,id,key,opts){const s=h('select',{disabled:!ready},...opts.map
 const set=(p,...k)=>p.replaceChildren(...k.filter(x=>x!=null));
 function renderPanel(){
   const P=$('#panel'),id=sel.id,top=P.scrollTop,bar=h('div',{class:'bar'},h('span',{}),h('button',{onclick:()=>select(null)},'Close'));
-  if(sel.t==='backup'){backupPanel(P,bar);return}if(sel.t==='bulk'){bulkPanel(P,bar);return}if(sel.t==='drill'){drillPanel(P,bar);return}if(sel.t==='undated'){undatedPanel(P,bar);P.scrollTop=top;return}
+  if(sel.t==='backup'){backupPanel(P,bar);return}if(sel.t==='bulk'){bulkPanel(P,bar);return}if(sel.t==='path'){pathPanel(P,bar);P.scrollTop=top;return}if(sel.t==='drill'){drillPanel(P,bar);return}if(sel.t==='undated'){undatedPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='filter'){filterPanel(P,bar);P.scrollTop=top;return}
   if(sel.t==='tray'){trayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='import'){importPanel(P,bar);return}
   if(sel.t==='scene'){const s=S.scenes.get(id);if(!s)return;const m=[...S.entries].filter(([,e])=>allScenes(e).includes(id)).sort((a,b)=>(a[1].year||9999)-(b[1].year||9999));
@@ -42,7 +42,9 @@ function renderPanel(){
         v=>{const s=sceneNamed(v);edit({scenes:[...new Set([...(S.entries.get(id).scenes||[]),s])]})})),
     h('section',{},h('h3',{},'Connected to'),...ls.map(([lid,l])=>{const o=l.a===id?l.b:l.a;return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',o)},S.entries.get(o).title||'Untitled'),h('button',{class:'x',disabled:!ready,'aria-label':'Remove connection',onclick:()=>{clearTimeout(timers.get('links/'+lid)?.t);timers.delete('links/'+lid);drop('links',lid);refresh();renderPanel();toast('Connection removed.',()=>{put('links',lid,l);refresh();if(sel?.id===id)renderPanel()})}},'×')),field('links',lid,'note','input',{placeholder:'How are they related?','aria-label':'How are they related?'}))}),
       finder('Find an entry to connect',()=>[...S.entries].filter(([i])=>i!==id&&!S.links.has(pair(i,id))).map(([i,x])=>[i,x.title||'Untitled']),i=>connect(id,i),v=>{const n=uid();put('entries',n,{title:v,medium:'other',status:'want',scenes:[],files:[],createdAt:Date.now()});connect(id,n)}),
-      h('button',{class:'quiet',style:'margin-top:10px',disabled:!ready,onclick:startConnect},'Choose on the map')),
+      h('button',{class:'quiet',style:'margin-top:10px',disabled:!ready,onclick:()=>startConnect()},'Choose on the map')),
+    S.entries.size>1?h('section',{},h('h3',{},'Path to another entry'),finder('Find a path to…',()=>[...S.entries].filter(([i])=>i!==id).map(([i,x])=>[i,x.title||'Untitled']),i=>startRoute(id,i)),
+      h('button',{class:'quiet',style:'margin-top:10px',disabled:!ready,onclick:chooseRoute},'Choose on the map')):null,
     h('section',{},h('h3',{},'Lists'),h('div',{class:'chips'},...listsOf(id).map(([i,l])=>h('span',{class:'chip',style:'--c:var(--loose)'},h('button',{onclick:()=>openList(i)},l.name||'Untitled list'),h('button',{class:'x',disabled:!ready,'aria-label':'Take off '+l.name,onclick:()=>{put('lists',i,{...l,items:l.items.filter(x=>x.id!==id)});refresh();renderPanel()}},'×')))),listFinder([id],()=>{refresh();renderPanel()})),
     h('section',{},h('h3',{},'Notes'),field('entries',id,'notes','textarea',{class:'notes','aria-label':'Notes'})),
     h('section',{},h('h3',{},'Images and files'),h('div',{class:'files'},...(e.files||[]).map(f=>{const src=fileUrl(f.id),t=f.type||'';
