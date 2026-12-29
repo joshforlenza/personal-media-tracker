@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it's fo
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/scenelinks.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/projects.mjs`, `tests/notes.mjs`, `tests/mentions.mjs`, `tests/export.mjs`, `tests/together.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/genres.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs`, `tests/keyboard.mjs`, `tests/frame.mjs`, `tests/map.mjs`, `tests/zones.mjs`, `tests/islands.mjs`, `tests/scenelinks.mjs`, `tests/groups.mjs`, `tests/diary.mjs`, `tests/next.mjs`, `tests/library.mjs`, `tests/likes.mjs`, `tests/activity.mjs`, `tests/projects.mjs`, `tests/notes.mjs`, `tests/mentions.mjs`, `tests/export.mjs`, `tests/together.mjs`, `tests/persons.mjs`, `tests/rules.mjs` and `tests/speed.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -58,6 +58,10 @@ Rules that are easy to break:
 - `hubs` are the scenes persons belong to. Each with persons of its own or inside it has a zone and a name on its edge, and no position of its own
 - A person stands in `home`, their main scene: the first one given to them, otherwise the one most of their entries are in. `up` is that scene and those around it, and `also` the others, shown as dots (up to three)
 - Zones are in `30-zones.js`. `drawZones` works them out from `up`, never from `in`, so they don't overlap; `toZone` keeps persons of different scenes far enough apart, and `rejoin` mends split ones after a fresh arrangement. An inner zone is always inside the outer one because `pad` grows outwards: keep that if you change the field
+- Islands (`42-islands.js`) is the map's other layout: `isles` says it's open (localStorage `islands`), and its layouts are kept under the view's id and a `~`. Get the key from `layKey`, never use `lens` for it, and handle both when a view goes. There every scene is an island and `up` holds only the scene someone stands on, so on the map read `up`, not `lineage(home)`
+- `toIsles` decides who stands between islands: `shores` are the scenes their bands lead to, and `home` is `''` for them, or a scene that would have nobody otherwise. `main` is always their main scene and gives the colour. Someone stands between only when put in both scenes by hand, or with at least half as many entries in the second. Letting in more made larger maps unreadable
+- `spreadIsles` tries several arrangements of the islands and keeps the one with the fewest crossing lines. With over 300 persons in the water the islands go first and the persons after. The forces push less there, or an island of two falls apart
+- When someone opens, other scenes move aside as a whole (`fan.moved`), so their zones keep their shape
 - `radius` turns a person's entries and connected persons into the size of their circle
 - Opening a person sets `fan`, their entries around them, and others make room. That changes only `px`, `py` (where things are drawn), never `x`, `y` (where they are). Save, drag and arrange with `x`, `y`; draw with `px`, `py`
 - `lens` is the open view: `mine` (My map, the default: anything `known`, so started, or finished before and wanted again), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
@@ -115,11 +119,12 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - The medium filters are Art, Music, Film, Book and Other (`MFILTERS`). Series, games and articles are still mediums; Other finds them. Match with `inMedia`
 - The app says Persons, not People
 - The map shows only persons, decided in December 2026 after two versions that mixed them with entries felt clunky. The user thinks of things by who made them and how those persons relate. Don't put entries back on it as points
+- The map has two layouts, Areas and Islands (December 2026, after Glissant's archipelago): Areas shows how scenes belong inside each other, Islands puts relations before fields. The scenes are the same in both
 - Bands and groups are persons, not a separate kind. A group's entries are shown with its members (`bandWork`) but never count as theirs. The map draws a membership as a tapering shape (`bondPath`), wide at the group, so it isn't mistaken for a connection
 - An entry with several persons ties them together. `whoChips` adds and removes them one at a time
 - Entries without a person aren't on the map. It says how many (`#noneBtn`), and adding one says so
 - Deleting a person takes their name off their entries, which stay
-- Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. Zones never overlap to share someone; dots say where else they belong. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
+- Shapes show medium, fill level shows status, colour shows scene. On the map a circle's colour is the person's main scene. Zones never overlap to share someone: dots say where else they belong, and on Islands bands do. On the full page, an entry without an image shows its shape on a wash of its scenes' colours (`coverBox`)
 - The app opens on Home, the one place to add, find and plan things. Its search covers entries and the tray and ignores filters
 - Seven main pages: Home, Up next, Diary, Projects, Map, Library, Stats. Library holds Table, Scenes, Persons, Lists, Notes, Calendar and the tray. Stats holds an overview, Timeline and Activity (`STAT`). Import and Backup are under “…”, and Backup also on Home and the welcome screen
 - An entry reads as a page and is edited in place, beside the map or filling the window

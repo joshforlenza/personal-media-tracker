@@ -16,7 +16,12 @@ function openFan(){
 const fanText=x=>{if(x.id==='more')return`and ${x.n.toLocaleString()} more`;const t=x.e.title||'Untitled';return t.length>30?t.slice(0,29)+'…':t};
 /* Where everyone is drawn. Around an open person the space is stretched, so those nearby move out and keep their order */
 function spreadOut(){
-  for(const n of nodes){n.px=n.x;n.py=n.y;if(fan&&n!==fan.d&&n.x!=null)[n.px,n.py]=stretch(n.x,n.y,n.r)}}
+  for(const n of nodes){n.px=n.x;n.py=n.y;if(fan&&n!==fan.d&&n.x!=null)[n.px,n.py]=stretch(n.x,n.y,n.r)}
+  /* another scene moves as a whole, by as much as the one in it who has to go furthest, so it keeps its shape */
+  if(!fan)return;fan.moved=new Map;const by=d3.group(nodes.filter(n=>n.up.length&&!fan.d.up.includes(n.up.at(-1))),n=>n.up.at(-1));
+  for(const[s,l]of by){const f=d3.greatest(l,n=>Math.hypot(n.px-n.x,n.py-n.y)),dx=f.px-f.x,dy=f.py-f.y;if(!dx&&!dy)continue;
+    if(l.some(n=>{const x=n.x+dx-fan.d.x,y=n.y+dy-fan.d.y;return Math.hypot(x/((x<0?fan.L:fan.W)+n.r+8),y/(fan.H+n.r+16))<fan.t}))continue; /* one that would still be in the way */
+    fan.moved.set(s,[dx,dy]);for(const n of l){n.px=n.x+dx;n.py=n.y+dy}}}
 function stretch(x,y,r){
   const f=fan,e=1-(1-f.t)**3,dx=x-f.d.x||.1,dy=y-f.d.y,a=(dx<0?f.L:f.W)+r+16,b=f.H+r+30,u=Math.hypot(dx/a,dy/b),Q=2.1;if(u>=Q)return[x,y];const s=((1+u/Q*(Q-1))/u-1)*e;return[x+dx*s,y+dy*s]}
 /* the space its titles take, for the names around it */

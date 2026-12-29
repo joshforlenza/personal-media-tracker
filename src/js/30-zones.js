@@ -6,8 +6,8 @@
 const SOFT=17,softLoop=d3.line().curve(d3.curveBasisClosed);
 let upOf=new Map;
 function readZones(){
-  const used=new Set(nodes.flatMap(n=>n.up)),high=new Map;for(const s of used)lineage(s).forEach((x,i)=>high.set(x,Math.max(high.get(x)||0,i)));
-  for(const h of hubs)h.pad=used.has(h.scene)?27+25*(high.get(h.scene)||0):0;upOf=new Map(hubs.map(h=>[h.scene,h]))}
+  const used=new Set(nodes.flatMap(n=>n.up)),high=new Map;for(const s of used)(isles?[s]:lineage(s)).forEach((x,i)=>high.set(x,Math.max(high.get(x)||0,i)));
+  for(const h of hubs)h.pad=used.has(h.scene)?(isles?35:27)+25*(high.get(h.scene)||0):0;upOf=new Map(hubs.map(h=>[h.scene,h]))}
 /* between two persons of different scenes: room for the outermost edge around each that the other isn't in */
 function zoneGap(n,o){const out=(a,b)=>{let p=0;for(const s of a.up)if(!b.up.includes(s))p=upOf.get(s)?.pad||p;return p};return out(n,o)+out(o,n)+12}
 function drawZones(){
@@ -24,7 +24,7 @@ function drawZones(){
     for(const n of m)add(n,1);for(const n of others)add(n,-1.6);
     h.zone=d3.contours().size([W,H]).smooth(true).contour(f,1).coordinates.map(p=>p[0].map(([x,y])=>[x0+(x-.5)*c,y0+(y-.5)*c]))}}
 /* the outlines as drawn: an open person pushes them out */
-function stretchZones(){for(const h of hubs){const t=fan&&fan.d.id+fan.t+fan.L+fan.W+fan.H;if(h.from===h.zone&&h.by===t)continue;h.from=h.zone;h.by=t;h.rings=fan&&h.zone?h.zone.map(r=>r.map(([x,y])=>stretch(x,y,0))):h.zone;h.path=h.rings?.map(r=>softLoop(r)).join('')}}
+function stretchZones(){for(const h of hubs){const t=fan&&fan.d.id+fan.t+fan.L+fan.W+fan.H;if(h.from===h.zone&&h.by===t)continue;h.from=h.zone;h.by=t;h.rings=fan&&h.zone?h.zone.map(r=>r.map(([x,y])=>{const m=fan.moved?.get(isles?h.scene:lineage(h.scene).at(-1));return m?[x+m[0],y+m[1]]:stretch(x,y,0)})):h.zone;h.path=h.rings?.map(r=>softLoop(r)).join('')}}
 function paintZones(){
   const list=hubs.filter(h=>h.zone);
   d3.select('#zones').selectAll('path').data(list,h=>h.id).join(en=>en.append('path').on('click',(e,h)=>{const n=overview&&dotAt(e);if(n)return pick(n.id);if(connecting)return stopConnect();if(sel&&sel.t!=='scene')select(null);else openScene(h)})).order().style('--c',h=>col(S.scenes.get(h.scene)?.color)).attr('class',h=>look.scene(h).replace('sname','zone')).attr('d',h=>h.path)}
@@ -36,5 +36,5 @@ function rejoin(){
     near=d3.quadtree(nodes,n=>n.x,n=>n.y);drawZones();const move=new Map;
     for(const h of hubs)if(h.zone?.length>1){const m=nodes.filter(n=>n.up.includes(h.scene)),held=h.zone.map(r=>m.filter(n=>d3.polygonContains(r,[n.x,n.y]))),main=held.reduce((a,b)=>b.length>a.length?b:a);for(const g of held)if(g!==main&&main.length)for(const n of g)move.set(n,main)}
     if(!move.size)return;
-    for(const[n,main]of move){const to=main.reduce((a,b)=>Math.hypot(b.x-n.x,b.y-n.y)<Math.hypot(a.x-n.x,a.y-n.y)?b:a),l=Math.hypot(n.x-to.x,n.y-to.y)||1,f=(to.r+n.r+8)/l;n.x=to.x+(n.x-to.x)*f;n.y=to.y+(n.y-to.y)*f;n.vx=n.vy=0}
+    for(const[n,main]of move){const to=main.reduce((a,b)=>Math.hypot(b.x-n.x,b.y-n.y)<Math.hypot(a.x-n.x,a.y-n.y)?b:a),l=Math.hypot(n.x-to.x,n.y-to.y)||1,f=(to.r+n.r+8)/l;n.x=to.x+(n.x-to.x)*f;n.y=to.y+(n.y-to.y)*f;n.vx=n.vy=0;if(n.hx!=null){n.hx=n.x;n.hy=n.y}}
     settle(.12,50)}}
