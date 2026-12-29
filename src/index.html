@@ -12,24 +12,25 @@
 <body>
 <div class="top" role="banner"><claude-header>
   <h1>Personal media tracker</h1>
-  <div class="seg" role="navigation" aria-label="Pages"><button id="vHome" aria-pressed="true">Home</button><button id="vDiary" aria-pressed="false">Diary</button><button id="vMap" aria-pressed="false">Map</button><button id="vLib" aria-pressed="false">Library</button><button id="vStats" aria-pressed="false">Stats</button></div>
+  <div class="seg" role="navigation" aria-label="Pages"><button id="vHome" aria-pressed="true">Home</button><button id="vNext" aria-pressed="false">Up next</button><button id="vDiary" aria-pressed="false">Diary</button><button id="vMap" aria-pressed="false">Map</button><button id="vLib" aria-pressed="false">Library</button><button id="vStats" aria-pressed="false">Stats</button></div>
   <input id="search" type="search" placeholder="Search" aria-label="Search entries">
   <button id="addBtn" class="solid" disabled>Add</button>
   <button id="moreBtn" aria-label="More" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
 </claude-header>
   <div id="more" class="opts" hidden><button id="vImp">Import</button><button id="vBack">Backup</button></div>
-  <div class="lib" id="lib" role="navigation" aria-label="Library" hidden><b>Library</b><button id="vList" aria-pressed="false">Table</button><button id="vScenes" aria-pressed="false">Scenes</button><button id="vPeople" aria-pressed="false">Persons</button><button id="vLists" aria-pressed="false">Lists</button><button id="vTime" aria-pressed="false">Timeline</button><button id="vTray" aria-pressed="false">Tray</button></div>
+  <div class="lib" id="lib" role="navigation" aria-label="Library" hidden><b>Library</b><button id="vList" aria-pressed="false">Table</button><button id="vScenes" aria-pressed="false">Scenes</button><button id="vPeople" aria-pressed="false">Persons</button><button id="vLists" aria-pressed="false">Lists</button><button id="vCal" aria-pressed="false">Calendar</button><button id="vTray" aria-pressed="false">Tray</button></div>
+  <div class="lib" id="slib" role="navigation" aria-label="Stats" hidden><b>Stats</b><button id="vOver" aria-pressed="false">Overview</button><button id="vTime" aria-pressed="false">Timeline</button></div>
 </div>
 <main id="main">
   <svg id="map" aria-label="Map of persons"><defs></defs><g id="world"><g id="zones"></g><path id="web"/><g id="dots"></g><g id="names"></g><g id="bonds"></g><g id="edges"></g><g id="loose"></g><g id="hits"></g><g id="folk"></g><g id="labels"></g><g id="fan"></g></g></svg>
   <div id="list" hidden></div>
-  <div id="timeWrap" hidden><div class="tbar"><span class="two2" role="group" aria-label="Arrange by"><button id="tRel">Release year</button><button id="tFin">Date finished</button><button id="tMon">Month</button></span><span class="two2" id="tZoom"><button id="tOut" aria-label="Zoom out">−</button><button id="tIn" aria-label="Zoom in">+</button><button id="tFit">Fit</button></span><button id="tUn" class="link2"></button></div><div id="time" tabindex="0" aria-label="Timeline"></div></div>
+  <div id="timeWrap" hidden><div class="tbar"><span class="two2" role="group" aria-label="Arrange by"><button id="tRel">Release year</button><button id="tFin">Date finished</button></span><span class="two2" id="tZoom"><button id="tOut" aria-label="Zoom out">−</button><button id="tIn" aria-label="Zoom in">+</button><button id="tFit">Fit</button></span><button id="tUn" class="link2"></button></div><div id="time" tabindex="0" aria-label="Timeline"></div></div>
   <div class="key" id="key" role="group" aria-label="Filter by medium"></div>
   <div class="empty" id="empty"><div><h2 id="eh">Opening your index…</h2><p id="ep"></p><button class="solid" id="firstBtn" hidden>Add your first entry</button> <button class="quiet" id="demoBtn" hidden>Look at an example map</button> <button class="quiet" id="impBtn" hidden>Import entries</button> <button class="quiet" id="resBtn" hidden>Restore a backup</button><button class="solid" id="allBtn" hidden></button></div></div>
   <div class="note" id="note" hidden><span></span><button></button></div>
   <div class="note" id="focus" hidden></div>
   <div class="note" id="bulk" hidden></div>
-  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="lists" hidden></div><div id="boards" hidden></div><div id="people" hidden></div><div id="diary" hidden></div>
+  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="lists" hidden></div><div id="boards" hidden></div><div id="people" hidden></div><div id="next" hidden></div><div id="diary" hidden></div><div id="cal" tabindex="0" aria-label="Calendar" hidden></div>
   <aside id="panel" tabindex="-1" hidden aria-label="Details"></aside>
   <div class="note" id="toast" role="status" hidden><span></span><button id="toastAlso" hidden></button><button></button></div>
 </main>

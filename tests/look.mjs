@@ -68,7 +68,7 @@ await step('the top bar fits, with room to search, at every window width', async
 });
 await step('nothing spills over on a phone', async () => {
   const phone = await open({viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true});
-  for (const v of ['home', 'map', 'scenes', 'list', 'time', 'stats', 'lists']) {
+  for (const v of ['home', 'map', 'scenes', 'list', 'time', 'stats', 'lists', 'next', 'diary', 'cal']) {
     await phone.evaluate(v => setView(v), v);
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.seg').scrollWidth <= document.querySelector('.seg').clientWidth), true, v);
   }

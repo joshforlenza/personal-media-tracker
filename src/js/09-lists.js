@@ -7,8 +7,11 @@ function toList(lid,ids){const l=S.lists.get(lid),n=ids.filter(i=>!l.items.some(
 const listOpts=()=>[...S.lists].map(([i,l])=>[i,l.name||'Untitled list']);
 function listFinder(ids,done){return finder('Add to a list, or name a new one',listOpts,i=>{const n=toList(i,ids);toast(n?`Added to ${S.lists.get(i).name}.`:'Already in that list.');done()},v=>{newList(v,ids);toast(`Created ${v}.`);done()})}
 function openList(i){select(null);curList=i;setView('lists')}
-function art(e){const f=(e.files||[]).find(f=>(f.type||'').startsWith('image/'));if(f&&hasFile(f.id))return withFile(h('img',{alt:'',loading:'lazy',draggable:false}),'src',f.id);
-  const s=d3.create('svg').attr('viewBox','-26 -26 52 52').attr('aria-hidden','true'),g=s.append('g').attr('class','node');g.append('path').attr('class','ring');g.append('g').attr('class','fill');g.append('path').attr('class','out');glyph(g,{...e,status:'done'},g.node());return s.node()}
+/* The image, or the shape of its medium: hollow until you start it, half full in progress. full draws it finished, for a time you finished it */
+function art(e,full){const f=(e.files||[]).find(f=>(f.type||'').startsWith('image/'));if(f&&hasFile(f.id))return withFile(h('img',{alt:'',loading:'lazy',draggable:false}),'src',f.id);
+  const s=d3.create('svg').attr('viewBox','-26 -26 52 52').attr('aria-hidden','true'),g=s.append('g').attr('class','node');g.append('path').attr('class','ring');g.append('g').attr('class','fill');g.append('path').attr('class','out');glyph(g,full?{...e,status:'done'}:e,g.node());return s.node()}
+/* An image can't be hollow, so it gets a label instead */
+const stText=e=>e.status==='done'?'':STATUS[e.status||'want'],wantTag=e=>{const f=!started(e)&&coverOf(e);return f&&hasFile(f.id)?h('i',{class:'wtag','aria-hidden':'true'},STATUS.want):null};
 function listsView(force){
   if(view!=='lists')return;const L=$('#lists');if(!force&&L.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(curList&&!S.lists.has(curList))curList=null;const top=L.scrollTop;
@@ -27,9 +30,9 @@ function listsView(force){
       (()=>{const c=h('input',{type:'checkbox',checked:!!l.ranked,disabled:!ready,onchange:()=>upd({ranked:c.checked})});return h('label',{class:'tick'},c,' Ranked')})(),
       it.length?h('button',{class:'link2',onclick:()=>{clearFilters();if(lens!=='all')setLens('all');flt.list.add(id);setView('map');applyFilters();fitTo(it.map(x=>x.id))}},'Show on map'):null,
       h('button',{class:'link2',style:'color:var(--s1)',disabled:!ready,onclick:()=>{flush();const b=S.lists.get(id),was=demo;drop('lists',id);curList=null;listsView(true);toast(`Deleted ${b.name||'the list'}. Its entries are still here.`,()=>{if(was===demo){put('lists',id,b);listsView(true)}})}},'Delete list')),
-    covers?h('div',{class:'shelf'},...it.map((x,i)=>{const e=S.entries.get(x.id);return drag(h('button',{class:'cov',title:x.note||'',onclick:()=>select('entry',x.id)},h('span',{class:'artb'},art(e)),h('b',{},(l.ranked?i+1+'. ':'')+(e.title||'Untitled')),h('small',{},[e.creator,e.year].filter(Boolean).join(', '))),i)})):
+    covers?h('div',{class:'shelf'},...it.map((x,i)=>{const e=S.entries.get(x.id);return drag(h('button',{class:'cov',title:x.note||'',onclick:()=>select('entry',x.id)},h('span',{class:'artb'},art(e),wantTag(e)),h('b',{},(l.ranked?i+1+'. ':'')+(e.title||'Untitled')),h('small',{},[e.creator,e.year,stText(e)].filter(Boolean).join(', '))),i)})):
       h('div',{},...it.map((x,i)=>{const e=S.entries.get(x.id),n=h('input',{value:x.note||'',placeholder:'Add a note','aria-label':'Note for '+e.title,disabled:!ready});n.oninput=()=>{const c=S.lists.get(id);S.lists.set(id,{...c,items:c.items.map(y=>y.id===x.id?{...y,note:n.value}:y)});later('lists',id)};
-        return drag(h('div',{class:'lrow'},l.ranked?h('span',{class:'rank'},String(i+1)):null,h('span',{class:'artb'},art(e)),h('div',{},h('button',{class:'go',onclick:()=>select('entry',x.id)},e.title||'Untitled'),h('small',{},[e.creator,e.year].filter(Boolean).join(', ')),n),
+        return drag(h('div',{class:'lrow'},l.ranked?h('span',{class:'rank'},String(i+1)):null,h('span',{class:'artb'},art(e)),h('div',{},h('button',{class:'go',onclick:()=>select('entry',x.id)},e.title||'Untitled'),h('small',{},[e.creator,e.year,stText(e)].filter(Boolean).join(', ')),n),
           h('span',{class:'mv'},h('button',{disabled:!i||!ready,'aria-label':'Move '+e.title+' up',onclick:()=>move(i,i-1)},'↑'),h('button',{disabled:i===it.length-1||!ready,'aria-label':'Move '+e.title+' down',onclick:()=>move(i,i+1)},'↓'),h('button',{disabled:!ready,'aria-label':'Take '+e.title+' off the list',onclick:()=>rm(i)},'×'))),i)})),
     it.length?null:h('p',{class:'help'},'Nothing here yet. Find an entry below, or type a new one in the box at the bottom.'),
     h('div',{style:'max-width:420px;margin-top:14px'},finder('Find an entry to add',()=>[...S.entries].filter(([i])=>!S.lists.get(id).items.some(x=>x.id===i)).map(([i,e])=>[i,e.title||'Untitled']),i=>{toList(id,[i]);listsView(true)}))));L.scrollTop=top}

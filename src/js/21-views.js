@@ -43,10 +43,10 @@ function lensMenu(){
 /* entries in the open view that name no one, so the map can't show them */
 const nameless=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&!peopleOf(e).length).map(x=>x[0]);
 /* Says so when things just added are left out of the open view */
-const leftOut=ids=>['map','list','time','stats','diary'].includes(view)?ids.filter(i=>S.entries.has(i)&&!inView(i,S.entries.get(i))):[];
-function sayLeftOut(ids){const n=leftOut(ids);if(n.length)toast(`Added, but not in “${lensName()}”.`,()=>{setLens(n.every(i=>!started(S.entries.get(i)))?'want':'all');if(sel?.t==='entry')reveal(sel.id)},null,'Show it');else if(ids.length&&unnamed(ids))toast('Added. The map shows it once you say who made it.')}
+const leftOut=ids=>view==='next'?ids.filter(i=>S.entries.has(i)&&!isNext(S.entries.get(i))):['map','list','time','cal','stats','diary'].includes(view)?ids.filter(i=>S.entries.has(i)&&!inView(i,S.entries.get(i))):[];
+function sayLeftOut(ids){const n=leftOut(ids);if(n.length&&view==='next')toast('Added. It’s already started, so it isn’t in Up next.');else if(n.length)toast(`Added, but not in “${lensName()}”.`,()=>{setLens(n.every(i=>!started(S.entries.get(i)))?'want':'all');if(sel?.t==='entry')reveal(sel.id)},null,'Show it');else if(ids.length&&unnamed(ids))toast('Added. The map shows it once you say who made it.')}
 const unnamed=ids=>view==='map'?ids.filter(i=>S.entries.has(i)&&!peopleOf(S.entries.get(i)).length).length:0;
-const leftOutText=ids=>{const n=leftOut(ids).length;return n?` ${n===ids.length?(n===1?'It isn’t':'They aren’t'):n===1?'One isn’t':n.toLocaleString()+' aren’t'} in “${lensName()}”.`:unnamed(ids)?` ${unnamed(ids)===1?'One names':unnamed(ids).toLocaleString()+' name'} no person, so the map leaves ${unnamed(ids)===1?'it':'them'} out.`:''};
+const leftOutText=ids=>{if(view==='next')return'';const n=leftOut(ids).length;return n?` ${n===ids.length?(n===1?'It isn’t':'They aren’t'):n===1?'One isn’t':n.toLocaleString()+' aren’t'} in “${lensName()}”.`:unnamed(ids)?` ${unnamed(ids)===1?'One names':unnamed(ids).toLocaleString()+' name'} no person, so the map leaves ${unnamed(ids)===1?'it':'them'} out.`:''};
 function viewBox(){
   if(viewEdit)return h('section',{},h('h3',{},`Editing “${lensName(viewEdit)}”`),h('p',{class:'help'},'Choose what belongs in it below.'),h('div',{class:'acts'},h('button',{class:'solid',disabled:!ready,onclick:()=>stopEdit(true)},'Save changes'),h('button',{class:'quiet',onclick:()=>stopEdit(false)},'Cancel')));
   const id=lens,own=S.views.has(id),nm=h('input',{placeholder:'Name a new view','aria-label':'Name a new view',disabled:!ready}),go=()=>saveView(nm.value.trim());nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};

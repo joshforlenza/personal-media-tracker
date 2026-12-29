@@ -50,7 +50,7 @@ function picture(b){
   const im=(f,alt)=>withFile(h('img',{alt,loading:'lazy',draggable:false}),'src',f.id),card=(...k)=>h('div',{class:'pic words'},...k.filter(Boolean));
   if(b.who)return card(h('b',{},b.name),h('small',{},b.who.ids.length?plural(b.who.ids.length,'entry'):''));
   if(b.scene)return card(h('b',{style:`color:${col(b.scene.color)}`},b.scene.name),h('small',{},plural(blocks(b.id).length,'block')));
-  if(b.e){const f=coverOf(b.e);return f&&hasFile(f.id)?h('div',{class:'pic'},im(f,'')):card(h('b',{},b.e.title||'Untitled'),b.e.notes?h('p',{},cut(b.e.notes,180)):null)}
+  if(b.e){const f=coverOf(b.e);return f&&hasFile(f.id)?h('div',{class:'pic'},im(f,''),wantTag(b.e)):h('div',{class:'pic words'+(started(b.e)?'':' todo')},...[h('b',{},b.e.title||'Untitled'),b.e.notes?h('p',{},cut(b.e.notes,180)):null].filter(Boolean))}
   const c=b.clip;if(c.kind==='file')return isImage(c.file)?h('div',{class:'pic'},im(c.file,c.text||c.file.name)):card(h('b',{},c.file.name));
   if(c.kind==='link')return card(h('b',{},c.text?cut(c.text,120):cut(c.url,120)),h('small',{},hostOf(c.url)));
   return card(h('p',{class:'say'},cut(c.text,420)))}

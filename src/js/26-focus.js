@@ -3,7 +3,7 @@
    Pages and the panel redraw by replacing what's in them, which drops keyboard focus. This notes what was last focused or
    pressed and, when it goes away, moves focus to its replacement, the nearest thing left, or the page itself.
    Closing the panel goes back to what opened it. A text field is only refocused if focus was in it and it is empty again, ready for the next thing: pages don't refresh while a text field has focus */
-const CAN='button,input,select,textarea,a[href],[tabindex]',BOXES='#panel,#toast,#note,#focus,#bulk,#home,#diary,#boards,#people,#stats,#lists,#list,#timeWrap,#key,#map';
+const CAN='button,input,select,textarea,a[href],[tabindex]',BOXES='#panel,#toast,#note,#focus,#bulk,#home,#next,#diary,#cal,#boards,#people,#stats,#lists,#list,#timeWrap,#key,#map';
 let spot=null,refocusing=false; /* {el, box, page, sig, at, from}: from is where focus was before the panel or a message took it */
 const seen=e=>!!e&&e.isConnected&&!e.disabled&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 const sigOf=e=>e.tagName+(e.getAttribute('aria-label')||e.dataset?.k||(/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)?e.placeholder||'':e.textContent));

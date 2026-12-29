@@ -15,7 +15,7 @@ const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 function diaryRow(x,first){
   const t=x.e.title||'Untitled',edit=ev=>{ev.currentTarget.closest('.drow').querySelector('.dend').focus({preventScroll:true});openLog(x.id,x.i)},open=()=>select('entry',x.id);
   return h('div',{class:'drow'+(first?' first':'')},h('div',{class:'dday',onclick:edit},...(first&&x.day?[h('b',{},String(x.day)),h('small',{},mDate(x.m+'-'+two(x.day)).toLocaleDateString([],{weekday:'short'}))]:[])),
-    h('div',{class:'dart',onclick:open},art(x.e)),
+    h('div',{class:'dart',onclick:open},art(x.e,true)),
     h('div',{class:'dmain'},h('button',{class:'go','data-k':'go'+x.id+x.i,onclick:open},t),h('small',{},[x.e.creator,x.e.year].filter(Boolean).join(', ')),x.l.note?h('p',{onclick:edit},x.l.note):null),
     h('button',{class:'dend','data-k':'ed'+x.id+x.i,disabled:!ready,'aria-label':`Edit ${t}, ${finText({finished:x.l.date})}`+(x.n>1?`, ${nth(x.n)} time`:'')+(+x.rate?`, ${x.rate} of 5`:''),onclick:edit},h('span',{class:'dedit'},'Edit'),x.n>1?h('span',{class:'dagain'},nth(x.n)+' time'):null,starRow(x.rate)))}
 function diaryView(){

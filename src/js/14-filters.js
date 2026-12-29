@@ -15,8 +15,10 @@ let linked=new Set;const flt=Object.fromEntries(Object.keys(GROUPS).map(k=>[k,ne
 const relink=()=>{tagCache=peopleCache=inScene=linkMemo=null;textMemo=new WeakMap;linked=new Set(ends().flatMap(l=>[l.a,l.b]))};
 const nFilters=()=>mediums.size+Object.values(flt).reduce((a,x)=>a+x.size,0);
 function clearFilters(){mediums.clear();Object.values(flt).forEach(x=>x.clear());for(const b of $('#key').querySelectorAll('[data-m]'))b.setAttribute('aria-pressed','false')}
+/* What the open page draws on: Up next has its own set, every other page the open view */
+const here=(i,e)=>view==='next'?isNext(e):inView(i,e),shown=(i,e)=>here(i,e)&&passes(i,e);
 function applyFilters(){
-  const all=[...S.entries].filter(([i,e])=>inView(i,e)).length,n=nFilters(),on=n||q,m=on?[...S.entries].filter(([i,e])=>hit(i,e)).length:0;
+  const all=[...S.entries].filter(([i,e])=>here(i,e)).length,n=nFilters(),on=n||q,m=on?[...S.entries].filter(([i,e])=>shown(i,e)).length:0;
   $('#fBtn').textContent=n?`Filters (${n})`:'Filters';$('#fBtn').setAttribute('aria-pressed',String(!!n));
   $('#fCount').hidden=!on;$('#fCount').textContent=`${m.toLocaleString()} of ${all.toLocaleString()}`;$('#fClear').hidden=!n;
   const c=$('#panel .fsum');if(c)c.textContent=on?`Showing ${m.toLocaleString()} of ${plural(all,'entry')}`:`Showing all ${plural(all,'entry')}`;
@@ -24,7 +26,7 @@ function applyFilters(){
 function filterPanel(P,bar){
   bar.firstChild.replaceWith(h('button',{onclick:()=>{clearFilters();applyFilters();renderPanel()}},'Clear all'));
   const parts=Object.entries(GROUPS).map(([k,[label,get,name,order]])=>{
-    const n=new Map;for(const[i,e]of S.entries)if(inView(i,e))for(const v of get(i,e))n.set(v,(n.get(v)||0)+1);for(const v of flt[k])if(!n.has(v))n.set(v,0);
+    const n=new Map;for(const[i,e]of S.entries)if(here(i,e))for(const v of get(i,e))n.set(v,(n.get(v)||0)+1);for(const v of flt[k])if(!n.has(v))n.set(v,0);
     let vals=order?order().filter(v=>n.has(v)):[...n.keys()];
     if(k==='decade'||k==='rating'||k==='finished')vals.sort((a,b)=>(a==='-'||a==='No year')-(b==='-'||b==='No year')||b.localeCompare(a));else if(!order)vals.sort((a,b)=>n.get(b)-n.get(a)||name(a).localeCompare(name(b)));
     if(!vals.length||k==='tag'&&!allTags().size&&!flt.tag.size||k==='list'&&!S.lists.size||k==='source'&&vals.length<2&&!flt[k].size)return null;
@@ -34,5 +36,5 @@ function filterPanel(P,bar){
         !all&&!find&&v.length>pick.length&&!long?h('button',{class:'more',onclick:()=>{all=true;draw()}},'Show all'):null)};draw();
     const f=long?h('input',{type:'search',placeholder:`Find one of ${vals.length.toLocaleString()}`,'aria-label':'Find in '+label,oninput:()=>{find=f.value.trim().toLowerCase();draw()}}):null;
     return h('section',{role:'group','aria-label':label},h('h3',{},label),f,box,k==='tag'?h('button',{class:'mini',onclick:()=>select('tags','all')},'Manage tags'):null)});
-  set(P,bar,h('h2',{class:'big'},'Filters'),h('p',{class:'help fsum',role:'status'}),viewBox(),h('button',{class:'quiet',disabled:!ready,onclick:()=>{bsel.clear();for(const[i,e]of S.entries)if(hit(i,e))bsel.add(i);select('bulk','all');list()}},'Edit all of these'),h('div',{style:'margin-top:10px'},finder('Make a list of these',()=>[],()=>{},v=>{const ids=[...S.entries].filter(([i,e])=>hit(i,e)).map(x=>x[0]);openList(newList(v,ids))})),...parts);applyFilters()}
+  set(P,bar,h('h2',{class:'big'},'Filters'),h('p',{class:'help fsum',role:'status'}),view==='next'&&!viewEdit?null:viewBox(),h('button',{class:'quiet',disabled:!ready,onclick:()=>{bsel.clear();for(const[i,e]of S.entries)if(shown(i,e))bsel.add(i);select('bulk','all');list()}},'Edit all of these'),h('div',{style:'margin-top:10px'},finder('Make a list of these',()=>[],()=>{},v=>{const ids=[...S.entries].filter(([i,e])=>shown(i,e)).map(x=>x[0]);openList(newList(v,ids))})),...parts);applyFilters()}
 

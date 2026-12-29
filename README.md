@@ -8,7 +8,9 @@ Tags are short words for anything a scene doesn't say, such as a mood or a reaso
 
 The Diary lists everything you've finished, day by day, with your rating and note for each time. Log something from there, or change any line.
 
-Timeline also has a month calendar of what you finished and what you've planned. Drag a plan to move it.
+Up next holds what you haven't started yet, with anything planned first. Plan, start or finish things from there, or let it pick one for you.
+
+Calendar shows a month of what you finished and what you've planned. Drag a plan to move it.
 
 Everyone named in By has a page with their work, related people and your notes. Put a semicolon between several names.
 
@@ -16,7 +18,7 @@ On the map every person is a circle, larger with more entries and connections. S
 
 Every scene has a board: a grid of its entries with loose images, notes and links.
 
-Pages: Home, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Timeline and the tray. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
+Pages: Home, Up next, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview and Timeline. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
 
 ## Use it
 
