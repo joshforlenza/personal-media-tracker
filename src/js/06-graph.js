@@ -74,7 +74,15 @@ function draw(){
   sizeNames();
 }
 const placeLoose=()=>d3.select('#loose').selectAll('line').attr('x1',d=>d.source.x||0).attr('y1',d=>d.source.y||0).attr('x2',d=>d.target.x||0).attr('y2',d=>d.target.y||0);
-function sizeNames(){d3.select('#names').selectAll('text').attr('font-size',Math.min(64,Math.max(17,22/k))).attr('x',d=>d.lx||0).attr('y',d=>d.ly||0)}
+const nameW=new Map,nameWidth=d=>{const t=S.scenes.get(d.id.slice(2))?.name||'';if(!nameW.has(t)){const c=nameWidth.c??=document.createElement('canvas').getContext('2d');c.font=`700 100px ${getComputedStyle(document.body).fontFamily}`;nameW.set(t,c.measureText(t).width/100)}return nameW.get(t)};
+document.fonts?.ready.then(()=>{nameW.clear();sizeNames()});
+/* names sit above their scenes; one that would cover another moves up until it is clear */
+function sizeNames(){
+  const fs=Math.min(64,Math.max(17,22/k)),put=[];
+  for(const d of[...hubs].sort((a,b)=>(b.ly||0)-(a.ly||0))){const w=nameWidth(d)*fs/2+fs*.2,x=d.lx||0;let y=d.ly||0;
+    for(let n=0;n<12;n++){const o=put.find(p=>Math.abs(p.x-x)<p.w+w&&Math.abs(p.y-y)<fs*1.02);if(!o)break;y=o.y-fs*1.03}
+    d.ny=y;put.push({x,y,w})}
+  d3.select('#names').selectAll('text').attr('font-size',fs).attr('x',d=>d.lx||0).attr('y',d=>d.ny||0)}
 const hit=(id,e)=>inView(id,e)&&passes(id,e);
 function passes(id,e){
   if(!e||mediums.size&&!mediums.has(med(e)))return false;

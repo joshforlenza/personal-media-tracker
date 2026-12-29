@@ -2,9 +2,11 @@ const $=s=>document.querySelector(s), COLORS=8, col=i=>`var(--s${((i|0)%COLORS+C
 function h(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(k=>k!=null));return e}
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* A node's outline takes the proportions of the thing it stands for */
-const R=(w,h)=>`M${-w/2},${-h/2}h${w}v${h}h${-w}z`;
+const soft=(ps,r)=>ps.map((p,i)=>{const to=q=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),t=Math.min(r/d,.5);return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t].map(v=>+v.toFixed(2))};
+  return`${i?'L':'M'}${to(ps.at(i-1))}Q${p} ${to(ps[(i+1)%ps.length])}`}).join('')+'z'; /* a shape with its corners rounded by r */
+const R=(w,h)=>soft([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],6);
 const MEDIA={film:['Film',R(48,26),13],series:['Series',R(38,29),14.5],book:['Book',R(26,38),19],music:['Music','M-18,0a18,18 0 1,0 36,0a18,18 0 1,0 -36,0z',18],
- game:['Game','M-10,-17h20l10,17l-10,17h-20l-10,-17z',17],article:['Article','M-14,-18h19l9,9v27h-28z',18],art:['Art',R(33,33),16.5],other:['Other','M0,-18l18,18l-18,18l-18,-18z',18]};
+ game:['Game',soft([[-10,-17],[10,-17],[20,0],[10,17],[-10,17],[-20,0]],5),17],article:['Article',soft([[-14,-18],[5,-18],[14,-9],[14,18],[-14,18]],5),18],art:['Art',R(33,33),16.5],other:['Other',soft([[0,-19],[19,0],[0,19],[-19,0]],5),18]};
 const med=e=>MEDIA[e.medium]?e.medium:'other';
 const STATUS={want:'Want to get to',progress:'In progress',done:'Finished'};
 $('#map defs').innerHTML=Object.entries(MEDIA).map(([k,m])=>`<clipPath id="c-${k}"><path d="${m[1]}"/></clipPath>`).join('');
