@@ -7,7 +7,7 @@ const yText=y=>y<0?-y+' BC':String(y);
 let tby='release',ppy={},folded=new Set,TL=null;
 try{const o=JSON.parse(localStorage.getItem('timeline')||'{}');if(o.by==='finished')tby=o.by;folded=new Set(o.folded||[])}catch{}
 const keepTime=()=>{try{localStorage.setItem('timeline',JSON.stringify({by:tby,folded:[...folded]}))}catch{}};
-const dates=e=>logOf(e).filter(l=>okDate(l.date)).map(l=>l.date),at=e=>tby==='release'?relAt(e):dates(e).length?1:null;
+const dates=e=>logOf(e).filter(l=>pastDate(l.date)).map(l=>l.date),at=e=>tby==='release'?relAt(e):dates(e).length?1:null;
 const undated=(rel=tby==='release')=>[...S.entries].filter(([i,e])=>inView(i,e)&&(rel?relAt(e)==null:e.status==='done'&&!dates(e).length));
 function scale(vals,p){ /* long empty stretches fold into a short gap */
   const ys=[...new Set(vals.map(Math.floor))].sort((a,b)=>a-b),max=tby==='release'?15:3,runs=[];

@@ -3,8 +3,8 @@
 const BUILT={mine:'My map',want:STATUS.want,all:'Everything'},ONE=['mediums','status','decade','rating','source']; /* groups where an entry has a single value */
 let viewEdit=null; /* the view whose filters are being changed */
 const lensName=(i=lens)=>BUILT[i]||S.views.get(i)?.name||'Untitled view';
-const started=e=>(e.status||'want')!=='want';
-function inView(id,e){return lens==='all'||(lens==='mine'?started(e):lens==='want'?!started(e):S.views.has(lens)&&fits(id,e,S.views.get(lens)))}
+const started=e=>(e.status||'want')!=='want',known=e=>started(e)||dates(e).length>0; /* known: started, or finished before and wanted again */
+function inView(id,e){return lens==='all'||(lens==='mine'?known(e):lens==='want'?!started(e):S.views.has(lens)&&fits(id,e,S.views.get(lens)))}
 function fits(id,e,v){
   if(v.mediums?.length&&!inMedia(m=>v.mediums.includes(m),med(e)))return false;
   for(const k in v.filters||{})if(GROUPS[k]&&v.filters[k].length&&!GROUPS[k][1](id,e).some(x=>(k==='creator'?peopleWanted(v.filters[k]):v.filters[k]).includes(x)))return false;
@@ -38,7 +38,7 @@ function lensMenu(){
   const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),now=JSON.stringify(own);
   if(now!==menuSig||!s.options.length){menuSig=now;s.replaceChildren(...Object.entries(BUILT).map(([i,n])=>h('option',{value:i},n)),...own.map(([i,n])=>h('option',{value:i},n)),h('option',{value:'+'},'New view…'))}
   s.value=lens;
-  const n=lens==='mine'&&view==='map'?[...S.entries.values()].filter(e=>!started(e)).length:0;$('#wantBtn').hidden=!n;$('#wantBtn').textContent=n.toLocaleString()+' not started';
+  const n=lens==='mine'&&(view==='map'||view==='list')?[...S.entries.values()].filter(e=>!known(e)).length:0;$('#wantBtn').hidden=!n;$('#wantBtn').textContent=n.toLocaleString()+' not started';
   const u=view==='map'&&!focus?nameless().length:0;$('#noneBtn').hidden=!u;$('#noneBtn').textContent=u.toLocaleString()+' without a person'}
 /* entries in the open view that name no one, so the map can't show them */
 const nameless=()=>[...S.entries].filter(([i,e])=>inView(i,e)&&!peopleOf(e).length).map(x=>x[0]);

@@ -5,7 +5,7 @@ const cnt=(n,m)=>n.toLocaleString()+' '+NOUN[m][n===1?0:1];
 const join2=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 function events(){const out=[];for(const[id,e]of S.entries){if(!hit(id,e))continue;
   if(stBy==='added'){if(e.createdAt){const d=new Date(e.createdAt);out.push({id,e,y:d.getFullYear(),m:d.getMonth(),t:e.createdAt,rating:+e.rating||0,first:true})}continue}
-  logOf(e).filter(l=>okDate(l.date)).sort(byDate).forEach((l,i)=>{const m=FIN.exec(l.date);out.push({id,e,y:+m[1],m:m[2]?m[2]-1:null,t:finAt({finished:l.date}),rating:+l.rating||+e.rating||0,first:!i})})}return out}
+  logOf(e).filter(l=>pastDate(l.date)).sort(byDate).forEach((l,i)=>{const m=FIN.exec(l.date);out.push({id,e,y:+m[1],m:m[2]?m[2]-1:null,t:finAt({finished:l.date}),rating:+l.rating||+e.rating||0,first:!i})})}return out}
 function openDrill(title,ev,person){drill={title,person,ids:[...new Set(ev.map(x=>x.id))]};select('drill',title)}
 function drillPanel(P,bar){const ids=(drill?.ids||[]).filter(i=>S.entries.has(i));
   set(P,bar,h('h2',{class:'big'},drill?.title||''),h('p',{class:'help'},plural(ids.length,'entry')),drill?.person?h('button',{class:'quiet',style:'margin-bottom:12px',onclick:()=>openPerson(drill.person)},'Open their page'):null,...ids.map(i=>{const e=S.entries.get(i);return h('div',{class:'conn'},h('div',{},h('button',{class:'go',onclick:()=>select('entry',i)},e.title||'Untitled'),h('span',{class:'x'},[e.year,+e.rating?e.rating+' of 5':''].filter(Boolean).join(', '))))}),h('section',{},h('h3',{},'Keep these'),listFinder(ids,()=>{})))}
