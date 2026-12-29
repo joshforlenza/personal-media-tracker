@@ -1,8 +1,8 @@
 // Checks the look stays usable: readable text, scene names that don't collide, nothing hidden behind the panel.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import assert from 'node:assert/strict';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 const open = async (options = {}) => {
@@ -53,7 +53,7 @@ await step('the add bar stays clear of an open panel', async () => {
 });
 await step('keyboard focus is still outlined', async () => {
   await page.evaluate(() => select(null));
-  await page.focus('#search'); await page.keyboard.press('Shift+Tab');
+  await page.focus('#search'); await page.keyboard.press(engine === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab');
   const o = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, parseFloat(s.outlineWidth)]; });
   assert.deepEqual(o, ['solid', 2]);
 });

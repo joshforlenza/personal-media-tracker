@@ -1,8 +1,8 @@
 // Checks paths between two entries, on the example map and on made-up indexes.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import assert from 'node:assert/strict';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 const page = await (await browser.newContext({offline: true, viewport: {width: 1280, height: 800}})).newPage();

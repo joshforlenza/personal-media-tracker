@@ -1,8 +1,8 @@
 // End-to-end check of the offline build, in a throwaway browser profile.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import assert from 'node:assert/strict';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const open = async () => {
   const page = await (await browser.newContext({offline: true, acceptDownloads: true})).newPage();

@@ -54,7 +54,7 @@ function picture(b){
 function blockEl(b){
   const cover=b.e&&coverOf(b.e),name=b.e?b.e.title||'Untitled':b.scene?b.scene.name:cut(b.name,60)||'Clipping',under=b.e?[b.e.status!=='done'?STATUS[b.e.status||'want']:'',MEDIA[med(b.e)][0],b.e.year].filter(Boolean).join(', '):b.scene?'Inside this one':b.clip.kind==='file'&&isImage(b.clip.file)?cut(b.clip.text,90):'';
   const go=()=>b.scene?openBoard(b.id):select(b.e?'entry':'clip',b.e?b.id:curBoard+'/'+b.id);
-  const el=h('div',{class:'blk'},h('div',{class:'open',tabindex:0,role:'button','aria-label':name,onclick:go,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},picture(b),cover?h('b',{class:'cap'},name):null,under?h('small',{},under):null),b.e&&peopleOf(b.e).length?h('div',{class:'byl'},...personLinks(b.e)):null,
+  const el=h('div',{class:'blk'},h('div',{class:'open',tabindex:0,role:'button','aria-label':name,...(under?{'aria-description':under}:{}),onclick:go,onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},picture(b),cover?h('b',{class:'cap'},name):null,under?h('small',{},under):null),b.e&&peopleOf(b.e).length?h('div',{class:'byl'},...personLinks(b.e)):null,
     h('div',{class:'nudge'},...[[-1,'←','earlier'],[1,'→','later']].map(([d,t,w])=>h('button',{disabled:!ready,'aria-label':`Move ${name} ${w}`,onclick:()=>{moveBlock(b.key,d);blockEls.get(b.key)?.el.querySelectorAll('.nudge button')[d<0?0:1].focus()}},t))));
   el.draggable=ready;
   el.addEventListener('dragstart',e=>{dragKey=b.key;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');el.classList.add('moving')});

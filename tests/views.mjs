@@ -1,9 +1,9 @@
 // Checks views: named sets of filters, each with its own map.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 const open = async (options = {}) => {

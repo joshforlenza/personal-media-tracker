@@ -1,10 +1,10 @@
 // Checks tags: adding, one tag per spelling, filtering, views, bulk edits, renaming, merging, deleting, exports and backups.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import JSZip from 'jszip';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 const open = async (options = {}) => {

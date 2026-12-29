@@ -4,7 +4,7 @@ function finder(label,options,choose,create,own){ /* own: what was typed comes b
   const show=()=>{const v=inp.value.trim(),w=v.toLowerCase(),all=options().filter(x=>x[1].toLowerCase().includes(w)),first=x=>x[1].toLowerCase().startsWith(w),same=x=>own&&x[1].toLowerCase()===w,o=(w?[...all.filter(same),...all.filter(x=>first(x)&&!same(x)),...all.filter(x=>!first(x))]:all).slice(0,8); /* x is [id, text to search, a label after it] */
     box.replaceChildren(...o.map(x=>h('button',{type:'button',onclick:()=>choose(x[0])},x[1]+(x[2]||''))));
     if(create&&v&&!o.some(x=>x[1].toLowerCase()===v.toLowerCase()))box[own?'prepend':'append'](h('button',{type:'button',onclick:()=>create(v)},`Create “${v}”`));box.hidden=!box.children.length};
-  inp.onfocus=inp.oninput=show;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('button')?.click()}else if(e.key==='ArrowDown'){e.preventDefault();box.querySelector('button')?.focus()}};
+  inp.onfocus=()=>{if(!refocusing)show()};inp.oninput=show;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('button')?.click()}else if(e.key==='ArrowDown'){e.preventDefault();box.querySelector('button')?.focus()}};
   const w=h('div',{class:'find'},inp,box);w.addEventListener('focusout',()=>setTimeout(()=>{if(!w.contains(document.activeElement))box.hidden=true},150));return w}
 function field(c,id,key,tag='input',extra={}){const o=S[c].get(id);const el=h(tag,{...extra,disabled:!ready});el.value=o[key]??'';
   el.oninput=()=>{S[c].set(id,{...S[c].get(id),[key]:el.value});if(key==='creator')peopleCache=null;later(c,id);graph();list()};return el}
@@ -19,7 +19,7 @@ function renderPanel(){
   if(sel.t==='tray'){trayPanel(P,bar);P.scrollTop=top;return}if(sel.t==='import'){importPanel(P,bar);return}
   if(sel.t==='scene'){const s=S.scenes.get(id);if(!s)return;const m=[...S.entries].filter(([,e])=>allScenes(e).includes(id)).sort((a,b)=>(a[1].year||9999)-(b[1].year||9999));
     if(view!=='scenes'||curBoard!==id)bar.firstChild.replaceWith(h('button',{onclick:()=>openBoard(id)},'Open board'));
-    set(P,bar,field('scenes',id,'name','textarea',{class:'title',rows:1,'aria-label':'Name'}),
+    set(P,bar,h('h2',{class:'vh'},'Scene details'),field('scenes',id,'name','textarea',{class:'title',rows:1,'aria-label':'Name'}),
       lab('Kind',options('scenes',id,'kind',[['scene','Scene'],['genre','Genre'],['movement','Movement'],['theme','Theme']])),
       (()=>{const no=new Set(within(id)),l=lab('Part of',options('scenes',id,'parent',[['','Nothing larger'],...[...S.scenes.keys()].filter(i=>!no.has(i)).map(i=>[i,sceneLabel(i)]).sort((a,b)=>a[1].localeCompare(b[1]))]));l.style.cssText='display:block;margin-top:10px';return l})(),
       h('div',{class:'swatches',role:'group','aria-label':'Colour'},...d3.range(COLORS).map(i=>h('button',{disabled:!ready,style:'--c:'+col(i),'aria-label':'Colour '+(i+1),'aria-pressed':String((s.color|0)===i),onclick:()=>{put('scenes',id,{...S.scenes.get(id),color:i});refresh();renderPanel()}}))),
@@ -35,7 +35,7 @@ function renderPanel(){
   const pickFile=h('input',{type:'file',multiple:true,hidden:true,onchange:x=>attach(id,[...x.target.files])});
   if(ls.length&&!(focus?.id===id))bar.firstChild.replaceWith(h('button',{onclick:()=>setFocus(id)},'Focus on this'));
   const who=byField(id);
-  set(P,bar,field('entries',id,'title','textarea',{class:'title',rows:1,placeholder:'Title','aria-label':'Title'}),
+  set(P,bar,h('h2',{class:'vh'},'Entry details'),field('entries',id,'title','textarea',{class:'title',rows:1,placeholder:'Title','aria-label':'Title'}),
     h('div',{class:'two'},h('div',{},lab('By',who.el),who.links),lab('Year',field('entries',id,'year','input',{inputMode:'numeric'})),
       lab('Medium',options('entries',id,'medium',Object.entries(MEDIA).map(([v,m])=>[v,m[0]]).reverse())),lab('Status',options('entries',id,'status',Object.entries(STATUS)))),
     h('div',{class:'two'},lab('Rating',options('entries',id,'rating',[['','None'],...d3.range(5,0,-.5).map(v=>[String(v),v+' of 5'])])),lab('Link',url)),safe?h('a',{class:'link',href:e.url,target:'_blank',rel:'noopener noreferrer'},'Open link'):null,

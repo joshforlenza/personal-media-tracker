@@ -16,7 +16,7 @@ $('#vTray').onclick=()=>sel?.t==='tray'?select(null):select('tray','all');$('#vB
 $('#time').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();timeZoom(Math.exp(-e.deltaY*.004))}},{passive:false});
 function fill(el,text,btn,fn){el.hidden=!text;if(!text)return;el.firstElementChild.textContent=text;const b=el.lastElementChild;b.hidden=!btn;b.textContent=btn||'';b.onclick=fn}
 const note=(...a)=>fill($('#note'),...a);let tt,gone;
-function toast(text,undo,after,label='Undo'){clearTimeout(tt);gone?.();gone=after;fill($('#toast'),text,undo&&label,()=>{gone=null;clearTimeout(tt);$('#toast').hidden=true;undo()});tt=setTimeout(()=>{$('#toast').hidden=true;gone?.();gone=null},undo?8000:4000)}
+function toast(text,undo,after,label='Undo'){clearTimeout(tt);gone?.();gone=after;fill($('#toast'),text,undo&&label,()=>{gone=null;clearTimeout(tt);$('#toast').hidden=true;undo()});const wait=undo?8000:4000,end=()=>{if($('#toast').matches(':hover,:focus-within')){tt=setTimeout(end,2000);return}$('#toast').hidden=true;gone?.();gone=null};tt=setTimeout(end,wait)} /* stays while you're on it */
 function refresh(remote){
   if(focus&&!S.entries.has(focus.id)){focus=null;nodes=[];hubs=[];framed=false;bars()}
   const tn=trayItems().length;$('#vTray').textContent=tn?'Tray '+tn.toLocaleString():'Tray';

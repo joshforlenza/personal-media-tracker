@@ -1,10 +1,10 @@
 // Checks the Home page and planned dates.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import JSZip from 'jszip';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 const open = async (options = {}) => {
@@ -48,7 +48,7 @@ await step('plans fall into the right groups', async () => {
   assert.equal(await page.locator('#key').isVisible(), false);
 });
 await step('finishing adds the date and clears the plan, with undo', async () => {
-  await page.getByLabel('Finished Now today').click();
+  await page.getByLabel('Finished today: Now').click();
   assert.deepEqual(await page.evaluate(() => { const e = S.entries.get('Now'); return [e.status, e.planned, e.finished === today(), logOf(e).length]; }), ['done', '', true, 1]);
   await page.click('#toast >> text=Undo');
   assert.deepEqual(await page.evaluate(() => { const e = S.entries.get('Now'); return [e.status, e.planned === today(), logOf(e).length]; }), ['want', true, 0]);
