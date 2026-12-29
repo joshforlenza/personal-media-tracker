@@ -22,5 +22,5 @@ $('#main').addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(!f.l
   if(sel?.t==='import'||sel?.t==='tray'||f.some(x=>/\.(zip|csv)$/i.test(x.name))&&sel?.t!=='entry')return readFiles(f);
   if(sel?.t==='entry'&&$('#panel').contains(e.target))attach(sel.id,f);else if(view==='scenes'&&curBoard)addFiles(curBoard,f);else if(assets&&!demo)attach(newEntry({title:f[0].name.replace(/\.\w+$/,'')}),f);else attach('',f)});
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&sel?.t==='entry'){e.preventDefault();attach(sel.id,f)}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!addBox.open){connecting?stopConnect():sel?select(null):route?endRoute():focus&&endFocus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!addBox.open&&!logBox.open){connecting?stopConnect():sel?select(null):route?endRoute():focus&&endFocus()}});
 

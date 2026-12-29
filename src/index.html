@@ -12,7 +12,7 @@
 <body>
 <div class="top" role="banner"><claude-header>
   <h1>Personal media tracker</h1>
-  <div class="seg" role="navigation" aria-label="Pages"><button id="vHome" aria-pressed="true">Home</button><button id="vMap" aria-pressed="false">Map</button><button id="vLib" aria-pressed="false">Library</button><button id="vStats" aria-pressed="false">Stats</button></div>
+  <div class="seg" role="navigation" aria-label="Pages"><button id="vHome" aria-pressed="true">Home</button><button id="vDiary" aria-pressed="false">Diary</button><button id="vMap" aria-pressed="false">Map</button><button id="vLib" aria-pressed="false">Library</button><button id="vStats" aria-pressed="false">Stats</button></div>
   <input id="search" type="search" placeholder="Search" aria-label="Search entries">
   <button id="addBtn" class="solid" disabled>Add</button>
   <button id="moreBtn" aria-label="More" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
@@ -29,10 +29,11 @@
   <div class="note" id="note" hidden><span></span><button></button></div>
   <div class="note" id="focus" hidden></div>
   <div class="note" id="bulk" hidden></div>
-  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="lists" hidden></div><div id="boards" hidden></div><div id="people" hidden></div>
+  <div id="home" tabindex="-1" aria-label="Home" hidden></div><div id="stats" hidden></div><div id="lists" hidden></div><div id="boards" hidden></div><div id="people" hidden></div><div id="diary" hidden></div>
   <aside id="panel" tabindex="-1" hidden aria-label="Details"></aside>
-  <div class="note" id="toast" role="status" hidden><span></span><button></button></div>
+  <div class="note" id="toast" role="status" hidden><span></span><button id="toastAlso" hidden></button><button></button></div>
 </main>
+<dialog id="logBox" aria-labelledby="logH"></dialog>
 <dialog id="addBox" aria-labelledby="addH"><form id="add">
   <div class="ah"><h2 id="addH">Add something</h2><button type="button" id="addX" class="x" aria-label="Close">×</button></div>
   <input id="addIn" placeholder="Title, or paste a link" aria-label="Title, or paste a link" autocomplete="off">
