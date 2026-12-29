@@ -61,7 +61,7 @@ function homeView(force){
     body=[prog.length?h('section',{},h('h2',{},'In progress'),...some('prog',prog,8,([id,e])=>row(id,e,MEDIA[med(e)][0],[fin(id,e,'i')]))):null,
       h('section',{},h('h2',{},'Coming up'),adder,...['Earlier','Today','In the next week','Later'].flatMap((t,g)=>{const l=plans.filter(x=>planGroup(x.d)===g);return l.length?[h('h3',{},t),...some('g'+g,l,12,item)]:[]}),plans.length?null:h('p',{class:'help'},'Nothing is planned yet. Find something above and choose a day, a month or a year.')),
       recent.length?h('section',{},h('h2',{},'Recently finished'),h('div',{class:'shelf'},...recent.map(([id,e])=>h('button',{class:'cov','data-k':'rec'+id,onclick:()=>select('entry',id)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},finText(e)))))):null,
-      h('div',{class:'hfoot'},tn?btn('tray',`${plural(tn,'entry')} in your tray`,()=>select('tray','all'),'link2'):null,
+      h('div',{class:'hfoot'},tn?btn('tray',`${plural(tn,'entry')} in your tray`,()=>select('tray','all'),'link2'):null,demo?null:btn('imp','Import',()=>select('import','new'),'link2 phone'),
         demo||!local?null:h('p',{class:late?'late':''},last?days<1?'Backed up today.':`Last full backup ${plural(days,'day')} ago.`:'You haven’t saved a full backup yet.',late?' Your index is stored only in this browser.':''),
         demo?null:btn('back','Back up',()=>select('backup','all')))]}
   H.replaceChildren(h('div',{class:'page'},...body.filter(Boolean)));H.scrollTop=top;
