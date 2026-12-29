@@ -213,3 +213,5 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 :is(#home,#lists,#boards) .page{margin-inline:auto}
 @media (min-width:721px){main:has(#panel:not([hidden])) :is(.add,.note){left:calc(50% - 190px)}main:has(#panel:not([hidden])) .add{width:min(460px,calc(100% - 404px))}main:has(#panel:not([hidden])) .note{max-width:calc(100% - 404px)}}
 @media (max-width:720px){.top{padding-inline:12px}.seg{gap:0}#home section,.sblock{padding:16px}.hfoot{padding:0 16px}}
+.tagrow{display:flex;gap:10px;align-items:center;margin-bottom:6px}#panel .tagrow input{flex:1;min-width:0}.tagrow .link2{white-space:nowrap}.tagrow .x{width:32px;height:36px;flex:none;text-align:center}
+.opt+.mini{display:block}

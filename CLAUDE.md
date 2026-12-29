@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs` and `tests/look.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs` and `tests/tags.mjs` (needs `npx playwright install chromium` once)
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -13,7 +13,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Data
 `S` holds six Maps, saved one document per key through `put(collection, id, data)` and `drop(collection, id)`:
-- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
+- `entries`: title, creator, year, medium, status (want, progress, done), rating, url, notes, scenes[], tags[words], files[{id,name,type}], log[{date,rating,note}], finished, planned, source, createdAt
 - `scenes`: name, kind, color (0-7), notes, parent (scene id), clips[{id,kind (file, note, link),file{id,name,type},text,url,createdAt}], order[block keys: `e:`, `s:` or `c:` and an id]
 - `links`: a, b, note. Key is `pair(a, b)`
 - `lists`: name, notes, ranked, look, items[{id,note}]
@@ -28,6 +28,7 @@ Rules that are easy to break:
 - Text fields edit `S` directly and call `later()`; everything else calls `put()` then `refresh()`
 - New fields must survive backup and restore (`asData`, `restore`), and old backups must still load
 - Imported and user text is inserted with `h()` or textContent, never innerHTML
+- Tags are plain words with no record of their own. Read them through `tagsOf`, add and remove with `withTags`, and compare by `tagKey` (ignores capitals and spacing). Filters and views hold keys, and `changeTag` updates views when a tag is renamed
 - `lens` is the open view: `mine` (My map, the default: anything started), `want`, `all`, or an id in `views`. Change it with `setLens`. `inView` is the view, `passes` is the filters on top, `hit` is both
 - `nodes` holds only what the open view shows, plus whatever a path or Focus needs. Never treat it as every entry
 - `pos` is the open view's layout, from `layouts`. Everything keeps the old `positions` key and the `layout` field in backups
@@ -48,6 +49,8 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Local-first, one person, no account. Hosting with sync is wanted later
 - No AI features: they were built and removed on purpose so the app stands alone
 - My map leaves out things not yet started. Anything added that the open view leaves out must say so (`sayLeftOut`, `leftOutText`)
+- A scene says where something belongs (colour, board, place on the map); a tag says anything else and has none of those
+- A view that filters by a deleted tag turns empty, like one whose scene is gone
 - Clippings on a scene board are not entries, so they stay off the map, paths, table and stats until turned into one. Boards show everything in the scene, whatever the view
 - Imports go to the tray, never straight to the map
 - Shapes show medium, fill level shows status, colour shows scene
@@ -65,7 +68,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 
 ## Next ideas
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
-2. Tags, a month view for finished and planned things, a page for each person
+2. A month view for finished and planned things, a page for each person
 3. Connection types, public pages for a scene or list
 4. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
 

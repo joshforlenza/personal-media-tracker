@@ -89,7 +89,7 @@ function passes(id,e){
   for(const k in flt)if(flt[k].size&&!GROUPS[k][1](id,e).some(v=>flt[k].has(v)))return false;
   return!q||textHit(e)}
 function textHit(e,t=q){
-  return[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name)].join(' ').toLowerCase().includes(t);
+  return[e.title,e.creator,e.year,e.notes,...logOf(e).map(l=>l.note||''),MEDIA[med(e)][0],STATUS[e.status],...allScenes(e).map(s=>S.scenes.get(s).name),...tagsOf(e)].join(' ').toLowerCase().includes(t);
 }
 function mark(){
   timeMark();
