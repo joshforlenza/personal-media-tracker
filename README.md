@@ -2,7 +2,7 @@
 
 A personal index of films, books, music and other media, drawn as a map of the persons who made them. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
 
-Home shows what's in progress, what you've planned, what you finished lately and when you last backed up.
+Home shows what's in progress, what you've planned, what you finished lately and when you last backed up. In a wide window it has two columns. The app follows your computer's light or dark mode.
 
 Tags are short words for anything a scene doesn't say, such as a mood or a reason. Filter by them, or save them as a view.
 
