@@ -1,43 +1,56 @@
 # Personal media tracker
 
-A personal index of films, books, music and other media, drawn as a map of the persons who made them. Entries belong to scenes, genres or movements, which can sit inside each other, and connect to one another with notes.
+A private index of the films, books, music, art and other things you've finished, are in the middle of, or want to get to. It keeps a diary of what you finished and when, a list of what's next, and a map of the people who made it all and how they connect.
 
-Home shows what's in progress, what you've planned, what you finished lately and when you last backed up. In a wide window it has two columns. The app follows your computer's light or dark mode.
+![Home, with what's in progress on the left and what's finished on the right](docs/images/home.png)
 
-Tags are short words for anything a scene doesn't say, such as a mood or a reason. Filter by them, or save them as a view.
+It's one web page that runs in your browser. There's no account and no server, and it works offline.
 
-The Diary lists everything you've finished, day by day, with your rating and note for each time. Log something from there, or change any line.
+**New here? Read the [guide](docs/guide.md)**, which covers every page and how to do the common things.
 
-Like an entry to say you enjoyed it, whatever its rating, and make a favorite of the few entries and persons that matter most. Favorites have a row on Home, in the order you choose. Both work as filters, so they can also be a view with its own map.
+## What it's for
 
-Activity, under Stats, is a history of what you did in the app and when: adding, planning, starting, finishing, rating, liking, connecting, sorting into scenes and lists, and deleting. It starts with the version that added it; for anything earlier it shows only when entries were added.
+- **Keep a diary.** Log what you finish with a date, a rating and a note, as many times as you finish it.
+- **Decide what's next.** Collect what you want to get to and plan it for a day, a month or a year.
+- **Follow who made what.** Everyone you name gets a page, and the map shows who worked together, who belongs to which group and how any two of them lead to each other.
+- **Explore a scene.** Gather a genre, movement or theme on a board with its entries, images, notes and links.
+- **Bring your history along.** Import from Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music or pasted notes.
+- **Look back.** See your year in Stats, or make ranked lists of favorites.
 
-Up next holds what you haven't started yet, with anything planned first. Plan, start or finish things from there, or let it pick one for you.
+## Get started
 
-Calendar shows a month of what you finished and what you've planned. Drag a plan to move it.
-
-Everyone named in By has a page with their work, related people and your notes. Put a semicolon between several names.
-
-On the map every person is a circle, larger with more entries and connections. Scenes are soft zones around their persons, and a scene within a scene is a zone within a zone. Someone in several scenes stands in the main one, with a dot for each other. Drag a scene by its name to move all of it. Click one to see everything by them. A thick line joins persons who made something together, a thin one any other connection, and clicking a line says what it is. A person with members is a group or band: it has a second ring, and its members are joined to it by a shape that narrows towards them. Add members or groups on anyone's panel or page. Entries that name no person aren't on the map, which says how many there are.
-
-Every scene has a board: a grid of its entries with loose images, notes and links.
-
-Pages: Home, Up next, Diary, Map, Library and Stats. Library holds Table, Scenes, Persons, Lists, Calendar and the tray. Stats holds an overview, Timeline and Activity. The filters work on every page but Home and Persons, including inside a scene or a list. Click a heading in the Table to sort by it. Add opens a window for new entries, and an entry opens beside the page or as a full page. Views are named sets of filters, each with its own map; My map, the default, leaves out what you haven't started. Paths show how any two persons lead to each other, through what they made together, connections and shared scenes. Also a diary with repeat viewings, filters, bulk editing, imports (Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music, pasted notes) and backup to zip, JSON, text or CSV.
-
-## Use it
+You need [Node.js](https://nodejs.org) 20 or newer to build the page once. In this folder, run:
 
     npm install
     npm run build
 
-Open `dist/personal-media-tracker-local.html` in a browser. It works offline.
+Then open `dist/personal-media-tracker-local.html` in your browser and bookmark it. To look around first, choose **Look at an example map** on the welcome screen. Nothing you change in the example is saved.
 
-Your entries are stored in that browser (IndexedDB), not in this folder or on GitHub. Keep using the same browser, and save a full backup from the app regularly.
+To update later, get the new version of this folder and run both commands again. Your entries stay where they are.
+
+## Keep your entries safe
+
+Your entries are stored **only in the browser you use**, not in this folder or on GitHub. Clearing that browser's data erases them, and another browser or computer won't have them.
+
+- Save a full backup regularly: open **Backup** from the “…” menu, then **Save full backup**.
+- Keep opening the same file in the same browser. Save a backup before you move or rename it, since a browser may treat it as a different page.
+- To move to another browser or computer, restore the backup there.
+
+## Good to know
+
+- It's designed for a computer. It works on a phone, but isn't laid out for one yet.
+- It's tested in Chromium, Firefox and WebKit, the engines behind Chrome, Firefox and Safari, but not in Safari itself.
+- There's no sync between devices.
 
 ## Develop
 
-Edit files in `src/`, then run `npm run build`. Never edit `dist/`.
+Plain JavaScript with no framework. Edit files in `src/`, then run `npm run build`, which joins them into `dist/`. Never edit `dist/`, since each build replaces it.
 
-`npm test` builds and runs an end-to-end check. The first time, run `npx playwright install chromium`.
+`npm test` builds the app and runs every test. The first time, run `npx playwright install chromium`. To test in another browser, install `firefox` or `webkit` the same way and run `BROWSER=firefox npm test` or `BROWSER=webkit npm test`.
+
+[CLAUDE.md](CLAUDE.md) explains how the code and data are organized and why things work as they do.
+
+Never commit backups or exports. The usual file names, and the `exports/` folder, are ignored by git.
 
 ## Third-party parts
 

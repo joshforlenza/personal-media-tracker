@@ -1,6 +1,6 @@
 # Personal media tracker: notes for Claude Code
 
-Single-page app, plain JavaScript, no framework. Read README.md for what it does. It was designed and built in a Claude chat; this file carries over the decisions.
+Single-page app, plain JavaScript, no framework. Read README.md for what it's for and docs/guide.md for how everything works. It was designed and built in a Claude chat; this file carries over the decisions.
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
@@ -125,6 +125,9 @@ The app was first called Media index. These still say `media-index` on purpose: 
 1. Paths, later: saved paths, alternative routes, editing notes from the path panel
 2. Connection types, public pages for a scene or list
 3. Once hosted: covers and details from TMDB, Open Library, MusicBrainz; quick capture from browser or phone
+
+## The guide
+`docs/guide.md` explains the app to the person using it. Update it in the same change whenever a button, page or rule it describes changes. Its pictures, in `docs/images`, show the built-in example in a 1440 by 860 window, never real entries.
 
 ## Privacy
 Never commit backups, exports or anything from the user's index.

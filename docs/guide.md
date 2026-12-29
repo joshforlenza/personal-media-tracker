@@ -1,0 +1,233 @@
+# Guide
+
+How the app works and how to do the common things. For installing it, see the [README](../README.md).
+
+- [The main ideas](#the-main-ideas)
+- [Your first ten minutes](#your-first-ten-minutes)
+- [Everyday use](#everyday-use)
+- [Importing](#importing)
+- [The pages](#the-pages)
+- [Persons, groups and connections](#persons-groups-and-connections)
+- [Scenes and boards](#scenes-and-boards)
+- [Finding things: search, filters and views](#finding-things-search-filters-and-views)
+- [Changing many at once](#changing-many-at-once)
+- [Backing up and restoring](#backing-up-and-restoring)
+- [Questions](#questions)
+
+## The main ideas
+
+| | What it is |
+|---|---|
+| **Entry** | One film, book, record, artwork or anything else. |
+| **Status** | Want to get to, In progress or Finished. |
+| **Person** | Anyone named as making an entry, or added by you. A band or group is a person with members. |
+| **Scene** | Where things belong: a genre, a movement, a place and time, a theme. It has a color and a board, and can sit inside a larger scene. |
+| **Tag** | A short word for anything a scene doesn't say, such as a mood or “rewatch”. |
+| **Connection** | A link between two entries, two persons, or one of each, with a note saying how they relate. |
+| **List** | A set you pick and put in order yourself. |
+| **View** | A saved set of filters, with its own map. |
+| **Tray** | Where imported entries wait until you add them. |
+
+**Scene or tag?** If you'd want to see it as an area on the map or collect images for it, make it a scene. Otherwise use a tag.
+
+**Dates** can be a day (`2026-12-28`), a month (`2026-12`) or just a year (`2026`).
+
+## Your first ten minutes
+
+1. **Look at the example.** On the welcome screen, choose **Look at an example map**. Click anything, since nothing there is saved. **Start my own** takes you back. The welcome screen is there only while your index is empty.
+2. **Add something.** Press **Add**, type a title and choose what it is and its status. Under **+ By**, name who made it. That puts them on the map.
+3. **Or import.** If you keep track somewhere else, open **Import** from the “…” menu. See [Importing](#importing).
+4. **Give it a scene.** Open the entry and use **+ Scene**.
+5. **Save a backup.** Your entries exist only in this browser. See [Backing up and restoring](#backing-up-and-restoring).
+
+## Everyday use
+
+### I finished something
+
+- **Today:** press **Finished today** on Home or on the entry. The message that follows lets you add a note or undo.
+- **On another day, or with a rating and note:** open the Diary and press **Log something**. Find the entry or type a new title.
+- **Again:** log it another time. Each time keeps its own date, rating and note, and the entry shows the latest rating.
+
+A first finished date marks an entry Finished and removes its plan. Finished dates can't be in the future.
+
+### I want to get to something
+
+Press **Add** and leave the status on **Want to get to**. It waits in Up next. To set a date, press **Plan** there, or use **Plan something** on Home.
+
+Can't decide? **Pick one for me** in Up next opens one at random.
+
+### I want to watch or read something again
+
+Open it and choose **Want to get to**. It returns to Up next, and your earlier times stay in the Diary.
+
+### I started something
+
+Press **Start** in Up next. It moves to In progress on Home, and its plan is removed.
+
+### I loved it
+
+- **Like** says you enjoyed it, whatever its rating. Like as many as you want.
+- **Favorite** is for the few that matter most. Favorites have a row on Home, where you can drag them into order. Persons can be favorites too.
+
+### I want to know how two people connect
+
+Open a person, choose **+ Path from here** and pick someone else. The path goes through what they made together, connections you added and scenes they share.
+
+### I want a list of the best of the year
+
+Open Stats, choose the year and click a bar, such as **5 of 5** under Ratings. Under **Keep these**, make a list of what it shows. Then open the list, tick **Ranked** and drag things into order. You can also name a list from Filters with **Make a list of these**.
+
+## Importing
+
+Open **Import** from the “…” menu. You can add several files together, and matching entries are combined. **Getting your data out** on that page explains where each service keeps its export.
+
+| From | What comes along | What doesn't |
+|---|---|---|
+| **Letterboxd** (zip) | Films, ratings, watched dates, reviews, watchlist and likes | Directors, which its export leaves out, and lists and tags |
+| **Goodreads** (CSV) | Books, authors, ratings, reviews and the last date read. To-read becomes Want to get to, and currently-reading becomes In progress. | Other shelves, and earlier read dates |
+| **Rate Your Music** (CSV or pasted) | Records, artists, ratings and reviews. Wishlist items become Want to get to. | Dates |
+| **Spotify** (zip, or a playlist CSV) | Your tracks, grouped into albums and marked Finished. Only albums with 3 or more tracks are included unless you change that. | Playlists, ratings and dates |
+| **Apple Music** (XML or text) | The same as Spotify | Playlists, ratings and dates |
+| **Notes** (pasted) | One entry a line. It understands “Title by Someone”, years, ticked boxes and headings such as “Films to watch”. | |
+| **Any other table** (CSV) | Title, by, year and type, if it has headings for them | Everything else |
+
+It works in two steps, so nothing lands in your index by surprise:
+
+1. **Check before adding.** Untick what you don't want, then add the rest to the tray. Anything you already have is skipped, though new diary dates and likes are added to it.
+2. **Empty the tray.** Open **Tray** in the Library. Choose **Add everything**, or search and tick some to put them in a scene together.
+
+You can import a newer export later. Only what's new comes in.
+
+**A tip for Letterboxd:** the map shows only persons, so films appear there once you add a director. In the Table, tick several films by the same director and add the name to all of them at once.
+
+## The pages
+
+**Home** shows what's in progress, what's planned for the next week, what you finished lately, your favorites and your latest activity. Searching here looks through everything, including the tray.
+
+**Up next** holds everything you haven't started, with plans first. Plan, start or finish things from here.
+
+**Diary** lists everything you finished, a year at a time. Click a day, a note or **Edit** to change that time.
+
+![The Diary](images/diary.png)
+
+**Map** shows the people behind your entries. See [the next section](#persons-groups-and-connections).
+
+**Library** has:
+
+- **Table**: every entry in rows. Click a heading to sort by it, and again to reverse it.
+- **Scenes**: all your scenes, each with a board.
+- **Persons**: everyone, by name or by most entries.
+- **Lists**: sets you put together yourself, shown as covers or as rows with notes.
+- **Calendar**: a month of what you finished and planned. Drag a plan to move it, or click a day to plan something for it.
+- **Tray**: imported entries that aren't in your index yet.
+
+**Stats** has:
+
+- **Overview**: your year in numbers, or all time. Click any bar to see what's behind it.
+- **Timeline**: your entries across the years, by release or by when you finished them.
+- **Activity**: what you did in the app and when. **Clear history** empties it without touching your entries.
+
+### An entry
+
+![An entry open as a page](images/entry.png)
+
+An entry opens beside the page you're on. **Open as page** gives it the whole window. Everything is edited in place and saved as you type.
+
+Empty parts wait as “+” buttons: **+ Connection**, **+ Date finished**, **+ Plan**, **+ Link**, **+ List** and **+ Image or file**. You can also drop or paste an image. The first image is the cover, and **Use as cover** picks another.
+
+The shape next to an entry shows its medium. It's hollow when you haven't started, half full in progress, and full when finished.
+
+## Persons, groups and connections
+
+![The map](images/map.png)
+
+**Reading the map**
+
+- Each circle is a person. It's larger with more entries and connections, and takes the color of their main scene.
+- Each soft area is a scene. A scene inside another is an area inside an area.
+- Someone in several scenes stands in one, with a small dot for each of the others.
+- A thick line joins persons who made something together. A thin line is any other connection. Click a line to see what it is.
+- A second ring marks a group. The shape joining it to a member is wide at the group and narrows towards the member.
+
+**Moving around**
+
+- Scroll to zoom and drag to move. **Fit map** shows everything.
+- Click a person to see their entries around them, and a scene's name to open it.
+- Drag a person, or a scene by its name. Your arrangement is kept. **Tidy map** arranges everything afresh and can be undone.
+- **Focus on this**, in a person's panel, shows only them and whoever they're tied to. **Further** reaches one step more.
+
+**Who's missing?** My map leaves out what you haven't started, and entries without a person aren't on the map. Both counts are shown above it, and clicking one shows you what's left out.
+
+**Naming persons.** An entry can have several. Capitals and accents don't matter, so “Agnes Varda” and “Agnès Varda” are one person. Change the name on someone's page to rename them everywhere. If two spellings are the same person, use **Merge in the same person under another name** at the bottom of their page.
+
+**Groups.** Open a person and use **+ Member** or **+ Member of**. A group's work also appears on its members' pages, but isn't counted as theirs.
+
+**Connections.** Use **+ Connection** on an entry or a person, then write how they relate. Those notes are what make paths worth reading.
+
+## Scenes and boards
+
+![A scene's board](images/board.png)
+
+Every scene has a board with its entries, the scenes inside it, persons you put in it, and loose images, notes and links. Drop or paste images, write a note, or paste a link. Drag anything to rearrange it.
+
+Loose images, notes and links stay on the board and don't count as entries. Click one and choose **Turn into an entry** if it deserves more.
+
+**Details** on a board is where you change its name and color, or put it inside a larger scene with **Part of**. Filtering by a larger scene includes everything inside it.
+
+Deleting a scene keeps its entries, but its loose images, notes and links go with it.
+
+## Finding things: search, filters and views
+
+**Search** looks through titles, names, notes and more. On Home it finds everything, and on other pages it narrows down what you see.
+
+**Filters** work on every page except Home and Persons. Within one group, such as Decade, an entry needs to match any of your choices. Across groups it has to match them all.
+
+**Views** decide what most pages show. Choose one at the left of the filters:
+
+- **My map**, the usual one, has what you've started or finished.
+- **Want to get to** has what you haven't started.
+- **Everything** has it all.
+
+To make your own, set some filters, then use **Save as a view** in the Filters panel. New entries join it when they match, and it keeps its own map.
+
+Home, Up next, Scenes, Persons, Lists and Activity show everything they hold, whatever the view.
+
+**Tags** can be renamed, merged or deleted under **Manage tags** in the Filters panel.
+
+## Changing many at once
+
+Tick entries in the Table, or hold Shift and click persons on the map to select their entries, then choose **Edit**. You can set their status, medium, rating, year and dates, and add or remove persons, scenes and tags.
+
+To change everything that matches a filter, set it and choose **Edit all of these** in the Filters panel.
+
+## Backing up and restoring
+
+Open **Backup** from the “…” menu, or press **Back up** on Home. Home reminds you when it's been more than 30 days.
+
+| | Includes | Can be restored |
+|---|---|---|
+| **Save full backup** (zip) | Everything, with images and files | Yes |
+| **Save as JSON** | Everything except images and files | Yes |
+| **Save as text** | A readable document | No |
+| **Save as a spreadsheet** | One row per entry, as CSV | No |
+
+Only a full backup keeps your images, so use that one regularly and store a copy somewhere other than this computer.
+
+To restore, use **Choose a backup** and pick one of these:
+
+- **Add what's missing** keeps what's here and adds only what you don't have.
+- **Replace everything** makes your index match the backup exactly. It asks twice, because it can't be undone.
+
+## Questions
+
+**Can I undo something?** Most changes that remove or move things show an **Undo** button for a few seconds. Two can't be undone: removing an image or file from an entry, and replacing everything from a backup. Both ask first.
+
+**I added something and it isn't there.** The view or a filter is probably hiding it, and the message when you added it says so. Try **Everything** in the view menu and **Clear** beside the filters.
+
+**Why isn't this film on the map?** Either no person is named on it, or you haven't started it and you're on My map.
+
+**Do my entries sync between devices?** No. Move them with a full backup.
+
+**How many entries can it hold?** It was tested with 30,000 made-up entries, 13,000 persons and 300 scenes, and every page stayed quick.
+
+**Are there shortcuts?** Escape closes what's open. In the Calendar, the arrow keys move by day and week, and Page Up and Page Down by month.
