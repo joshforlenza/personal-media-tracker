@@ -170,8 +170,8 @@ await step('deleting a scene keeps its entries, and undo restores its clippings'
 });
 await step('the example has clippings and refuses files', async () => {
   const demoPage = await open();
-  await demoPage.click('#demoBtn'); await demoPage.evaluate(() => openBoard('cy'));
-  assert.match(await demoPage.textContent('#boards'), /High tech, low life/);
+  await demoPage.click('#demoBtn'); await demoPage.evaluate(() => openBoard('flu'));
+  assert.match(await demoPage.textContent('#boards'), /Events you could do at home/);
   await demoPage.setInputFiles('#boards input[type=file]', [image('a.png')]);
   assert.match(await demoPage.textContent('#toast'), /can’t be added to the example/);
 });

@@ -62,7 +62,7 @@ await step('a filtered list keeps its numbers, and takes off the right one', asy
 });
 await step('it fits a phone', async () => {
   const p = await start({viewport: {width: 375, height: 740}, isMobile: engine !== 'firefox', hasTouch: true}); await p.click('#demoBtn');
-  for (const f of [() => { curBoard = null; setView('scenes'); }, () => openBoard('cy'), () => { curList = null; setView('lists'); }]) { await p.evaluate(f); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [$('#boards'), $('#lists')].every(e => e.scrollWidth <= e.clientWidth)), true); }
+  for (const f of [() => { curBoard = null; setView('scenes'); }, () => openBoard('flu'), () => { curList = null; setView('lists'); }]) { await p.evaluate(f); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [$('#boards'), $('#lists')].every(e => e.scrollWidth <= e.clientWidth)), true); }
 });
 assert.deepEqual(errors, []);
 await browser.close();

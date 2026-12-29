@@ -70,7 +70,7 @@ await step('Letterboxd likes come along, also for films already here', async () 
 });
 await step('it fits a phone', async () => {
   const p = await start({viewport: {width: 375, height: 740}, isMobile: engine !== 'firefox', hasTouch: true}); await p.click('#demoBtn');
-  for (const f of [() => setView('home'), () => select('entry', 'bla'), () => { select(null); openPerson('brian eno'); }]) { await p.evaluate(f); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [$('#home'), $('#panel'), $('#people')].every(e => e.scrollWidth <= e.clientWidth)), true); }
+  for (const f of [() => setView('home'), () => select('entry', 'jet'), () => { select(null); openPerson('john cage'); }]) { await p.evaluate(f); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [$('#home'), $('#panel'), $('#people')].every(e => e.scrollWidth <= e.clientWidth)), true); }
 });
 assert.deepEqual(errors, []);
 await browser.close();
