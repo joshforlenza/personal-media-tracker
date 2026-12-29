@@ -11,7 +11,7 @@ function place(list){ /* [{id,scenes:[names],creator?,year?}] */
   for(const it of got){const x=by.get(it.id),{id,n,...e}=it;put('entries',id,{...e,creator:e.creator||x.creator||'',year:e.year||x.year||'',scenes:[...new Set((x.scenes||[]).map(sceneNamed))],files:[],createdAt:Date.now()});ids.push(id);tsel.delete(id)}
   return ids}
 let tsel=new Set,tq='',tm='',tshow=120;
-const plural=(n,w)=>n.toLocaleString()+' '+(n===1?w:w.replace(/y$/,'ie')+'s');
+const plural=(n,w)=>n.toLocaleString()+' '+(n===1?w:w.replace(/([^aeiou])y$/,'$1ie')+'s');
 const check=(on,fn,...kids)=>{const c=h('input',{type:'checkbox',checked:on,onchange:()=>fn(c.checked)});return h('label',{class:'row'},c,h('div',{},...kids))};
 const by=x=>[x.creator,x.year,MEDIA[med(x)][0]].filter(Boolean).join(', ');
 function trayPanel(P,bar){
