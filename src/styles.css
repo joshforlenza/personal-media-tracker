@@ -88,7 +88,7 @@ section h3{font-size:15px;margin:0 0 8px;font-weight:700}
 #panel .notes{border-radius:var(--r2);padding:12px 14px;min-height:110px;resize:vertical;field-sizing:content;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .chip{display:flex;align-items:center;border-radius:var(--pill);background:color-mix(in srgb,var(--c) 17%,transparent);font-weight:500}
-.chip button{padding:4px 4px 4px 12px}.chip .x{padding:4px 12px 4px 5px}
+.chip button{padding:4px 4px 4px 12px}.chip.via1{background:color-mix(in srgb,var(--c) 9%,transparent)}.chip.via1 button{padding-right:12px;text-align:left;white-space:normal}.chip.via1 small{display:inline;font-size:12.5px;font-weight:400;color:var(--soft);margin-left:3px;white-space:nowrap}.chip .x{padding:4px 12px 4px 5px}
 .bands{margin:0 0 18px}.conn{padding:7px 0;border-bottom:1px solid var(--hair)}
 .conn div{display:flex;justify-content:space-between;gap:10px}
 .conn .go{font-weight:600}.x{color:var(--soft)}

@@ -57,9 +57,14 @@ function connBox(id,redraw){
     h('div',{class:'chips adds'},slimFind(finder('Find an entry to connect',()=>allEnds(new Set([id,...endLinks(id).map(x=>x.o)])),i=>{connect(id,i);redraw()},v=>{const n=uid();put('entries',n,{title:v,medium:'other',status:'want',scenes:[],files:[],createdAt:Date.now()});connect(id,n);redraw();sayLeftOut([n])},false,[v=>`Create person “${v}”`,v=>{const k=addPersons(v)[0];if(k!==undefined&&'p:'+k!==id){connect(id,'p:'+k);redraw()}}]),'+ Connection'),
       view==='people'?null:plusBtn('Choose on the map',()=>startConnect())))}
 const plusBtn=(t,fn,x={})=>h('button',{class:'plus',disabled:!ready,onclick:fn,...x},t),slimFind=(f,t)=>{f.classList.add('slim');f.querySelector('input').placeholder=t;return f};
+/* Scenes and projects someone is in only through their entries, with how many: worked out here, never saved */
+const viaScenes=k=>{const p=allPeople().get(k),own=new Set(p?.scenes);return d3.rollups((p?.ids||[]).flatMap(i=>scenesOf(S.entries.get(i))).filter(s=>!own.has(s)),v=>v.length,s=>s).sort((a,b)=>b[1]-a[1]||byText(S.scenes.get(a[0]).name,S.scenes.get(b[0]).name))};
+const viaProjects=k=>{const ids=new Set((allPeople().get(k)?.ids||[]).map(i=>'e:'+i)),r=whoHas(k);return ids.size?[...S.projects].filter(([,j])=>!r||!projHas(j,r)).map(([i,j])=>[i,new Set(projItems(j).map(x=>x.ref).filter(x=>ids.has(x))).size]).filter(x=>x[1]):[]};
+const viaChip=(name,n,color,open)=>h('span',{class:'chip via1',style:'--c:'+color},h('button',{onclick:open},name+' ',h('small',{},plural(n,'entry'))));
 function personScenes(k,redraw){
   const has=()=>allPeople().get(k)?.scenes||[],to=scenes=>{setPerson(k,{scenes});refresh();redraw()};
   return h('div',{class:'chips'},...has().map(s=>{const o=S.scenes.get(s);return h('span',{class:'chip',style:'--c:'+col(o.color)},h('button',{onclick:()=>view==='people'?openBoard(s):select('scene',s)},o.name),h('button',{class:'x',disabled:!ready,'aria-label':'Remove from '+o.name,onclick:()=>to(has().filter(x=>x!==s))},'×'))}),
+    ...viaScenes(k).map(([s,n])=>viaChip(S.scenes.get(s).name,n,col(S.scenes.get(s).color),()=>view==='people'?openBoard(s):select('scene',s))),
     slimFind(finder('Add to a scene, or name a new one',()=>[...S.scenes.keys()].filter(s=>!has().includes(s)).map(s=>[s,sceneLabel(s)]),s=>to([...has(),s]),v=>to([...new Set([...has(),sceneNamed(v)])])),'+ Scene'))}
 function personNotes(k,name){
   const ta=h('textarea',{class:'pnotes',value:S.people.get(allPeople().get(k)?.rec)?.notes||'',placeholder:'Notes about them','aria-label':'Notes about them',disabled:!ready,
@@ -141,7 +146,7 @@ function personPage(W,k){
   if(!p)return set(W,h('div',{class:'page'},back,h('h2',{class:'ltitle'},name),h('p',{class:'help'},'There is no one here by that name now.')));
   const ti=personTitle(k,name,'ltitle');
   const show=ids.filter(i=>!q||textHit(S.entries.get(i))),todo=show.filter(i=>!started(S.entries.get(i))).sort((a,b)=>byTitle([0,S.entries.get(a)],[0,S.entries.get(b)])),by=d3.group(show.filter(i=>started(S.entries.get(i))),i=>med(S.entries.get(i))),yr1=i=>relAt(S.entries.get(i))??1e5;
-  const sc=d3.rollups(es.flatMap(scenesOf),v=>v.length,x=>x).sort((a,b)=>b[1]-a[1]),rel=related(k,ids);
+  const rel=related(k,ids);
   const cov=i=>{const e=S.entries.get(i);return h('button',{class:'cov',onclick:()=>select('entry',i)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled',...signs(e)),h('small',{},[e.year,stText(e)].filter(Boolean).join(', ')))};
   set(W,h('div',{class:'page'},back,h('h2',{class:'vh'},'Person'),ti,h('p',{class:'help'},(isGroup('p:'+k)?'Group. ':'')+personSum(es)),
     h('div',{class:'tbar',style:'padding:0 0 6px'},favBtn(k,()=>peopleView(true)),pinBtn('',k),ids.length||p.own?h('button',{class:'link2',onclick:()=>personOnMap(k)},'Show on map'):null),
@@ -151,11 +156,10 @@ function personPage(W,k){
     q&&ids.length&&!show.length?h('p',{class:'help'},'Nothing by them matches.'):null,
     ...bandWork(k).map(([g,x])=>[g,x.filter(i=>!q||textHit(S.entries.get(i)))]).filter(x=>x[1].length).map(([g,x])=>h('section',{class:'sblock'},h('h3',{},'With ',h('button',{class:'plink',onclick:()=>openPerson(keyOf(g))},titleOf(g))),h('div',{class:'shelf'},...x.sort((a,b)=>yr1(a)-yr1(b)).slice(0,40).map(cov)))),
     h('section',{class:'sblock'},h('h3',{},'Notes'),personNotes(k,name)),
-    h('section',{class:'sblock'},h('h3',{},'In scenes themselves'),personScenes(k,()=>peopleView(true))),
+    h('section',{class:'sblock'},h('h3',{},'Scenes'),personScenes(k,()=>peopleView(true))),
     h('div',{class:'sblock'},h('h3',{class:'vh'},'Thoughts and quotes'),jotList('',k),mentList('',k,()=>peopleView(true))),
-    h('section',{class:'sblock'},h('h3',{},'In projects'),projBox('',k,()=>peopleView(true))),
+    h('section',{class:'sblock'},h('h3',{},'Projects'),projBox('',k,()=>peopleView(true))),
     h('div',{class:'sblock'},connBox('p:'+k,()=>peopleView(true))),
-    sc.length?h('section',{class:'sblock'},h('h3',{},'Scenes of their entries'),h('div',{class:'chips'},...sc.map(([i,n])=>h('span',{class:'chip',style:'--c:'+col(S.scenes.get(i).color)},h('button',{style:'padding-right:12px',onclick:()=>openBoard(i)},`${S.scenes.get(i).name} ${n}`))))):null,
     rel.length?h('section',{class:'sblock'},h('h3',{},'Related persons'),...rel.slice(0,20).map(([r,x])=>h('button',{class:'prow',onclick:()=>openPerson(r)},h('b',{},personName(r)),h('small',{},[...x.why].join(', '))))):null,
     h('section',{class:'sblock pedit'},h('h3',{},'Add or tidy up'),
       finder('Add something by them',()=>[...S.entries].filter(([,e])=>!personKeys(e).includes(k)).map(([i,e])=>[i,named(e),e.creator?', '+e.creator:'']),i=>{const e=S.entries.get(i);put('entries',i,{...e,creator:[...peopleOf(e),name].join('; ')});refresh();peopleView(true);toast(`Added ${name} to “${e.title||'Untitled'}”.`,()=>{if(S.entries.has(i)){put('entries',i,{...S.entries.get(i),creator:e.creator});refresh();peopleView(true)}})},v=>newEntry({title:v})),

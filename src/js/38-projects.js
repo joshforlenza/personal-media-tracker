@@ -105,9 +105,10 @@ function delProject(id){
   flush();const j=S.projects.get(id),was=demo,at=layouts['j.'+id];if(lens==='j.'+id)setLens(demo?'all':'mine');drop('projects',id);delete layouts['j.'+id];if(!demo)keepLayout('j.'+id);curProj=null;refresh();projectsView(true);
   toast(`Deleted “${j.name||'Untitled project'}”. What was in it is still in your library.`,()=>{if(was!==demo)return;put('projects',id,j);if(at){layouts['j.'+id]=at;if(!demo)keepLayout('j.'+id)}refresh();projectsView(true)})}
 /* ---------- from elsewhere: which projects something is in ---------- */
-/* get gives its ref, make too but making a person's record first. redraw runs after a change */
-function projChips(get,make,redraw){
+/* get gives its ref, make too but making a person's record first. redraw runs after a change. via: projects a person is in through entries */
+function projChips(get,make,redraw,via=[]){
   const r=get(),mine=[...S.projects].filter(([,j])=>r&&projHas(j,r)),done=(id,name)=>{toProject(id,[make()]);refresh();redraw();toast(`Added to ${name}.`)};
   return h('div',{class:'chips'},...mine.map(([i,j])=>h('span',{class:'chip',style:'--c:var(--loose)'},h('button',{onclick:()=>openProject(i)},j.name||'Untitled project'),h('button',{class:'x',disabled:!ready,'aria-label':'Take out of '+j.name,onclick:()=>{flush();const was=demo,old=S.projects.get(i);setProj(i,{sections:old.sections.map(s=>({...s,items:s.items.filter(x=>x.ref!==r)}))});refresh();redraw();toast('Taken out of the project.',()=>{if(was===demo&&S.projects.has(i)){put('projects',i,old);refresh();redraw()}})}},'×'))),
+    ...via.map(([i,n])=>viaChip(S.projects.get(i).name||'Untitled project',n,'var(--loose)',()=>openProject(i))),
     slimFind(finder('Add to a project, or name a new one',()=>[...S.projects].filter(([i])=>!mine.some(x=>x[0]===i)).map(([i,j])=>[i,j.name||'Untitled project']),i=>done(i,S.projects.get(i).name),v=>done(newProject(v),v)),'+ Project'))}
-const projBox=(ref,key,redraw=renderPanel)=>h('section',{class:'flat projs'},h('h3',{class:'vh'},'Projects'),projChips(()=>key?whoHas(key):ref,()=>key?whoRef(key):ref,redraw));
+const projBox=(ref,key,redraw=renderPanel)=>h('section',{class:'flat projs'},h('h3',{class:'vh'},'Projects'),projChips(()=>key?whoHas(key):ref,()=>key?whoRef(key):ref,redraw,key==null?[]:viaProjects(key)));
