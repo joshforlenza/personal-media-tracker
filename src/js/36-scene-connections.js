@@ -25,7 +25,7 @@ function boardTies(id){
 /* one on its own, opened from the map or a path */
 function sceneTiePanel(P,bar){
   const x=sceneTie(sel.id);if(!x)return;const go=s=>h('button',{class:'go',onclick:()=>select('scene',s)},sceneName(s));
-  set(P,bar,h('h2',{class:'big duo'},go(x.a),h('span',{},'and'),go(x.b)),h('section',{class:'conns'},h('h3',{},'How they’re connected'),h('div',{class:'conn'},tieNote(x.id))),h('button',{class:'del',disabled:!ready,onclick:()=>cutTie(x.id)},'Remove connection'))}
+  set(P,bar,h('h2',{class:'big duo'},go(x.a),h('span',{},'and'),go(x.b)),h('section',{class:'conns'},h('h3',{},'How they’re connected'),h('div',{class:'conn'},tieNote(x.id))),h('div',{class:'loves'},pinBtn('c:'+x.id)),projBox('c:'+x.id),h('button',{class:'del',disabled:!ready,onclick:()=>cutTie(x.id)},'Remove connection'))}
 /* On the map: from one zone to the other where they're nearest, reaching a little into both. Worked out again when an outline changes */
 const tieLines=new Map;
 function tieLine(x,A,B){

@@ -41,7 +41,7 @@ function planNew(d){
   setPlan(id,d);homeView(true);toast(d?`Planned “${S.entries.get(id).title||'Untitled'}”.${view==='cal'&&!planShown(id,S.entries.get(id))?' It doesn’t match this view or its filters.':view==='home'&&planGroup(d)===3?' It’s in Up next.':''}`:'Plan removed.',()=>{if(was===demo&&S.entries.has(id)){undo();homeView(true)}})}
 function homeView(force){
   if(view!=='home')return;const H=$('#home'),on=document.activeElement,had=H.contains(on);
-  H.hidden=!S.entries.size&&!S.scenes.size&&!S.people.size&&!S.tray.size;if(H.hidden)return;
+  H.hidden=!S.entries.size&&!S.scenes.size&&!S.people.size&&!S.tray.size&&!S.projects.size;if(H.hidden)return;
   if(!force&&had&&on.tagName==='INPUT')return;
   const top=H.scrollTop,key=had&&on.dataset.k;
   const all=[...S.entries],sub=e=>[e.creator,e.year].filter(Boolean).join(', '),btn=(k,t,fn,c='quiet',x={})=>h('button',{class:c,'data-k':k,disabled:!ready,onclick:fn,...x},t);
@@ -70,8 +70,8 @@ function homeView(force){
       recent.length?h('section',{},h('h2',{},'Recently finished'),h('div',{class:'shelf'},...recent.map(([id,e])=>h('button',{class:'cov','data-k':'rec'+id,onclick:()=>select('entry',id)},h('span',{class:'artb'},art(e,true)),h('b',{},e.title||'Untitled'),h('small',{},finText(e))))),btn('diary','Open the diary',()=>setView('diary'),'mini more')):null,
       best.length?h('section',{},h('h2',{},'Favorites'),h('div',{class:'shelf favs'},...best.slice(0,homeAll.has('fav')?best.length:12).map(favCard)),best.length>12&&!homeAll.has('fav')?btn('allfav',`Show all ${best.length.toLocaleString()}`,()=>{homeAll.add('fav');homeView(true)},'mini more'):null):null,
       recentActs()].filter(Boolean);
-    duo=past.length>0;
-    body=[...(duo?[todo.filter(Boolean),past].map(x=>h('div',{class:'hcol'},...x)).concat(h('div',{class:'hwide'})):todo),
+    duo=past.length>0;const pinBox=pinnedBox();
+    body=[pinBox,...(duo?[todo.filter(Boolean),past].map(x=>h('div',{class:'hcol'},...x)).concat(h('div',{class:'hwide'})):todo),
       h('div',{class:'hfoot'},allPeople().size?btn('people','All persons',()=>openPerson(null),'link2'):null,tn?btn('tray',`${plural(tn,'entry')} in your tray`,()=>select('tray','all'),'link2'):null,demo?null:btn('imp','Import',()=>select('import','new'),'link2 phone'),
         demo||!local?null:h('p',{class:late?'late':''},last?days<1?'Backed up today.':`Last full backup ${plural(days,'day')} ago.`:'You haven’t saved a full backup yet.',late?' Your index is stored only in this browser.':''),
         demo?null:btn('back','Back up',()=>select('backup','all')))]}

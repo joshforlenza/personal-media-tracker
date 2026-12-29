@@ -6,7 +6,7 @@ const addBox=$('#addBox');
 function openAdd(){
   if(!ready||addBox.open)return;const at=sel?.t==='scene'?sel.id:view==='scenes'?curBoard:null;addM='';addS='want';addTo=at&&S.scenes.has(at)?[{id:at}]:[];$('#addIn').value='';$('#addSaid').textContent='';
   addWho=sel?.t==='person'?[personName(sel.id)]:view==='people'&&curPerson!==null?[curName]:[];
-  const w=view==='lists'&&S.lists.has(curList)?'Goes on the list “'+(S.lists.get(curList).name||'Untitled list')+'”':'';addBy=w;
+  const w=view==='lists'&&S.lists.has(curList)?'Goes on the list “'+(S.lists.get(curList).name||'Untitled list')+'”':view==='projects'&&!sel&&S.projects.has(curProj)?'Goes in the project “'+(S.projects.get(curProj).name||'Untitled project')+'”':'';addBy=w;
   drawAdd();closeMore();addBox.showModal();$('#addIn').focus()}
 function drawAdd(){
   const pick=(box,list,now,set)=>$(box).replaceChildren(...list.map(([v,t])=>h('button',{type:'button','aria-pressed':String(now()===v),onclick:e=>{set(v);for(const b of $(box).children)b.setAttribute('aria-pressed',String(b===e.currentTarget&&now()===v))}},t)));
@@ -23,7 +23,7 @@ function addFrom(v){
   const typed=$('#addWho input')?.value||'';if(typed.trim()&&addM!=='person')addWho=[...addWho,...isNew1(addWho,typed)];
   let u=null;try{u=/^https?:\/\//i.test(v)?new URL(v):null}catch{}
   const scenes=[...new Set(addTo.map(x=>x.id||sceneNamed(x.name)))].filter(i=>S.scenes.has(i));
-  if(addM==='person'){const had=allPeople(),ks=addPersons(v,scenes),old=ks.length===1&&had.has(ks[0]);if(!ks.length)return;refresh();select('person',ks[0]);if(old)toast(`“${personName(ks[0])}” was already here.`);else if(view==='map'&&!nodes.some(x=>x.key===ks[0]))toast(`Added, but not in “${lensName()}”.`,()=>personOnMap(ks[0]),null,'Show them');return}
+  if(addM==='person'){const had=allPeople(),ks=addPersons(v,scenes),old=ks.length===1&&had.has(ks[0]);if(!ks.length)return;if(view==='projects'&&!sel&&S.projects.has(curProj))toProject(curProj,ks.map(whoRef));refresh();select('person',ks[0]);if(old)toast(`“${personName(ks[0])}” was already here.`);else if(view==='map'&&!nodes.some(x=>x.key===ks[0]))toast(`Added, but not in “${lensName()}”.`,()=>personOnMap(ks[0]),null,'Show them');return}
   return newEntry({...(u?{title:decodeURIComponentSafe(u),url:v}:{title:v}),medium:addM||(u?'article':'other'),status:addS,scenes,creator:addWho.join('; ')})}
 $('#add').onsubmit=e=>{
   e.preventDefault();const v=$('#addIn').value.trim(),more=addAfter;addAfter=false;if(!v)return $('#addIn').focus();

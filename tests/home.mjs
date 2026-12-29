@@ -169,7 +169,7 @@ await step('the two columns end level, whichever side has more', async () => {
   const level = async () => { const [a, b] = await ends(); assert.ok(Math.abs(a - b) <= 1, a + ' and ' + b); };
   await p.evaluate(() => setView('home'));
   await level(); assert.deepEqual(await below(), ['Recent activity']);
-  assert.deepEqual(await p.locator('#home h2').allTextContents(), ['In progress', 'Coming up', 'Recently finished', 'Favorites', 'Recent activity']);
+  assert.deepEqual(await p.locator('#home h2').allTextContents(), ['Pinned', 'In progress', 'Coming up', 'Recently finished', 'Favorites', 'Recent activity']);
   await p.evaluate(() => { for (let i = 0; i < 6; i++) put('entries', 'q' + i, {title: 'Plan ' + i, medium: 'film', status: 'want', scenes: [], files: [], planned: today(), createdAt: 1}); refresh(); });
   assert.deepEqual(await below(), []); await level(); // a long left side takes it back
   await p.locator('#home [data-k=act]').focus();

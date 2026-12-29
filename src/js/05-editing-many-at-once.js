@@ -26,12 +26,14 @@ function bulkPanel(P,bar){
     refresh();renderPanel();toast(`Updated ${plural(ids.length,'entry')}.`,()=>{if(was!==demo)return;before.forEach(([i,e])=>S.entries.has(i)&&put('entries',i,e));refresh();if(sel?.t==='bulk')renderPanel()})};
   const del=()=>{const before=ids.map(i=>[i,S.entries.get(i)]),ls=[...S.links].filter(([,l])=>bsel.has(l.a)||bsel.has(l.b)),was=demo;ids.forEach(i=>drop('entries',i));ls.forEach(([i])=>drop('links',i));bsel.clear();select(null);refresh();
     toast(`Deleted ${plural(ids.length,'entry')}.`,()=>{if(was!==demo)return;before.forEach(([i,e])=>put('entries',i,e));ls.forEach(([i,l])=>put('links',i,l));refresh()},()=>{if(!was&&assets)before.forEach(([,e])=>(e.files||[]).forEach(f=>assets.delete(f.id).catch(()=>{})))})};
+  const toP=(i,name)=>{const n=toProject(i,ids.map(x=>'e:'+x));toast(n?`Added ${plural(n,'entry')} to ${name}.`:'Already in that project.');refresh();renderPanel()};
   set(P,bar,h('h2',{class:'big'},`Edit ${plural(ids.length,'entry')}`),h('p',{class:'help'},es.slice(0,4).map(e=>e.title||'Untitled').join(', ')+(es.length>4?` and ${es.length-4} more`:'')),
     h('div',{class:'two'},lab('Status',st),lab('Medium',me),lab('Rating',ra),lab('Year',ye),lab('Add to diary, finished on',fi),lab('Planned for',pl),lab('Like',li),lab('Favorite',fa)),
     h('section',{},h('h3',{},'Add persons'),wbox),
     h('section',{},h('h3',{},'Add to scenes'),chips,f),
     ...words.map(w=>w.adder),
     h('section',{},h('h3',{},'Add to a list'),listFinder(ids,()=>renderPanel())),
+    h('section',{},h('h3',{},'Add to a project'),finder('Add to a project, or name a new one',()=>[...S.projects].map(([i,j])=>[i,j.name||'Untitled project']),i=>toP(i,S.projects.get(i).name),v=>toP(newProject(v),v))),
     cnt.size?h('section',{},h('h3',{},'Take out of scenes'),h('div',{class:'opt'},...[...cnt].sort((a,b)=>b[1]-a[1]).map(([s,n])=>{const b=h('button',{'aria-pressed':'false',style:'--c:'+col(S.scenes.get(s).color),onclick:()=>{rem.has(s)?rem.delete(s):rem.add(s);b.setAttribute('aria-pressed',String(rem.has(s)))}},S.scenes.get(s).name,h('i',{},String(n)));return b}))):null,
     wcnt.size?h('section',{},h('h3',{},'Take off persons'),h('div',{class:'opt'},...[...wcnt].sort((a,b)=>b[1]-a[1]).slice(0,40).map(([k,n])=>{const b=h('button',{'aria-pressed':'false',onclick:()=>{wrem.has(k)?wrem.delete(k):wrem.add(k);b.setAttribute('aria-pressed',String(wrem.has(k)))}},personName(k),h('i',{},String(n)));return b}))):null,
     ...words.map(w=>w.taker),

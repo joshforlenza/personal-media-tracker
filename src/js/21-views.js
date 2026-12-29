@@ -2,9 +2,9 @@
 /* ---------- views: a named set of filters with its own map ---------- */
 const BUILT={mine:'My map',want:STATUS.want,all:'Everything'},ONE=['mediums','status','decade','rating','source']; /* groups where an entry has a single value */
 let viewEdit=null; /* the view whose filters are being changed */
-const lensName=(i=lens)=>BUILT[i]||S.views.get(i)?.name||'Untitled view';
+const lensName=(i=lens)=>BUILT[i]||projLens(i)&&(S.projects.get(projLens(i)).name||'Untitled project')||S.views.get(i)?.name||'Untitled view';
 const started=e=>(e.status||'want')!=='want',known=e=>started(e)||dates(e).length>0; /* known: started, or finished before and wanted again */
-function inView(id,e){return lens==='all'||(lens==='mine'?known(e):lens==='want'?!started(e):S.views.has(lens)&&fits(id,e,S.views.get(lens)))}
+function inView(id,e){return lens==='all'||(lens==='mine'?known(e):lens==='want'?!started(e):S.views.has(lens)?fits(id,e,S.views.get(lens)):!!projLens()&&projSet().own.has(id))}
 function fits(id,e,v){
   if(v.mediums?.length&&!inMedia(m=>v.mediums.includes(m),med(e)))return false;
   for(const k in v.filters||{})if(GROUPS[k]&&v.filters[k].length&&!GROUPS[k][1](id,e).some(x=>(k==='creator'?peopleWanted(v.filters[k]):v.filters[k]).includes(x)))return false;
@@ -14,11 +14,12 @@ function setLens(id,temporary){
   savePos();if(route)endRoute();focus=null;if(!temporary)viewEdit=null;
   lens=id;loadPos();if(!demo&&!temporary)try{localStorage.setItem('view',id)}catch{}
   wipe();TL=null;ppy={};stYear=null;refresh();bars();if(sel?.t==='filter')renderPanel()}
-function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)){lens='mine';viewEdit=null;loadPos();wipe()}}
+function fixLens(){if(ready&&!BUILT[lens]&&!S.views.has(lens)&&!projLens()){lens='mine';viewEdit=null;loadPos();wipe()}}
 const currentFilters=()=>({mediums:[...mediums],filters:Object.fromEntries(Object.entries(flt).filter(x=>x[1].size).map(([k,x])=>[k,k==='creator'?[...x].map(personName):[...x]])),q});
 function loadFilters(v){clearFilters();for(const m of v.mediums||[]){mediums.add(m);$(`#key [data-m=${m}]`)?.setAttribute('aria-pressed','true')}for(const k in v.filters||{})if(flt[k])(k==='creator'?peopleWanted(v.filters[k]):v.filters[k]).forEach(x=>flt[k].add(x));q=v.q||'';$('#search').value=q}
 /* The filters on top of the open view, as one set. Returns a message when they can't be written as one */
 function combined(){
+  if(projLens())return'A project can’t be part of a view. Choose Everything first.';
   const now=currentFilters(),base=lens==='mine'?{filters:{status:['progress','done']}}:lens==='want'?{filters:{status:['want']}}:S.views.get(lens)||{},out={mediums:[],filters:{},q:now.q||base.q||''};
   if(now.q&&base.q&&now.q!==base.q)return'This view already has a search. Use “Edit its filters” to change it.';
   for(const k of['mediums',...Object.keys(GROUPS)]){const get=v=>{const l=(k==='mediums'?v.mediums:v.filters?.[k])||[];return k==='creator'?peopleWanted(l):l},a=get(base),b=get(now);let r=a.length?a:b;
@@ -35,8 +36,8 @@ function delView(id){flush();const v=S.views.get(id),was=demo,at=layouts[id];set
   toast(`Deleted “${v.name||'Untitled view'}”. Its entries are still here.`,()=>{if(was!==demo)return;put('views',id,v);if(at){layouts[id]=at;if(!demo)keepLayout(id)}setLens(id)})}
 let menuSig='';
 function lensMenu(){
-  const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),now=JSON.stringify(own);
-  if(now!==menuSig||!s.options.length){menuSig=now;s.replaceChildren(...Object.entries(BUILT).map(([i,n])=>h('option',{value:i},n)),...own.map(([i,n])=>h('option',{value:i},n)),h('option',{value:'+'},'New view…'))}
+  const s=$('#lens'),own=[...S.views].map(([i,v])=>[i,v.name||'Untitled view']).sort((a,b)=>a[1].localeCompare(b[1])),js=[...S.projects].map(([i,j])=>['j.'+i,j.name||'Untitled project']).sort((a,b)=>byText(a[1],b[1])),now=JSON.stringify([own,js]);
+  if(now!==menuSig||!s.options.length){menuSig=now;s.replaceChildren(...Object.entries(BUILT).map(([i,n])=>h('option',{value:i},n)),...own.map(([i,n])=>h('option',{value:i},n)),...(js.length?[h('optgroup',{label:'Projects'},...js.map(([i,n])=>h('option',{value:i},n)))]:[]),h('option',{value:'+'},'New view…'))}
   s.value=lens;
   const n=lens==='mine'&&(view==='map'||view==='list')?[...S.entries.values()].filter(e=>!known(e)).length:0;$('#wantBtn').hidden=!n;$('#wantBtn').textContent=n.toLocaleString()+' not started';
   const u=view==='map'&&!focus?nameless().length:0;$('#noneBtn').hidden=!u;$('#noneBtn').textContent=u.toLocaleString()+' without a person'}
