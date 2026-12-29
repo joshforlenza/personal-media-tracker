@@ -44,7 +44,7 @@ function homeView(force){
   const all=[...S.entries],sub=e=>[e.creator,e.year].filter(Boolean).join(', '),btn=(k,t,fn,c='quiet',x={})=>h('button',{class:c,'data-k':k,disabled:!ready,onclick:fn,...x},t);
   const row=(id,e,when,acts)=>h('div',{class:'hrow'},h('div',{},h('button',{class:'go','data-k':'go'+id,onclick:()=>select('entry',id)},e.title||'Untitled'),h('small',{},[sub(e),when].filter(Boolean).join('. '))),h('div',{class:'hacts'},...acts));
   const some=(k,list,cap,draw)=>[...(homeAll.has(k)?list:list.slice(0,cap)).map(draw),!homeAll.has(k)&&list.length>cap?btn('all'+k,`Show all ${list.length.toLocaleString()}`,()=>{homeAll.add(k);homeView(true)},'mini'):null].filter(Boolean);
-  const fin=(id,e,p)=>btn(p+'fin'+id,'Finished today',()=>finishToday(id),'quiet',{'aria-label':'Finished '+(e.title||'Untitled')+' today'});
+  const fin=(id,e,p)=>btn(p+'fin'+id,'Finished today',()=>finishToday(id),'quiet',{'aria-label':'Finished today: '+(e.title||'Untitled')});
   let body;
   if(q){
     const E=all.filter(([,e])=>textHit(e)).sort((a,b)=>(a[1].title||'').localeCompare(b[1].title||'')),T=trayItems().filter(x=>matches(x.title,x.creator,x.year,x.source,STATUS[x.status]));

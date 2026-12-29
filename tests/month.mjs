@@ -1,8 +1,8 @@
 // Checks the month view: which day things land on, loose dates, views, planning, dragging, keyboard and phone.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import assert from 'node:assert/strict';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 // The clock is fixed so that "today" is Tuesday 14 March 2028, in a leap year

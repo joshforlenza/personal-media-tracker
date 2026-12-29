@@ -4,7 +4,7 @@ Single-page app, plain JavaScript, no framework. Read README.md for what it does
 
 ## Commands
 - `npm run build` joins `src/` into `dist/`
-- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs` and `tests/people.mjs` (needs `npx playwright install chromium` once)
+- `npm test` builds, then runs `tests/smoke.mjs`, `tests/paths.mjs`, `tests/letterboxd.mjs`, `tests/home.mjs`, `tests/views.mjs`, `tests/boards.mjs`, `tests/look.mjs`, `tests/tags.mjs`, `tests/month.mjs`, `tests/people.mjs`, `tests/saving.mjs` and `tests/keyboard.mjs` (needs `npx playwright install chromium` once). `BROWSER=firefox npm test` and `BROWSER=webkit npm test` run them in Firefox and in Safari's engine, once those are installed the same way
 
 ## Layout
 - `src/index.html`: markup with `<!-- build:x -->` slots
@@ -40,6 +40,9 @@ Rules that are easy to break:
 - `route` (the open path) is worked out by `findPath` on each `refresh()` and never saved. Fewest looser (shared scene) steps first, then fewest steps, then smaller scenes, then more notes
 - A connection's note may read only one way and the app doesn't record which, so show it between the two titles without an arrow
 - Scene names on the map are placed by `sizeNames`, which moves a name up when it would cover another
+- A save that fails goes to `lost`, which is tried again and must be treated like `queue`: never overwrite those keys from storage
+- Files are stored as Blobs, or as `{bytes, type}` where the browser refuses (Safari's private windows). Read them only through `getBlob` and `fileUrl`
+- Focus is kept by `26-focus.js`, which watches for the focused element going away. New pages need adding to `BOXES`, and to `pageOf` if they show different things
 - `node.ring`, `fill` and `out` are drawn only by `glyph()`
 
 ## Storage
@@ -69,7 +72,7 @@ The app was first called Media index. These still say `media-index` on purpose: 
 - Letterboxd was checked against a real export of about 4,500 films (December 2026). The other importers were tested only with made-up files in each service's format
 - Letterboxd exports have no directors, so those films are on no one's page until By is filled in
 - Letterboxd lists, likes and tags are skipped without saying so
-- Tested only in Chromium, not Safari or Firefox
+- Tested in Chromium, Firefox and WebKit (Safari's engine), but not in Safari itself, on a real phone, or with a screen reader
 - Tried with about 1,600 entries on the map and 2,900 in the tray; at 4,500 on the map, the first layout takes about 2 seconds
 
 ## Next ideas

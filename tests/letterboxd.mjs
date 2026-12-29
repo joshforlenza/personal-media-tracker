@@ -1,5 +1,5 @@
 // Imports a zip laid out like a real Letterboxd export (December 2026). Every film in it is invented.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import JSZip from 'jszip';
 import assert from 'node:assert/strict';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
@@ -22,7 +22,7 @@ const files = {
 const zip = new JSZip;
 for (const [name, text] of Object.entries(files)) zip.file(name, text);
 const upload = {name: 'letterboxd-someone.zip', mimeType: 'application/zip', buffer: await zip.generateAsync({type: 'nodebuffer'})};
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const page = await (await browser.newContext({offline: true})).newPage();
 page.setDefaultTimeout(8000);

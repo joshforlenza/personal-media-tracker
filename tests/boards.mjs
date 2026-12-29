@@ -1,12 +1,12 @@
 // Checks scene boards: blocks, clippings, order, covers, and that backups keep board images.
-import {chromium} from 'playwright';
+import {chosen, engine} from './browser.mjs';
 import JSZip from 'jszip';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const url = new URL('../dist/personal-media-tracker-local.html', import.meta.url).href;
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const image = name => ({name, mimeType: 'image/png', buffer: png});
-const browser = await chromium.launch();
+const browser = await chosen.launch();
 const errors = [];
 const step = async (name, fn) => { await fn(); console.log('ok  ' + name); };
 const open = async (options = {}) => {
@@ -54,10 +54,12 @@ await step('notes, links and images can be written, pasted and dropped', async (
   await board.getByLabel('Write a note or paste a link').fill('');
   await page.evaluate(bytes => {
     const make = name => { const d = new DataTransfer; d.items.add(new File([new Uint8Array(bytes)], name, {type: 'image/png'})); return d; };
+    // Firefox gives a scripted paste an empty clipboard, so it is set by hand
+    const paste = d => { const e = new Event('paste', {bubbles: true, cancelable: true}); Object.defineProperty(e, 'clipboardData', {value: d}); return e; };
     document.activeElement.blur();
-    dispatchEvent(new ClipboardEvent('paste', {clipboardData: make('pasted.png'), cancelable: true}));
+    dispatchEvent(paste(make('pasted.png')));
     document.querySelector('#boards .grid').dispatchEvent(new DragEvent('drop', {dataTransfer: make('dropped.png'), bubbles: true, cancelable: true}));
-    const t = new DataTransfer; t.setData('text/plain', 'Pasted words'); document.body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: t, bubbles: true, cancelable: true}));
+    const t = new DataTransfer; t.setData('text/plain', 'Pasted words'); document.body.dispatchEvent(paste(t));
   }, [...png]);
   await page.waitForFunction(() => clipsOf(S.scenes.get('noir')).length === 7);
   assert.deepEqual((await clips()).map(c => c[1]).sort(), ['One lamp', 'Pasted words', 'a.png', 'b.png', 'dropped.png', 'https://example.com/page', 'pasted.png']);

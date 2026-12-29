@@ -3,6 +3,10 @@ let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,v
 let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='home',q='',mediums=new Set;
 const queue=new Map,running=new Set,uid=()=>crypto.randomUUID().slice(0,18);
 const pair=(a,b)=>[a,b].sort().join('~');
+/* changes that couldn't be saved: kept here, and tried again after the next save that works or when asked */
+const lost=new Map;let lostNote=false;
+function retryLost(){for(const[k,d]of lost)if(!queue.has(k))queue.set(k,d);lost.clear();pump()}
+function sayLost(){if(lost.size){lostNote=true;note(`${lost.size===1?'A change isn’t':lost.size.toLocaleString()+' changes aren’t'} saved yet. Keep this page open.`,'Try again',retryLost)}else if(lostNote){lostNote=false;note()}}
 function put(c,id,data){S[c].set(id,data);if(!demo&&db){queue.set(c+'/'+id,data);pump(c+'/'+id)}}
 function drop(c,id){S[c].delete(id);if(!demo&&db){queue.set(c+'/'+id,null);pump(c+'/'+id)}}
 let failed=0;
@@ -11,15 +15,15 @@ async function pump(k){
   if(running.size>=4)return; /* a few saves at once; the rest wait their turn */
   if(!k||!queue.has(k))k=[...queue.keys()].find(x=>!running.has(x));
   if(!k)return;
-  const d=queue.get(k);queue.delete(k);running.add(k);
+  const d=queue.get(k);queue.delete(k);lost.delete(k);running.add(k);let ok=false;
   for(let n=0;;n++){
-    try{const r=db.doc(k);await(d===null?r.delete():r.set(JSON.parse(JSON.stringify(d))));break}
+    try{const r=db.doc(k);await(d===null?r.delete():r.set(JSON.parse(JSON.stringify(d))));ok=true;break}
     catch(e){if(n<5&&(e.code==='resource_exhausted'||e.code==='unavailable')&&!queue.has(k)){await new Promise(z=>setTimeout(z,800*2**n+Math.random()*400));continue}
-      if(queue.has(k))break;failed++;toast(e.code==='invalid_argument'?'That change wasn’t saved. You need edit access to change this index.':`${failed===1?'A change wasn’t':failed+' changes weren’t'} saved. ${e.message||''}`);break}
+      if(queue.has(k))break;if(e.code!=='invalid_argument'){lost.set(k,d);sayLost();break}failed++;toast(e.code==='invalid_argument'?'That change wasn’t saved. You need edit access to change this index.':`${failed===1?'A change wasn’t':failed+' changes weren’t'} saved. ${e.message||''}`);break}
   }
-  running.delete(k);pump();pump();
+  running.delete(k);if(ok&&(lost.size||lostNote)){if(lost.size)retryLost();else sayLost()}pump();pump();
 }
-addEventListener('beforeunload',e=>{if(queue.size||running.size)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(queue.size||running.size||lost.size)e.preventDefault()});
 let echo;
 async function boot(){
   const host=window.claude&&claude.use,use=n=>claude.use(n).catch(()=>null);
@@ -30,8 +34,8 @@ async function boot(){
   const got=new Set;
   for(const c of Object.keys(S))db.collection(c).onSnapshot(s=>{
     const T=(demo?saved:S)[c],seen=new Set;
-    for(const d of s.docs){seen.add(d.id);const k=c+'/'+d.id;if(!queue.has(k)&&!running.has(k)&&!timers.has(k))T.set(d.id,structuredClone(d.data()))}
-    for(const id of[...T.keys()]){const k=c+'/'+id;if(!seen.has(id)&&!queue.has(k)&&!running.has(k)&&!timers.has(k))T.delete(id)}
+    for(const d of s.docs){seen.add(d.id);const k=c+'/'+d.id;if(!queue.has(k)&&!running.has(k)&&!timers.has(k)&&!lost.has(k))T.set(d.id,structuredClone(d.data()))}
+    for(const id of[...T.keys()]){const k=c+'/'+id;if(!seen.has(id)&&!queue.has(k)&&!running.has(k)&&!timers.has(k)&&!lost.has(k))T.delete(id)}
     if(!s.metadata.fromCache)got.add(c);
     if(got.size===Object.keys(S).length&&!ready){ready=true;clearTimeout(slow);unlock()}
     if(!demo){clearTimeout(echo);echo=setTimeout(()=>{if(!demo)refresh(true)},120)}

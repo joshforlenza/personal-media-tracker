@@ -61,7 +61,7 @@ function personPage(W,k){
   const show=ids.filter(i=>!q||textHit(S.entries.get(i))),by=d3.group(show,i=>med(S.entries.get(i))),yr1=i=>relAt(S.entries.get(i))??1e5;
   const sc=d3.rollups(es.flatMap(scenesOf),v=>v.length,x=>x).sort((a,b)=>b[1]-a[1]),rel=related(k,ids);
   const cov=i=>{const e=S.entries.get(i);return h('button',{class:'cov',onclick:()=>select('entry',i)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},[e.year,e.status!=='done'?STATUS[e.status||'want']:''].filter(Boolean).join(', ')))};
-  set(W,h('div',{class:'page'},back,ti,h('p',{class:'help'},personSum(es)),
+  set(W,h('div',{class:'page'},back,h('h2',{class:'vh'},'Person'),ti,h('p',{class:'help'},personSum(es)),
     h('div',{class:'tbar',style:'padding:0 0 6px'},ids.length?h('button',{class:'link2',onclick:()=>showPeople(k,'map')},'Show on map'):null),
     ...Object.keys(MEDIA).filter(m=>by.has(m)).map(m=>h('section',{class:'sblock'},h('h3',{},MEDIA[m][0]),h('div',{class:'shelf'},...by.get(m).sort((a,b)=>yr1(a)-yr1(b)||(S.entries.get(a).title||'').localeCompare(S.entries.get(b).title||'')).map(cov)))),
     q&&!show.length?h('p',{class:'help'},'Nothing by them matches.'):null,

@@ -65,7 +65,7 @@ function backupPanel(P,bar){
   let last=0;try{last=+localStorage.getItem('backedUp')}catch{}
   const can=local||!window.claude||saver,opt=(t,d,fn,main)=>h('div',{class:'choice'},h('button',{class:main?'solid':'quiet',disabled:!ready||!can||!(S.entries.size||S.tray.size),onclick:fn},t),h('p',{class:'help'},d));
   const file=h('input',{type:'file',hidden:true,accept:'.zip,.json',onchange:()=>file.files[0]&&openBackup(file.files[0])});
-  set(P,bar,h('h2',{class:'big'},'Backup'),h('p',{class:'help'},(local?'Your index is stored only in this browser on this device, so clearing the browser’s data would erase it. ':'')+(last?`Last full backup: ${new Date(last).toLocaleDateString([],{dateStyle:'long'})}.`:'No full backup saved from this browser yet.')),
+  set(P,bar,h('h2',{class:'big'},'Backup'),h('p',{class:'help'},(local?'Your index is stored only in this browser on this device, so clearing the browser’s data would erase it. '+(kept===false?'The browser may also clear it if this device runs low on space, so back up often. ':''):'')+(last?`Last full backup: ${new Date(last).toLocaleDateString([],{dateStyle:'long'})}.`:'No full backup saved from this browser yet.')),
     opt('Save full backup','A .zip with everything, including images and files.',fullBackup,true),
     h('section',{},h('h3',{},'Use your data elsewhere'),
       opt('Save as JSON','Everything except the images and files themselves. For other programs, and it can be restored here.',()=>saveFile(`personal-media-tracker-${today()}.json`,JSON.stringify(asData(),null,2),'application/json')),
