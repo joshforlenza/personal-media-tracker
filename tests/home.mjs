@@ -147,6 +147,40 @@ await step('text and spreadsheet exports include plans', async () => {
   assert.match(await page.evaluate(() => asText()), /planned for/);
   assert.match(await page.evaluate(() => asTable()), /Finished,Planned,Scenes[\s\S]*2090-04/);
 });
+await step('two columns where there is room, one where there is not', async () => {
+  const wide = await open({viewport: {width: 1440, height: 860}, reducedMotion: 'reduce'}), cols = () => wide.evaluate(() => [...document.querySelectorAll('#home .hcol')].map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+  await wide.evaluate(() => { put('entries', 'a', {title: 'Planned', medium: 'film', status: 'want', scenes: [], files: [], planned: today(), createdAt: 1}); hush(); refresh(); });
+  await wide.evaluate(() => { put('entries', 'b', {title: 'Seen', medium: 'film', status: 'done', scenes: [], files: [], finished: '2020', log: [{date: '2020'}], createdAt: 1}); refresh(); });
+  const heads = i => wide.locator('#home .hcol').nth(i).locator('h2').allTextContents();
+  assert.deepEqual(await heads(0), ['Coming up']); assert.equal((await heads(1))[0], 'Recently finished');
+  let [a, b] = await cols(); assert.ok(b[0] > a[0] && a[1] === b[1], 'side by side');
+  assert.equal(await wide.evaluate(() => getComputedStyle(document.querySelector('#home .hrow .go')).fontWeight), '600');
+  await wide.evaluate(() => select('entry', 'b')); // the panel takes some of the room
+  [a, b] = await cols(); assert.ok(b[0] > a[0], 'still side by side');
+  await wide.evaluate(() => select(null)); await wide.setViewportSize({width: 800, height: 860});
+  [a, b] = await cols(); assert.ok(b[0] === a[0] && b[1] > a[1], 'one above the other');
+  assert.equal(await wide.evaluate(() => { const h = document.querySelector('#home'); return h.scrollWidth <= h.clientWidth; }), true);
+});
+await step('the two columns end level, whichever side has more', async () => {
+  const p = await open({viewport: {width: 1440, height: 860}, reducedMotion: 'reduce'});
+  await p.click('#demoBtn');
+  const ends = () => p.evaluate(() => [...document.querySelectorAll('#home .hcol')].map(c => Math.round(c.lastElementChild.getBoundingClientRect().bottom)));
+  const below = () => p.locator('#home .hwide h2').allTextContents();
+  const level = async () => { const [a, b] = await ends(); assert.ok(Math.abs(a - b) <= 1, a + ' and ' + b); };
+  await p.evaluate(() => setView('home'));
+  await level(); assert.deepEqual(await below(), ['Recent activity']);
+  assert.deepEqual(await p.locator('#home h2').allTextContents(), ['In progress', 'Coming up', 'Recently finished', 'Favorites', 'Recent activity']);
+  await p.evaluate(() => { for (let i = 0; i < 6; i++) put('entries', 'q' + i, {title: 'Plan ' + i, medium: 'film', status: 'want', scenes: [], files: [], planned: today(), createdAt: 1}); refresh(); });
+  assert.deepEqual(await below(), []); await level(); // a long left side takes it back
+  await p.locator('#home [data-k=act]').focus();
+  await p.evaluate(() => { for (let i = 0; i < 6; i++) S.entries.delete('q' + i); homeLow = 0; evenHome(); homeView(true); });
+  assert.deepEqual(await below(), ['Recent activity']); await level();
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.k), 'act'); // moving it keeps the keyboard's place
+  await p.setViewportSize({width: 800, height: 860});
+  await p.waitForFunction(() => { const [a, b] = [...document.querySelectorAll('#home .hcol')].map(c => c.getBoundingClientRect()); return b.top >= a.bottom - 1; });
+  await p.setViewportSize({width: 1440, height: 860});
+  await p.waitForFunction(() => { const [a, b] = [...document.querySelectorAll('#home .hcol')].map(c => c.lastElementChild.getBoundingClientRect().bottom); return Math.abs(a - b) <= 1; });
+});
 await step('on a phone nothing spills over, and Backup is on Home', async () => {
   const phone = await open({viewport: {width: 375, height: 740}, isMobile: true, hasTouch: true});
   assert.equal(await phone.locator('#resBtn').isVisible(), true);

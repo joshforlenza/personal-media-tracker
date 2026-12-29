@@ -104,7 +104,7 @@ const cleanLines=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&KI
 function restoreActs(list,replace){for(const d of list){if(d.id==='start'){if(replace)put('activity','start',{at:+d.at||0});continue}if(!/^\d{4}-\d\d-\d\d(\.[\w-]+)?$/.test(d.id))continue;const l=cleanLines(d.items);if(l.length)replace?put('activity',d.id,{items:l}):addLines(d.id,l)}actCache=null}
 /* Home's few latest lines */
 const recentActs=()=>{const l=allLines().lines.slice(0,5);return l.length?h('section',{class:'hact'},h('h2',{},'Recent activity'),...l.map(x=>lineRow(x,x.ids||[x.id],true)),h('button',{class:'mini more','data-k':'act',onclick:()=>setView('act')},'See all activity')):null};
-function actDraw(){if(view==='act')actView();else if(view==='home'){const s=$('#home .hact'),n=recentActs();if(s&&n)s.replaceWith(n);else if(n&&!q)homeView()}}
+function actDraw(){if(view==='act')actView();else if(view==='home'){const s=$('#home .hact'),n=recentActs();if(s&&n){s.replaceWith(n);evenHome()}else if(n&&!q)homeView()}}
 function demoActs(){
   const l=(day,h,x)=>{const d=new Date;d.setDate(d.getDate()-day);d.setHours(h,12,0,0);return{i:uid(),at:Math.min(+d,Date.now()-6e4*(24-h)),...x}},m=new Map;
   for(const x of[l(1,21,{k:'like',t:'e',id:'gho'}),l(1,20,{k:'plan',t:'e',id:'gho',x:today()}),l(1,19,{k:'link',t:'c',id:'x',a:'bla',b:'neu'}),l(3,18,{k:'start',t:'e',id:'zuc'}),l(3,17,{k:'scene',t:'e',ids:['bla','big','dou'],c:3,s:'noir'}),l(6,20,{k:'fav',t:'p',id:'p4'}),l(6,19,{k:'rate',t:'e',id:'mfa',x:'5'}),l(9,11,{k:'add',t:'l',id:'l1'})]){const d=new Date(x.at).toLocaleDateString('en-CA');m.has(d)?m.get(d).items.push(x):m.set(d,{items:[x]})}return m}

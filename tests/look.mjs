@@ -32,6 +32,16 @@ for (const colorScheme of ['light', 'dark']) await step(`text is readable in ${c
   assert.deepEqual(low, []);
   assert.equal(await page.evaluate(() => { const e = document.querySelector('#search'); return getComputedStyle(e, '::placeholder').color === getComputedStyle(document.querySelector('#vStats')).color; }), true);
 });
+await step('both ways into the dark theme give the same colours', async () => {
+  const vars = () => { const c = getComputedStyle(document.documentElement); return ['ground', 'surface', 'ink', 'soft', 'line', 'focus', 'loose', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'lift', 'lift1', 'tab', 'tabink', 'zone', 'disc'].map(v => v + ' ' + c.getPropertyValue('--' + v).trim()); };
+  const dark = await open({colorScheme: 'dark'}), light = await open({colorScheme: 'light'});
+  const own = await light.evaluate(vars);
+  await light.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  const set = await light.evaluate(vars);
+  assert.deepEqual(set, await dark.evaluate(vars)); assert.notDeepEqual(set, own);
+  await dark.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  assert.deepEqual(await dark.evaluate(vars), own);
+});
 const page = await open();
 await step('scene names on the map do not cover each other', async () => {
   await page.click('#vMap');
