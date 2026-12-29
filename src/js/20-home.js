@@ -27,13 +27,15 @@ let planning=null,homeAll=new Set; /* planning: {id} moves a plan, {tray} or {ti
 const matches=(...x)=>x.join(' ').toLowerCase().includes(q);
 const named=x=>(x.title||'Untitled')+(x.year?` (${x.year})`:'');
 const lastBackup=()=>{try{return+localStorage.getItem('backedUp')||0}catch{return 0}};
+/* Finds something to plan in the index or the tray, or takes a new title. ask gets what planNew needs in `planning` */
+const planFinder=ask=>finder('Plan something',()=>[...[...S.entries].filter(([,e])=>!planOf(e)).map(([i,e])=>['e'+i,named(e)]),...trayItems().map(x=>['t'+x.id,named(x),', in your tray'])],v=>ask(v[0]==='t'?{tray:v.slice(1)}:{id:v.slice(1),add:true}),v=>ask({title:v}));
 function planNew(d){
   const p=planning,was=demo;planning=null;let id=p.id,undo;
   if(p.tray){if(!trayItems().some(x=>x.id===p.tray))return homeView(true);[id]=place([{id:p.tray}]);undo=()=>{put('entries',id,{...S.entries.get(id),planned:''});unplace([id])}}
   else if(p.title){id=uid();put('entries',id,{title:p.title,medium:'other',status:'want',scenes:[],files:[],createdAt:Date.now()});undo=()=>{drop('entries',id);if(sel?.id===id)select(null);refresh()}}
   else{const old=S.entries.get(id)?.planned||'';undo=()=>setPlan(id,old)}
   if(!S.entries.has(id))return homeView(true);
-  setPlan(id,d);homeView(true);toast(d?`Planned “${S.entries.get(id).title||'Untitled'}”.`:'Plan removed.',()=>{if(was===demo&&S.entries.has(id)){undo();homeView(true)}})}
+  setPlan(id,d);homeView(true);toast(d?`Planned “${S.entries.get(id).title||'Untitled'}”.${view==='time'&&!planShown(id,S.entries.get(id))?' It doesn’t match this view or its filters.':''}`:'Plan removed.',()=>{if(was===demo&&S.entries.has(id)){undo();homeView(true)}})}
 function homeView(force){
   if(view!=='home')return;const H=$('#home'),on=document.activeElement,had=H.contains(on);
   H.hidden=!S.entries.size&&!S.scenes.size&&!S.tray.size;if(H.hidden)return;
@@ -56,10 +58,10 @@ function homeView(force){
     const name=!planning||planning.id&&!planning.add?'':planning.title||named(planning.tray?trayItems().find(x=>x.id===planning.tray)||{}:S.entries.get(planning.id)||{});
     const ask=p=>{planning=p;homeView(true);H.querySelector('.plan input')?.focus()};
     const adder=name?h('div',{class:'hask'},h('b',{},`When do you want to get to “${name}”?`),planPicker('',planNew),btn('cancel','Cancel',()=>{planning=null;homeView(true)},'mini')):
-      finder('Plan something',()=>[...all.filter(([,e])=>!planOf(e)).map(([i,e])=>['e'+i,named(e)]),...trayItems().map(x=>['t'+x.id,named(x),', in your tray'])],v=>ask(v[0]==='t'?{tray:v.slice(1)}:{id:v.slice(1),add:true}),v=>ask({title:v}));
+      planFinder(ask);
     const tn=trayItems().length,last=lastBackup(),days=Math.floor((Date.now()-last)/864e5),late=!last||days>30;
     body=[prog.length?h('section',{},h('h2',{},'In progress'),...some('prog',prog,8,([id,e])=>row(id,e,MEDIA[med(e)][0],[fin(id,e,'i')]))):null,
-      h('section',{},h('h2',{},'Coming up'),adder,...['Earlier','Today','In the next week','Later'].flatMap((t,g)=>{const l=plans.filter(x=>planGroup(x.d)===g);return l.length?[h('h3',{},t),...some('g'+g,l,12,item)]:[]}),plans.length?null:h('p',{class:'help'},'Nothing is planned yet. Find something above and choose a day, a month or a year.')),
+      h('section',{},h('h2',{},'Coming up'),adder,...['Earlier','Today','In the next week','Later'].flatMap((t,g)=>{const l=plans.filter(x=>planGroup(x.d)===g);return l.length?[h('h3',{},t),...some('g'+g,l,12,item)]:[]}),plans.length?null:h('p',{class:'help'},'Nothing is planned yet. Find something above and choose a day, a month or a year.'),btn('month','See the month',showMonth,'mini')),
       recent.length?h('section',{},h('h2',{},'Recently finished'),h('div',{class:'shelf'},...recent.map(([id,e])=>h('button',{class:'cov','data-k':'rec'+id,onclick:()=>select('entry',id)},h('span',{class:'artb'},art(e)),h('b',{},e.title||'Untitled'),h('small',{},finText(e)))))):null,
       h('div',{class:'hfoot'},tn?btn('tray',`${plural(tn,'entry')} in your tray`,()=>select('tray','all'),'link2'):null,demo?null:btn('imp','Import',()=>select('import','new'),'link2 phone'),
         demo||!local?null:h('p',{class:late?'late':''},last?days<1?'Backed up today.':`Last full backup ${plural(days,'day')} ago.`:'You haven’t saved a full backup yet.',late?' Your index is stored only in this browser.':''),
