@@ -33,5 +33,4 @@ function listsView(force){
           h('span',{class:'mv'},h('button',{disabled:!i||!ready,'aria-label':'Move '+e.title+' up',onclick:()=>move(i,i-1)},'↑'),h('button',{disabled:i===it.length-1||!ready,'aria-label':'Move '+e.title+' down',onclick:()=>move(i,i+1)},'↓'),h('button',{disabled:!ready,'aria-label':'Take '+e.title+' off the list',onclick:()=>rm(i)},'×'))),i)})),
     it.length?null:h('p',{class:'help'},'Nothing here yet. Find an entry below, or type a new one in the box at the bottom.'),
     h('div',{style:'max-width:420px;margin-top:14px'},finder('Find an entry to add',()=>[...S.entries].filter(([i])=>!S.lists.get(id).items.some(x=>x.id===i)).map(([i,e])=>[i,e.title||'Untitled']),i=>{toList(id,[i]);listsView(true)}))));L.scrollTop=top}
-function fitTo(ids){const s=new Set(ids),n=nodes.filter(x=>s.has(x.id));if(!n.length)return;const all=nodes;nodes=n;fit();nodes=all}
 

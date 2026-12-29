@@ -38,7 +38,7 @@ await step('scene names on the map do not cover each other', async () => {
   for (const scale of [.4, .7, 1, 2]) { await page.evaluate(s => svg.call(zoom.scaleTo, s), scale); assert.deepEqual(await collisions(page), [], 'at ' + scale); }
   const ms = await page.evaluate(() => {
     for (let i = 0; i < 40; i++) { S.scenes.set('x' + i, {name: 'Movement ' + i, color: i % 8}); S.entries.set('y' + i, {title: 'Work ' + i, medium: 'film', status: 'done', scenes: ['x' + i], files: []}); }
-    refresh(); fit(0); const t = performance.now(); sizeNames(); return Math.round(performance.now() - t);
+    refresh(); fit(0); const t = performance.now(); dirty = true; paint(); return Math.round(performance.now() - t);
   });
   assert.deepEqual(await collisions(page), []);
   assert.ok(ms < 30, ms + ' ms');
