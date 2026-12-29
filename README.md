@@ -14,6 +14,7 @@ It's one web page that runs in your browser. There's no account and no server, a
 - **Decide what's next.** Collect what you want to get to and plan it for a day, a month or a year.
 - **Follow who made what.** Everyone you name gets a page, and the map shows who worked together, who belongs to which group and how any two of them lead to each other.
 - **Explore a scene.** Gather a movement, a place or a theme on a board with its entries, images, notes and links.
+- **Hold on to thoughts and quotes.** Write down what's on your mind or a passage you liked, and say what it's about now or later.
 - **Work on a question.** Gather entries, persons and connections in a project with notes and a to-do list, and pin what's on your mind to Home.
 - **Bring your history along.** Import from Letterboxd, Goodreads, Rate Your Music, Spotify, Apple Music or pasted notes.
 - **Look back.** See your year in Stats, or make ranked lists of favorites.

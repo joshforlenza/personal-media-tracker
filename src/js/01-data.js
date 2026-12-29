@@ -1,5 +1,5 @@
 /* ---------- data ---------- */
-let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map,people:new Map,activity:new Map,projects:new Map,pins:new Map};
+let S={entries:new Map,scenes:new Map,links:new Map,tray:new Map,lists:new Map,views:new Map,people:new Map,activity:new Map,projects:new Map,pins:new Map,jots:new Map};
 let db=null,assets=null,ready=false,demo=false,saved=null,sel=null,connecting=false,view='home',q='',mediums=new Set;
 const queue=new Map,running=new Set,uid=()=>crypto.randomUUID().slice(0,18);
 const pair=(a,b)=>[a,b].sort().join('~');
@@ -7,8 +7,8 @@ const pair=(a,b)=>[a,b].sort().join('~');
 const lost=new Map;let lostNote=false;
 function retryLost(){for(const[k,d]of lost)if(!queue.has(k))queue.set(k,d);lost.clear();pump()}
 function sayLost(){if(lost.size){lostNote=true;const n=[...lost.keys()].filter(k=>!k.startsWith('activity/')).length;note(`${n<2?'A change isn’t':n.toLocaleString()+' changes aren’t'} saved yet. Keep this page open.`,'Try again',retryLost)}else if(lostNote){lostNote=false;note()}}
-function put(c,id,data){track(c,id,data);if(c!=='activity')inScene=linkMemo=projMemo=null;if(c==='people')peopleCache=null;S[c].set(id,data);if(!demo&&db){queue.set(c+'/'+id,data);pump(c+'/'+id)}}
-function drop(c,id){track(c,id,null);if(c!=='activity')inScene=linkMemo=projMemo=null;if(c==='people')peopleCache=null;S[c].delete(id);if(!demo&&db){queue.set(c+'/'+id,null);pump(c+'/'+id)}}
+function put(c,id,data){track(c,id,data);if(c!=='activity')inScene=linkMemo=projMemo=jotMemo=null;if(c==='people')peopleCache=null;S[c].set(id,data);if(!demo&&db){queue.set(c+'/'+id,data);pump(c+'/'+id)}}
+function drop(c,id){track(c,id,null);if(c!=='activity')inScene=linkMemo=projMemo=jotMemo=null;if(c==='people')peopleCache=null;S[c].delete(id);if(!demo&&db){queue.set(c+'/'+id,null);pump(c+'/'+id)}}
 let failed=0;
 async function pump(k){
   if(k&&running.has(k))return;
@@ -24,7 +24,8 @@ async function pump(k){
   running.delete(k);if(ok&&(lost.size||lostNote)){if(lost.size)retryLost();else sayLost()}pump();pump();
 }
 addEventListener('beforeunload',e=>{if(queue.size||running.size||lost.size)e.preventDefault()});
-let echo;
+let echo,pressing=false; /* nothing is redrawn between pressing and letting go, or the click would be lost with the button it was on */
+addEventListener('pointerdown',()=>{pressing=true},true);for(const t of['pointerup','pointercancel','blur'])addEventListener(t,e=>{if(t!=='blur'||e.target===window)setTimeout(()=>{pressing=false})},true);
 async function boot(){
   const host=window.claude&&claude.use,use=n=>claude.use(n).catch(()=>null);
   if(host){use('assets').then(a=>{assets=a;if(sel)renderPanel()});use('downloads').then(a=>{saver=a;if(sel?.t==='backup')renderPanel()})}
@@ -38,7 +39,7 @@ async function boot(){
     for(const id of[...T.keys()]){const k=c+'/'+id;if(!seen.has(id)&&!queue.has(k)&&!running.has(k)&&!timers.has(k)&&!lost.has(k))T.delete(id)}
     if(!s.metadata.fromCache)got.add(c);
     if(got.size===Object.keys(S).length&&!ready){ready=true;clearTimeout(slow);unlock()}
-    if(!demo){clearTimeout(echo);echo=setTimeout(()=>{if(!demo)refresh(true)},120)}
+    if(!demo){const go=()=>{if(pressing)echo=setTimeout(go,60);else if(!demo)refresh(true)};clearTimeout(echo);echo=setTimeout(go,120)}
   },e=>{clearTimeout(slow);toast('The index lost its connection. Reload the page to reconnect.')});
 }
 function unlock(){$('#addBtn').disabled=false;refresh();if(sel)renderPanel()}

@@ -10,7 +10,7 @@ function openAdd(){
   drawAdd();closeMore();addBox.showModal();$('#addIn').focus()}
 function drawAdd(){
   const pick=(box,list,now,set)=>$(box).replaceChildren(...list.map(([v,t])=>h('button',{type:'button','aria-pressed':String(now()===v),onclick:e=>{set(v);for(const b of $(box).children)b.setAttribute('aria-pressed',String(b===e.currentTarget&&now()===v))}},t)));
-  pick('#addMedium',[...MFILTERS.map(m=>[m,MEDIA[m][0]]),['person','Person']],()=>addM,v=>{addM=addM===v?'':v;addKind()});addKind();pick('#addStatus',Object.entries(STATUS),()=>addS,v=>addS=v);drawAddTo();drawWho()}
+  pick('#addMedium',[...MFILTERS.map(m=>[m,MEDIA[m][0]]),['person','Person'],['thought','Thought'],['quote','Quote']],()=>addM,v=>{if(v==='thought'||v==='quote'){const text=$('#addIn').value.trim(),r=hereRef();addBox.close();return openJot({quote:v==='quote',text,about:[r],from:r[0]==='e'?r.slice(2):''})}addM=addM===v?'':v;addKind()});addKind();pick('#addStatus',Object.entries(STATUS),()=>addS,v=>addS=v);drawAddTo();drawWho()}
 function drawWho(focusIt){
   const box=$('#addWho');box.replaceChildren(h('div',{class:'chips'},...whoChips(addWho,ns=>{addWho=ns;drawWho(true)})));if(focusIt){refocusing=true;box.querySelector('input').focus();refocusing=false}}
 /* a person has a name and scenes, but no status */
@@ -33,7 +33,7 @@ $('#addMore').onclick=()=>{addAfter=true};$('#addGo').onclick=()=>{addAfter=fals
 $('#addX').onclick=()=>addBox.close();
 const clearAdd=()=>{$('#addScenes').replaceChildren();$('#addWho').replaceChildren()};
 addBox.addEventListener('close',clearAdd);
-addBox.addEventListener('click',e=>{if(e.target===addBox)addBox.close()});
+closesOutside(addBox);
 addBox.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 /* An image dropped or pasted here makes the entry at once, never lands on the one open behind */
 function addWithFiles(e,f){if(!f.length)return;e.preventDefault();e.stopPropagation();const t=$('#addIn').value.trim()||(f[0].name||'Pasted image').replace(/\.\w+$/,'');addBox.close();if(!assets||demo)return attach('',f);if(!addM&&isImage(f[0]))addM='art';if(addM==='person')addM='';const id=addFrom(t);clearAdd();attach(id,f)}

@@ -62,7 +62,7 @@ function openLog(id,i){
     h('h3',{},'When'),days,h('h3',{},'Rating this time'),h('div',{class:'starbox'},...starInput(()=>+x.rate||0,v=>{x.rate=v?String(v):''},'Rating this time')),h('h3',{},'Notes'),note1,hint,
     h('div',{class:'af'},h('button',{class:'solid'},old?'Save':'Log it'),old?h('button',{type:'button',class:'quiet',onclick:()=>{logBox.close();editTime(id,i,old,null)}},'Remove this time'):null)));
   drawWhat();logBox.showModal();(x.id?note1:what.querySelector('input')).focus()}
-logBox.addEventListener('close',()=>{if(!logBox.open)logBox.replaceChildren()}) /* it may be open again by the time this comes */;logBox.addEventListener('click',e=>{if(e.target===logBox)logBox.close()});
+logBox.addEventListener('close',()=>{if(!logBox.open)logBox.replaceChildren()}) /* it may be open again by the time this comes */;closesOutside(logBox);
 const redrawn=id=>{refresh();if(sel?.t==='entry'&&sel.id===id)renderPanel()};
 /* puts back what logging changed */
 const relog=(id,e)=>{const{log,finished,status,planned,rating}=e;put('entries',id,{...S.entries.get(id),log,finished,status,planned,rating})};

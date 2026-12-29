@@ -12,7 +12,7 @@ const typing1=id=>{if(!typedFrom.has('entries/'+id))typedFrom.set('entries/'+id,
 const hush=()=>{hushed=true;queueMicrotask(()=>{hushed=false})};
 function did(x){if(hushed||restoring||!ready)return;if(!batch){const b=batch={on:[],was:new Map};queueMicrotask(()=>{batch=null;commit(b)})}batch.on.push(x)}
 function track(c,id,now){
-  if(c==='activity'||c==='tray'||c==='views'||c==='pins')return;const k=c+'/'+id,was=typedFrom.get(k)||S[c].get(id);typedFrom.delete(k);if(was===now||hushed||restoring)return;
+  if(c==='activity'||c==='tray'||c==='views'||c==='pins'||c==='jots')return;const k=c+'/'+id,was=typedFrom.get(k)||S[c].get(id);typedFrom.delete(k);if(was===now||hushed||restoring)return;
   const T={entries:'e',people:'p',scenes:'s',lists:'l',links:'c',projects:'j'}[c],say=(k,x)=>did({k,t:T,id,...x}),off=(k,x)=>say(k,{off:true,...x});
   if(c==='links'){if(!now)off('link');else if(!was||now.group&&now.group!==was.group)say('link',{a:now.a,b:now.b,...(now.group?{g:now.group}:{}),n:nameAt(now.a),sn:nameAt(now.b)});return}
   if(!now){if(was&&T!=='p')say('del',{n:was.title||was.name||''});return}

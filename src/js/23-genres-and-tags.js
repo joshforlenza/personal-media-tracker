@@ -28,7 +28,7 @@ function wordBox(id,f){
 function showWord(k,f){
   const g=WORDS[f].group;if(!viewEdit){clearFilters();q='';$('#search').value=''}flt[g].add(k);
   select(null);if(![...S.entries].some(([i,e])=>inView(i,e)&&wordKeys(e,f).includes(k)))setLens('all',!!viewEdit);
-  if(['home','scenes','lists','people','projects'].includes(view))setView('list');applyFilters();if(view==='map')fit()}
+  if(['home','scenes','lists','people','projects','jots'].includes(view))setView('list');applyFilters();if(view==='map')fit()}
 /* ---------- renaming, merging and deleting ---------- */
 /* to: the new name, or null to delete. A view keeps a deleted word in its filters, so it turns empty rather than showing everything */
 function changeWord(f,k,to){

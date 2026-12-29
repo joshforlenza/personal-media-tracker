@@ -41,7 +41,7 @@ function planNew(d){
   setPlan(id,d);homeView(true);toast(d?`Planned “${S.entries.get(id).title||'Untitled'}”.${view==='cal'&&!planShown(id,S.entries.get(id))?' It doesn’t match this view or its filters.':view==='home'&&planGroup(d)===3?' It’s in Up next.':''}`:'Plan removed.',()=>{if(was===demo&&S.entries.has(id)){undo();homeView(true)}})}
 function homeView(force){
   if(view!=='home')return;const H=$('#home'),on=document.activeElement,had=H.contains(on);
-  H.hidden=!S.entries.size&&!S.scenes.size&&!S.people.size&&!S.tray.size&&!S.projects.size;if(H.hidden)return;
+  H.hidden=!S.entries.size&&!S.scenes.size&&!S.people.size&&!S.tray.size&&!S.projects.size&&!S.jots.size;if(H.hidden)return;
   if(!force&&had&&on.tagName==='INPUT')return;
   const top=H.scrollTop,key=had&&on.dataset.k;
   const all=[...S.entries],sub=e=>[e.creator,e.year].filter(Boolean).join(', '),btn=(k,t,fn,c='quiet',x={})=>h('button',{class:c,'data-k':k,disabled:!ready,onclick:fn,...x},t);
@@ -51,8 +51,9 @@ function homeView(force){
   let body,duo=false;
   if(q){
     const E=all.filter(([,e])=>textHit(e)).sort(byTitle),T=trayItems().filter(x=>matches(x.title,x.creator,x.year,x.source,STATUS[x.status]));
+    const jl=[...S.jots].filter(([,n])=>jotHere(n)&&jotHit(n)).sort(byAt);
     const who=[...allPeople()].filter(([k])=>k.includes(personKey(q))).sort((a,b)=>b[1].ids.length-a[1].ids.length||a[1].name.localeCompare(b[1].name));
-    body=[who.length?h('section',{},h('h2',{},'Persons'),...some('qp',who,5,([k,x])=>h('div',{class:'hrow'},h('div',{},h('button',{class:'go','data-k':'who'+k,onclick:()=>openPerson(k)},x.name),h('small',{},x.ids.length?plural(x.ids.length,'entry'):'No entries yet'))))):null,h('section',{},h('h2',{},'In your index'),...(E.length?some('qe',E,40,([id,e])=>row(id,e,[MEDIA[med(e)][0],STATUS[e.status]].join(', '),[])):[h('p',{class:'help'},'Nothing here matches.')])),
+    body=[who.length?h('section',{},h('h2',{},'Persons'),...some('qp',who,5,([k,x])=>h('div',{class:'hrow'},h('div',{},h('button',{class:'go','data-k':'who'+k,onclick:()=>openPerson(k)},x.name),h('small',{},x.ids.length?plural(x.ids.length,'entry'):'No entries yet'))))):null,h('section',{},h('h2',{},'In your index'),...(E.length?some('qe',E,40,([id,e])=>row(id,e,[MEDIA[med(e)][0],STATUS[e.status]].join(', '),[])):[h('p',{class:'help'},'Nothing here matches.')])),jl.length?h('section',{},h('h2',{},'Thoughts and quotes'),...some('qj',jl,8,([i])=>jotCard(i))):null,
       T.length?h('section',{},h('h2',{},'In your tray'),...some('qt',T,40,x=>h('div',{class:'hrow'},h('div',{},h('b',{},x.title),h('small',{},[by(x),STATUS[x.status]].filter(Boolean).join('. '))),h('div',{class:'hacts'},btn('add'+x.id,'Add to index',()=>{const ids=place([{id:x.id}]);refresh();homeView(true);select('entry',ids[0]);toast(`Added “${x.title}”.`,()=>{select(null);unplace(ids);homeView(true)})}))))):null];
   }else{
     const prog=all.filter(([,e])=>e.status==='progress').sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)),plans=all.filter(([,e])=>planOf(e)).map(([id,e])=>({id,e,d:planOf(e)})).sort((a,b)=>planSpan(a.d)[0].localeCompare(planSpan(b.d)[0])||(a.e.title||'').localeCompare(b.e.title||''));
@@ -71,7 +72,7 @@ function homeView(force){
       best.length?h('section',{},h('h2',{},'Favorites'),h('div',{class:'shelf favs'},...best.slice(0,homeAll.has('fav')?best.length:12).map(favCard)),best.length>12&&!homeAll.has('fav')?btn('allfav',`Show all ${best.length.toLocaleString()}`,()=>{homeAll.add('fav');homeView(true)},'mini more'):null):null,
       recentActs()].filter(Boolean);
     duo=past.length>0;const pinBox=pinnedBox();
-    body=[pinBox,...(duo?[todo.filter(Boolean),past].map(x=>h('div',{class:'hcol'},...x)).concat(h('div',{class:'hwide'})):todo),
+    body=[h('section',{class:'hthink'},quickJot()),pinBox,...(duo?[todo.filter(Boolean),past].map(x=>h('div',{class:'hcol'},...x)).concat(h('div',{class:'hwide'})):todo),
       h('div',{class:'hfoot'},allPeople().size?btn('people','All persons',()=>openPerson(null),'link2'):null,tn?btn('tray',`${plural(tn,'entry')} in your tray`,()=>select('tray','all'),'link2'):null,demo?null:btn('imp','Import',()=>select('import','new'),'link2 phone'),
         demo||!local?null:h('p',{class:late?'late':''},last?days<1?'Backed up today.':`Last full backup ${plural(days,'day')} ago.`:'You haven’t saved a full backup yet.',late?' Your index is stored only in this browser.':''),
         demo?null:btn('back','Back up',()=>select('backup','all')))]}
